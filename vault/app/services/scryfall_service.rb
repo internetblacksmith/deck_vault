@@ -5,7 +5,7 @@ class ScryfallService
   # Required headers per Scryfall API Terms of Service
   # https://scryfall.com/docs/api
   HEADERS = {
-    "User-Agent" => "MTGCollector/1.0 (https://github.com/jabawack81/mtg_collector)",
+    "User-Agent" => "DeckVault/1.0 (https://github.com/internetblacksmith/deck_vault)",
     "Accept" => "application/json"
   }.freeze
 
