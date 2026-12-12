@@ -97,7 +97,7 @@ group :development, :test do
 
      # RSpec - Unit and integration testing
      gem "rspec-rails", "6.1.1"
-     gem "factory_bot_rails", "6.4.0"
+     gem "factory_bot_rails", "6.5.1"
      gem "faker", "3.8.0"
      gem "shoulda-matchers", "6.4.0"
 
