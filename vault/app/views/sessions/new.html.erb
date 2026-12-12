@@ -20,7 +20,9 @@
     </button>
   </form>
 
-  <p style="text-align:center;margin-top:24px;color:#888;">
-    No account? <a href="<%= sign_up_path %>" style="color:#6cf;">Sign up</a>
-  </p>
+  <% if User.sign_up_open? %>
+    <p style="text-align:center;margin-top:24px;color:#888;">
+      No account? <a href="<%= sign_up_path %>" style="color:#6cf;">Sign up</a>
+    </p>
+  <% end %>
 </div>
