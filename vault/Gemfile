@@ -98,6 +98,6 @@ group :development, :test do
      gem "webmock", "5.1.0"
 
      # Cucumber - BDD acceptance testing
-     gem "cucumber-rails", "3.1.1", require: false
+     gem "cucumber-rails", "4.2.0", require: false
      gem "database_cleaner-active_record", "2.2.2"
    end
