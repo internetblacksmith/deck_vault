@@ -24,6 +24,15 @@ Rails.application.configure do
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local
 
+  # Only believe X-Forwarded-For entries added by proxies we know about. Rails
+  # trusts every private address by default, which lets anyone on the local
+  # network pick their own client IP and so dodge the login rate limit.
+  # Thruster runs in the same container (loopback); list any reverse proxy in
+  # front of it in TRUSTED_PROXIES, as comma-separated IPs or CIDR ranges.
+  config.action_dispatch.trusted_proxies =
+    %w[127.0.0.0/8 ::1].concat(ENV.fetch("TRUSTED_PROXIES", "").split(",").map(&:strip).reject(&:empty?))
+                       .map { |range| IPAddr.new(range) }
+
   # Assume all access to the app is happening through a SSL-terminating reverse proxy.
   # config.assume_ssl = true
 
