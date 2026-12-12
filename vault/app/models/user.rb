@@ -18,6 +18,13 @@ class User < ApplicationRecord
   end
 
   SIGN_UP_ENV_VAR = "ALLOW_SIGN_UP"
+  SIGN_UP_TOKEN_ENV_VAR = "DECK_VAULT_SIGN_UP_TOKEN"
+
+  # When set, creating an account needs this token as well, so the first
+  # visitor to a fresh install cannot simply take the only account.
+  def self.sign_up_token
+    ENV[SIGN_UP_TOKEN_ENV_VAR].presence
+  end
 
   # Every account sees the same collection, so new accounts are only accepted
   # for the first user, or while ALLOW_SIGN_UP=true is set.
