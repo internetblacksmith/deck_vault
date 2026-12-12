@@ -95,12 +95,15 @@ Rails.application.configure do
   # Only use :id for inspections in production.
   config.active_record.attributes_for_inspect = [ :id ]
 
-  # Enable DNS rebinding protection and other `Host` header attacks.
-  # config.hosts = [
-  #   "example.com",     # Allow requests from example.com
-  #   /.*\.example\.com/ # Allow requests from subdomains like `www.example.com`
-  # ]
-  #
-  # Skip DNS rebinding protection for the default health check endpoint.
-  # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+  # DECK_VAULT_HOSTS is a comma-separated list of the host names (or IP
+  # addresses) the app is reached by, for example "vault.home,192.168.1.20".
+  # Requests for any other Host are refused, which stops DNS rebinding: a web
+  # page elsewhere making a visitor's browser talk to this app under its own
+  # domain. Unset, every Host is accepted.
+  allowed_hosts = ENV.fetch("DECK_VAULT_HOSTS", "").split(",").map(&:strip).reject(&:empty?)
+  if allowed_hosts.any?
+    config.hosts = allowed_hosts
+    # The container health check calls /up on localhost
+    config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+  end
 end
