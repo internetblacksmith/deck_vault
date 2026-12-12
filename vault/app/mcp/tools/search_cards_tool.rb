@@ -25,8 +25,7 @@ module Mcp
             type: "boolean",
             description: "Only show cards you own (default: false)"
           }
-        },
-        required: []
+        }
       )
 
       class << self
