@@ -1,6 +1,6 @@
 # Claude Code Instructions
 
-**Read `/home/jabawack81/projects/mtg_collector/AGENTS.md` for complete coding guidelines.**
+**Read [`AGENTS.md`](./AGENTS.md) for complete coding guidelines.**
 
 ## Critical Reminders
 
@@ -18,9 +18,9 @@ cp vault/storage/development.sqlite3 vault/storage/development.sqlite3.backup
 
 ### Project Structure
 ```
-mtg_collector/
+deck_vault/
 ├── vault/          # Rails app (main project)
-├── showcase/       # Astro static site (planned)
+├── showcase/       # Astro static site
 ├── seller/         # Node.js app (planned)
 └── AGENTS.md       # Detailed coding guidelines
 ```
@@ -32,7 +32,8 @@ bin/dev                    # Rails + CSS
 bin/dev --sidekiq          # With background jobs (requires Redis)
 
 # Testing
-bundle exec rspec          # All tests
+bundle exec rspec          # All RSpec tests
+bundle exec cucumber       # Cucumber features
 bundle exec rspec spec/requests/  # Request specs only
 
 # Linting

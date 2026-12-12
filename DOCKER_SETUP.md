@@ -22,13 +22,13 @@ This guide explains how to run Deck Vault using Docker, which works on **Windows
 
 **Windows (PowerShell or Command Prompt):**
 ```powershell
-git clone https://github.com/jabawack81/deck_vault.git
+git clone https://github.com/internetblacksmith/deck_vault.git
 cd deck_vault
 ```
 
 **Mac/Linux:**
 ```bash
-git clone https://github.com/jabawack81/deck_vault.git
+git clone https://github.com/internetblacksmith/deck_vault.git
 cd deck_vault
 ```
 

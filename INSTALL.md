@@ -60,7 +60,7 @@ Choose ONE of these methods:
 #### Method A: Download ZIP (Simplest)
 
 1. **Download the project**
-   - Go to: https://github.com/jabawack81/deck_vault
+   - Go to: https://github.com/internetblacksmith/deck_vault
    - Click the green **"Code"** button
    - Click **"Download ZIP"**
 
@@ -87,7 +87,7 @@ GitHub Desktop is a free app that makes downloading and updating easy. If you wa
    - Open GitHub Desktop
    - Click **"Clone a repository from the Internet..."** (or File → Clone repository)
    - Click the **"URL"** tab
-   - Paste this URL: `https://github.com/jabawack81/deck_vault.git`
+   - Paste this URL: `https://github.com/internetblacksmith/deck_vault.git`
    - Choose where to save it (e.g., `C:\deck_vault`)
    - Click **"Clone"**
 
@@ -109,7 +109,7 @@ GitKraken is another popular Git client with a visual interface.
 2. **Clone the repository**
    - Click **"Clone a repo"** on the welcome screen
    - Select **"Clone with URL"**
-   - Paste: `https://github.com/jabawack81/deck_vault.git`
+   - Paste: `https://github.com/internetblacksmith/deck_vault.git`
    - Choose where to save it
    - Click **"Clone the repo!"**
 
@@ -240,7 +240,7 @@ When new versions of Deck Vault are released:
 Choose ONE of these methods:
 
 **Method A: Download ZIP**
-1. Go to https://github.com/jabawack81/deck_vault
+1. Go to https://github.com/internetblacksmith/deck_vault
 2. Click the green "Code" button → "Download ZIP"
 3. Extract the ZIP (double-click it in Finder)
 4. Move the folder somewhere convenient (e.g., your home folder)
@@ -249,13 +249,13 @@ Choose ONE of these methods:
 1. Download from https://desktop.github.com/
 2. Install and open it
 3. Click "Clone a repository" → "URL" tab
-4. Paste: `https://github.com/jabawack81/deck_vault.git`
+4. Paste: `https://github.com/internetblacksmith/deck_vault.git`
 5. Click "Clone"
 
 **Method C: Terminal (if you're comfortable with command line)**
 ```bash
 cd ~
-git clone https://github.com/jabawack81/deck_vault.git
+git clone https://github.com/internetblacksmith/deck_vault.git
 cd deck_vault
 ```
 
@@ -328,7 +328,7 @@ sudo usermod -aG docker $USER
 
 ```bash
 cd ~
-git clone https://github.com/jabawack81/deck_vault.git
+git clone https://github.com/internetblacksmith/deck_vault.git
 cd deck_vault
 ```
 
@@ -352,7 +352,7 @@ For developers who want to run without Docker. Requires more setup but gives you
 
 ### Requirements
 
-- Ruby 3.4+
+- Ruby (version in `vault/.ruby-version`)
 - Bundler
 - SQLite3
 - Redis
@@ -365,7 +365,7 @@ For developers who want to run without Docker. Requires more setup but gives you
 brew install ruby sqlite3 redis git
 
 # Clone the repo
-git clone https://github.com/jabawack81/deck_vault.git
+git clone https://github.com/internetblacksmith/deck_vault.git
 cd deck_vault/vault
 
 # Install Ruby gems
@@ -393,7 +393,7 @@ sudo apt install -y ruby-full build-essential sqlite3 libsqlite3-dev redis-serve
 sudo gem install bundler
 
 # Clone the repo
-git clone https://github.com/jabawack81/deck_vault.git
+git clone https://github.com/internetblacksmith/deck_vault.git
 cd deck_vault/vault
 
 # Install Ruby gems
@@ -572,7 +572,7 @@ docker-compose up --build
 
 ### Need more help?
 
-Open an issue on GitHub: https://github.com/jabawack81/deck_vault/issues
+Open an issue on GitHub: https://github.com/internetblacksmith/deck_vault/issues
 
 Include:
 - What you were trying to do

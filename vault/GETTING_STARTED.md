@@ -4,7 +4,7 @@ This guide will help you set up and start using the Deck Vault to track your Mag
 
 ## Prerequisites
 
-- Ruby 3.4 or higher
+- Ruby (version in `.ruby-version`)
 - SQLite3
 - Basic terminal knowledge
 

@@ -47,7 +47,7 @@ Just Docker Desktop. See [DOCKER_SETUP.md](../DOCKER_SETUP.md) for easy setup.
 
 **Option 2: Native Installation**
 
-- Ruby 3.4+
+- Ruby (version in `.ruby-version`)
 - Rails 8.1+
 - SQLite3
 - Redis (for background image downloads)
@@ -377,7 +377,7 @@ bin/bundler-audit
 ### Authentication
 - Custom auth implementation (no Devise needed for this simple case)
 - Sessions stored in encrypted Rails session cookie
-- Password hashing with bcrypt (3.1.20)
+- Password hashing with bcrypt
 - Email validation with RFC standard regex
 - Protected routes with `authenticate_user` before_action
 - Automatic redirect to login for unauthenticated access
@@ -390,7 +390,7 @@ Scryfall API integration for card data:
 - VCR cassettes for test mocking
 
 ### Code Quality
-- 242 automated tests (RSpec with FactoryBot)
+- Automated tests (RSpec with FactoryBot, plus Cucumber features)
 - shoulda-matchers for model testing
 - 100% test coverage for critical paths
 - RuboCop Omakase Rails style guide compliance
