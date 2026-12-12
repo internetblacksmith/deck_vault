@@ -243,6 +243,62 @@ RSpec.describe 'Authentication', type: :request do
     end
   end
 
+  describe 'Login rate limit' do
+    let(:user) { create(:user) }
+    let(:good) { { username: user.username, password: 'SecurePassword123!' } }
+    let(:bad) { { username: user.username, password: 'wrong' } }
+
+    def fail_logins(count, **options)
+      count.times { post login_path, params: bad, **options }
+    end
+
+    it 'locks the client out after too many failed logins, even with the right password' do
+      fail_logins(LoginThrottle::MAX_ATTEMPTS)
+
+      post login_path, params: good
+
+      expect(response).to redirect_to(login_path)
+      expect(flash[:alert]).to include('Too many login attempts')
+      expect(session[:user_id]).to be_nil
+    end
+
+    it 'still lets the client in one attempt below the limit' do
+      fail_logins(LoginThrottle::MAX_ATTEMPTS - 1)
+
+      post login_path, params: good
+
+      expect(response).to redirect_to(root_path)
+    end
+
+    it 'starts counting again after a successful login' do
+      fail_logins(LoginThrottle::MAX_ATTEMPTS - 1)
+      post login_path, params: good
+      fail_logins(LoginThrottle::MAX_ATTEMPTS - 1)
+
+      post login_path, params: good
+
+      expect(response).to redirect_to(root_path)
+    end
+
+    it 'does not lock out other client addresses' do
+      fail_logins(LoginThrottle::MAX_ATTEMPTS, headers: { 'REMOTE_ADDR' => '198.51.100.7' })
+
+      post login_path, params: good, headers: { 'REMOTE_ADDR' => '198.51.100.8' }
+
+      expect(response).to redirect_to(root_path)
+    end
+
+    it 'lets the client in again once the lockout has passed' do
+      fail_logins(LoginThrottle::MAX_ATTEMPTS)
+
+      travel_to(LoginThrottle::LOCKOUT.from_now + 1.second) do
+        post login_path, params: good
+      end
+
+      expect(response).to redirect_to(root_path)
+    end
+  end
+
   describe 'Session reset' do
     let(:user) { create(:user, password: 'SecurePassword123!', password_confirmation: 'SecurePassword123!') }
 
