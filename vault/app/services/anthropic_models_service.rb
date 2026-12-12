@@ -7,10 +7,10 @@ class AnthropicModelsService
 
   # Fallback models if API is unavailable or no API key configured
   FALLBACK_MODELS = [
-    { id: "claude-sonnet-4-20250514", display_name: "Claude Sonnet 4" },
-    { id: "claude-3-5-sonnet-20241022", display_name: "Claude 3.5 Sonnet" },
-    { id: "claude-3-5-haiku-20241022", display_name: "Claude 3.5 Haiku" },
-    { id: "claude-3-opus-20240229", display_name: "Claude 3 Opus" }
+    { id: "claude-opus-5-5", display_name: "Claude Opus 5.5" },
+    { id: "claude-sonnet-5-5", display_name: "Claude Sonnet 5.5" },
+    { id: "claude-haiku-5-5", display_name: "Claude Haiku 5.5" },
+    { id: "claude-fable-5-2", display_name: "Claude Fable 5.2" }
   ].freeze
 
   def initialize(api_key: nil)
