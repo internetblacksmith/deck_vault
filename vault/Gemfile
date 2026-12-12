@@ -99,11 +99,11 @@ group :development, :test do
      gem "rspec-rails", "6.1.1"
      gem "factory_bot_rails", "6.5.1"
      gem "faker", "3.8.0"
-     gem "shoulda-matchers", "6.4.0"
+     gem "shoulda-matchers", "8.0.1"
 
      # VCR - Record and replay HTTP interactions
      gem "vcr", "6.4.0"
-     gem "webmock", "3.26.1"
+     gem "webmock", "4.4.1"
 
      # Cucumber - BDD acceptance testing
      gem "cucumber-rails", "3.1.1", require: false

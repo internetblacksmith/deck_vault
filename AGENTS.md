@@ -6,7 +6,7 @@ This document provides essential guidelines for agentic coding in the Deck Vault
 
 ```
 deck_vault/
-├── vault/     # Rails app for collection management
+├── vault/         # Rails app for collection management
 ├── showcase/      # Static site generator (Astro)
 ├── seller/        # Cardmarket seller app (Node.js)
 ├── docker-compose.yml
@@ -63,8 +63,8 @@ The `vault/storage/card_images/` directory contains downloaded card images. Whil
 ### Development Setup
 
 **Prerequisites:**
-- Ruby 3.4+
-- Rails 8.1+
+- Ruby (version in `vault/.ruby-version`)
+- Rails 8.1 (pinned in `vault/Gemfile`)
 - SQLite3
 - Docker (for Redis)
 
@@ -83,7 +83,7 @@ All commands should be run from the `vault/` directory.
 
 #### Running Tests (RSpec)
 ```bash
-# Run all tests (298 tests: model + request specs)
+# Run all RSpec tests
 bundle exec rspec
 
 # Run specific test suites
@@ -298,7 +298,7 @@ rescue ActiveRecord::RecordNotFound
 - Use `before do` for common setup in request tests
 
 #### Gems & Dependencies
-- Keep versions flexible but safe: `gem "rails", "~> 8.1.1"` not exact versions
+- Gem versions are pinned exactly in `vault/Gemfile` (e.g. `gem "rails", "8.1.4.1"`); update the pin and `Gemfile.lock` together
 - Group gems by environment: `group :development, :test do`
 - Use `bundle update` sparingly, prefer `bundle install`
 - Check compatibility before upgrading: `connection_pool ~> 2.3` (verified with Sidekiq 7.1)
@@ -383,7 +383,7 @@ Import collections from Delver Lens CSV exports.
 - Two modes: "add" (merge quantities) or "replace" (clear and import)
 - Handles foil cards correctly
 
-**Route:** `POST /card_sets/import_delver_csv`
+**Routes:** `POST /collection/preview_delver_csv`, `POST /collection/import_delver_csv`
 
 **Testing:**
 ```bash
@@ -475,21 +475,24 @@ end
 ## Showcase (Astro Static Site)
 
 **Location:** `showcase/`
-**Status:** Planned
+**Status:** Active (dashboard, set browser, per-set grid and binder views)
 
 ### Tech Stack
 - Astro
 - TypeScript
 - Tailwind CSS
 
-### Commands (planned)
+### Commands
 ```bash
 cd showcase
 npm install
+npm run import -- --input ../collection.json  # Import collection data and images
 npm run dev        # Development server
 npm run build      # Build static site
 npm run preview    # Preview built site
 ```
+
+See [showcase/README.md](showcase/README.md) for details.
 
 ---
 
@@ -535,6 +538,6 @@ npm run build      # Build for production
 
 - Update root README.md for monorepo-level changes
 - Update vault/README.md for vault-specific changes
-- Update SIDEKIQ_SETUP.md for infrastructure changes
+- Update vault/SIDEKIQ_SETUP.md for infrastructure changes
 - Add inline comments for non-obvious logic
 - Keep AGENTS.md current with code changes

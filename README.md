@@ -20,11 +20,11 @@ docker-compose up
 
 ## Projects
 
-| Project | Description | Status |
-|---------|-------------|--------|
-| [vault](./vault) | Rails app for managing your card collection | Active |
-| [showcase](./showcase) | Static site generator to showcase your collection | Planned |
-| [seller](./seller) | Web UI for selling duplicates on Cardmarket | Planned |
+| Project                | Description                                       | Status  |
+|------------------------|---------------------------------------------------|---------|
+| [vault](./vault)       | Rails app for managing your card collection       | Active  |
+| [showcase](./showcase) | Static site generator to showcase your collection | Active  |
+| [seller](./seller)     | Web UI for selling duplicates on Cardmarket       | Planned |
 
 ## Overview
 
@@ -61,15 +61,16 @@ See [DOCKER_SETUP.md](./DOCKER_SETUP.md) for Windows/Docker guide, or [vault/REA
 
 Generate a beautiful static website to show off your collection. Host it anywhere - GitHub Pages, Netlify, Vercel, etc.
 
-**Planned Features:**
-- Binder view with page flip navigation
-- Grid and table views
+**Features:**
+- Dashboard with collection stats
 - Set browser with completion stats
-- Client-side search
-- All images downloaded at build time (no external dependencies)
+- Per-set grid view and binder view with keyboard navigation
+- All images downloaded at import time (`npm run import`, no external dependencies)
 - Dark theme matching the vault app
 
 **Tech Stack:** Astro + TypeScript + Tailwind CSS
+
+See [showcase/README.md](./showcase/README.md) for usage.
 
 ---
 

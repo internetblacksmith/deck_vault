@@ -12,7 +12,7 @@ The Showcase is a static website - just HTML, CSS, and images. This means you ca
 
 Make sure you have:
 1. Your collection data (either exported JSON file or published to Gist)
-2. Node.js installed (version 18 or higher) - download from https://nodejs.org/
+2. Node.js installed (version 22.23.4 or higher; CI uses Node 24) - download from https://nodejs.org/
 3. The showcase folder from this project (download ZIP from GitHub if you haven't already)
 
 ---
@@ -149,7 +149,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: 'npm'
           cache-dependency-path: showcase/package-lock.json
       
@@ -178,7 +178,7 @@ jobs:
 
 5. Push to main branch to trigger deployment
 
-Your site will be at: `https://YOUR_GITHUB_USERNAME.github.io/mtg_collector/`
+Your site will be at: `https://YOUR_GITHUB_USERNAME.github.io/YOUR_REPO_NAME/`
 
 ---
 
