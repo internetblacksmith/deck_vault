@@ -1,0 +1,28 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "File Access",
+      "warning_code": 16,
+      "fingerprint": "44926dace0152b253819a3eeaef0fdd3e26f9c3583a4435f295d8c7cf4b6cd8f",
+      "check_name": "SendFile",
+      "message": "Parameter value used in file name",
+      "file": "app/controllers/images_controller.rb",
+      "line": 28,
+      "link": "https://brakemanscanner.org/docs/warning_types/file_access/",
+      "code": "send_file(Rails.root.join(\"storage/card_images\").join(File.basename(params[:filename])), :type => \"image/jpeg\", :disposition => \"inline\", :cache_control => \"public, max-age=31536000\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "ImagesController",
+        "method": "show"
+      },
+      "user_input": "params[:filename]",
+      "confidence": "Weak",
+      "cwe_id": [
+        22
+      ],
+      "note": "False positive: the filename must match the anchored VALID_FILENAME_PATTERN (hex, dashes, optional _back, .jpg), is passed through File.basename, and the resolved path is checked to be inside IMAGES_DIR before send_file."
+    }
+  ],
+  "brakeman_version": "8.1.1"
+}
