@@ -8,7 +8,7 @@
 # For Claude Desktop, add to your config:
 # {
 #   "mcpServers": {
-#     "mtg-collector": {
+#     "deck-vault": {
 #       "command": "/path/to/collector/bin/mcp_server",
 #       "args": []
 #     }
@@ -23,7 +23,7 @@ Dir[Rails.root.join("app/mcp/tools/*.rb")].each { |f| require f }
 
 # Create the MCP server with all tools
 server = MCP::Server.new(
-  name: "mtg-collector",
+  name: "deck-vault",
   version: "1.0.0",
   tools: [
     Mcp::Tools::GetCollectionStatsTool,
