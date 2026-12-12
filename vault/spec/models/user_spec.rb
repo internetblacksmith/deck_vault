@@ -30,6 +30,12 @@ RSpec.describe User, type: :model do
       end
 
       it { is_expected.not_to be_valid }
+
+      it 'is rejected by the database when validation is skipped' do
+        duplicate = build(:user, username: 'testuser')
+
+        expect { duplicate.save!(validate: false) }.to raise_error(ActiveRecord::RecordNotUnique)
+      end
     end
 
     context 'with invalid username format' do
