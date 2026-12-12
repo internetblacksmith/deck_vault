@@ -1,9 +1,8 @@
 # syntax=docker/dockerfile:1
 # check=error=true
 
-# This Dockerfile is designed for production, not development. Use with Kamal or build'n'run by hand:
-# docker build -t mtg_collector .
-# docker run -d -p 80:80 -e RAILS_MASTER_KEY=<value from config/master.key> --name mtg_collector mtg_collector
+# Production image. It is built and run by docker-compose.prod.yml in the
+# repository root, together with Sidekiq and Redis. See DEPLOY.md.
 
 # For a containerized dev environment, see Dev Containers: https://guides.rubyonrails.org/getting_started_with_devcontainer.html
 
