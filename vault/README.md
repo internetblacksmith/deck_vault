@@ -94,7 +94,8 @@ bundle exec sidekiq -c 5 -v
 7. Open your browser and navigate to `http://localhost:3000`
 
 8. On first access, you'll be prompted to create an account:
-   - Sign up with an email and password
+   - Sign up with a username and password
+   - Sign up is only open while no account exists. To add more accounts, set `ALLOW_SIGN_UP=true` in `.env` and restart
    - After creation, you'll be logged in automatically
    - Use these credentials to log in on future visits
 
@@ -230,7 +231,7 @@ The app includes an AI-powered chat assistant that can help you manage your coll
    - "What cards am I missing from Zendikar?"
    - "Add 4 copies of Lightning Bolt to my collection"
 
-**Requirements**: Set your Anthropic API key in `.env`:
+**Requirements**: Set your Anthropic API key in `.env`, or save it on the Settings page (checked first):
 ```
 ANTHROPIC_API_KEY=sk-ant-...
 ```

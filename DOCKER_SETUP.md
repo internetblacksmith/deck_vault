@@ -2,6 +2,8 @@
 
 This guide explains how to run Deck Vault using Docker, which works on **Windows**, **Mac**, and **Linux** without needing to install Ruby or other dependencies.
 
+This guide covers the development stack. For a production install, see [DEPLOY.md](./DEPLOY.md).
+
 ## Prerequisites
 
 ### Windows
@@ -118,6 +120,12 @@ ANTHROPIC_API_KEY=sk-ant-your-key-here
 
 # For publishing to Showcase via GitHub Gist
 GITHUB_TOKEN=ghp_your-token-here
+
+# Bearer token for the JSON API (/api/v1). The API is off without it
+DECK_VAULT_API_TOKEN=
+
+# Let more than the first user sign up
+ALLOW_SIGN_UP=true
 ```
 
 ### Ports
