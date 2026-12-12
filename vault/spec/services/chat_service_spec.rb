@@ -3,54 +3,61 @@
 require "rails_helper"
 
 RSpec.describe ChatService do
-  let(:mock_client) { instance_double(Anthropic::Client) }
-  let(:mock_messages) { instance_double("Messages") }
+  # The Anthropic API is stubbed at the HTTP level, so requests and responses
+  # go through the real SDK client.
+  let(:api_url) { "https://api.anthropic.com/v1/messages" }
   let(:service) { described_class.new }
+  let(:sent_bodies) { [] }
+
+  def api_message(content, stop_reason: "end_turn")
+    {
+      id: "msg_test",
+      type: "message",
+      role: "assistant",
+      model: "claude-sonnet-4-20250514",
+      content: content,
+      stop_reason: stop_reason,
+      stop_sequence: nil,
+      usage: { input_tokens: 10, output_tokens: 5 }
+    }
+  end
+
+  def stub_api(*messages)
+    queue = messages.dup
+    stub_request(:post, api_url).to_return do |request|
+      sent_bodies << JSON.parse(request.body)
+      message = queue.length > 1 ? queue.shift : queue.first
+      { status: 200, headers: { "Content-Type" => "application/json" }, body: message.to_json }
+    end
+  end
 
   before do
-    allow(ENV).to receive(:[]).and_call_original
-    allow(ENV).to receive(:[]).with("ANTHROPIC_API_KEY").and_return("test-key")
-    allow(ENV).to receive(:fetch).with("ANTHROPIC_API_KEY", nil).and_return("test-key")
-    allow(Anthropic::Client).to receive(:new).and_return(mock_client)
-    allow(mock_client).to receive(:messages).and_return(mock_messages)
+    allow(Setting).to receive(:anthropic_api_key).and_return("test-key")
   end
 
   describe "#initialize" do
-    context "without ANTHROPIC_API_KEY" do
-      before do
-        allow(Anthropic::Client).to receive(:new).and_call_original
-        allow(ENV).to receive(:fetch).with("ANTHROPIC_API_KEY", nil).and_return(nil)
-      end
+    it "does not need an API key" do
+      allow(Setting).to receive(:anthropic_api_key).and_return(nil)
 
-      it "raises configuration error" do
-        expect { described_class.new }.to raise_error(Anthropic::ConfigurationError)
-      end
+      expect { described_class.new }.not_to raise_error
     end
   end
 
   describe "#chat" do
-    context "without API key in environment" do
-      it "raises an error when calling chat" do
-        allow(ENV).to receive(:[]).with("ANTHROPIC_API_KEY").and_return(nil)
+    context "without an API key" do
+      it "raises an error and makes no request" do
+        allow(Setting).to receive(:anthropic_api_key).and_return(nil)
+        stub_api(api_message([ { type: "text", text: "unused" } ]))
 
         expect { service.chat([ { role: "user", content: "Hello" } ]) }
           .to raise_error("Anthropic API key not configured. Please add it in Settings.")
+        expect(a_request(:post, api_url)).not_to have_been_made
       end
     end
 
     context "with simple text response" do
-      let(:mock_response) do
-        double(
-          "Response",
-          stop_reason: "end_turn",
-          content: [
-            double("TextContent", type: "text", text: "Hello! I can help you with your collection.")
-          ]
-        )
-      end
-
       before do
-        allow(mock_messages).to receive(:create).and_return(mock_response)
+        stub_api(api_message([ { type: "text", text: "Hello! I can help you with your collection." } ]))
       end
 
       it "returns the response text" do
@@ -66,66 +73,133 @@ RSpec.describe ChatService do
         expect(result[:messages].last[:role]).to eq("assistant")
       end
 
-      it "calls Anthropic with correct parameters" do
+      it "returns history that serialises to plain content blocks" do
+        result = service.chat([ { role: "user", content: "Hello" } ])
+
+        expect(result[:messages].as_json.last["content"]).to eq(
+          [ { "type" => "text", "text" => "Hello! I can help you with your collection." } ]
+        )
+      end
+
+      it "sends the model, token limit, system prompt and tools" do
         service.chat([ { role: "user", content: "Test message" } ])
 
-        expect(mock_messages).to have_received(:create).with(hash_including(
-          model: "claude-sonnet-4-20250514",
-          max_tokens: 4096
-        ))
+        body = sent_bodies.first
+        expect(body).to include(
+          "model" => "claude-sonnet-4-20250514",
+          "max_tokens" => ChatService::MAX_TOKENS,
+          "system" => ChatService::SYSTEM_PROMPT
+        )
+        expect(body["tools"].map { |tool| tool["name"] }).to eq(ChatService::TOOLS.map { |tool| tool[:name] })
+        expect(body["messages"]).to eq([ { "role" => "user", "content" => "Test message" } ])
+      end
+
+      it "authenticates with the configured API key" do
+        service.chat([ { role: "user", content: "Hello" } ])
+
+        expect(a_request(:post, api_url).with(headers: { "Authorization" => "Bearer test-key" })).to have_been_made
+      end
+    end
+
+    context "with thinking and several text blocks" do
+      it "joins the text blocks and ignores thinking" do
+        stub_api(api_message([
+          { type: "thinking", thinking: "", signature: "sig" },
+          { type: "text", text: "First part." },
+          { type: "text", text: "Second part." }
+        ]))
+
+        result = service.chat([ { role: "user", content: "Hello" } ])
+
+        expect(result[:response]).to eq("First part.\n\nSecond part.")
+      end
+    end
+
+    context "with no text in the response" do
+      it "returns a fallback message" do
+        stub_api(api_message([], stop_reason: "max_tokens"))
+
+        result = service.chat([ { role: "user", content: "Hello" } ])
+
+        expect(result[:response]).to eq("I couldn't generate a response.")
+      end
+    end
+
+    context "when the model refuses" do
+      it "returns a refusal message" do
+        stub_api(api_message([], stop_reason: "refusal"))
+
+        result = service.chat([ { role: "user", content: "Hello" } ])
+
+        expect(result[:response]).to eq("I can't help with that request.")
       end
     end
 
     context "with tool use response" do
-      let(:tool_use_response) do
-        double(
-          "Response",
-          stop_reason: "tool_use",
-          content: [
-            double("ToolUse",
-              type: "tool_use",
-              id: "tool_123",
-              name: "get_collection_stats",
-              input: {}
-            )
-          ]
+      let!(:card_set) { create(:card_set, :completed, code: "tst") }
+      let!(:card) { create(:card, card_set: card_set, name: "Lightning Bolt") }
+
+      let(:tool_use_message) do
+        api_message(
+          [
+            { type: "thinking", thinking: "", signature: "sig" },
+            { type: "tool_use", id: "toolu_123", name: "search_cards", input: { query: "bolt", set_code: "TST" } }
+          ],
+          stop_reason: "tool_use"
         )
       end
+      let(:final_message) { api_message([ { type: "text", text: "You have Lightning Bolt." } ]) }
 
-      let(:final_response) do
-        double(
-          "Response",
-          stop_reason: "end_turn",
-          content: [
-            double("TextContent", type: "text", text: "You have 5 sets with 100 cards.")
-          ]
+      before { stub_api(tool_use_message, final_message) }
+
+      it "executes the tool and returns the final response" do
+        result = service.chat([ { role: "user", content: "Do I have a bolt?" } ])
+
+        expect(result[:response]).to eq("You have Lightning Bolt.")
+      end
+
+      it "makes a second API call with the tool result" do
+        service.chat([ { role: "user", content: "Do I have a bolt?" } ])
+
+        expect(sent_bodies.length).to eq(2)
+        tool_result = sent_bodies.last["messages"].last["content"].first
+        expect(tool_result).to include("type" => "tool_result", "tool_use_id" => "toolu_123")
+        expect(JSON.parse(tool_result["content"]).first).to include("name" => "Lightning Bolt", "set_code" => "tst")
+      end
+
+      it "sends the assistant turn back unchanged, including thinking" do
+        service.chat([ { role: "user", content: "Do I have a bolt?" } ])
+
+        assistant_turn = sent_bodies.last["messages"][1]
+        expect(assistant_turn["role"]).to eq("assistant")
+        expect(assistant_turn["content"].map { |block| block["type"] }).to eq(%w[thinking tool_use])
+        expect(assistant_turn["content"].first["signature"]).to eq("sig")
+      end
+    end
+
+    context "when the model keeps calling tools" do
+      it "stops after the maximum number of rounds" do
+        stub_api(api_message(
+          [ { type: "tool_use", id: "toolu_loop", name: "get_collection_stats", input: {} } ],
+          stop_reason: "tool_use"
+        ))
+
+        expect { service.chat([ { role: "user", content: "Loop" } ]) }
+          .to raise_error(/too many tool calls/)
+        expect(sent_bodies.length).to eq(ChatService::MAX_TOOL_ROUNDS + 1)
+      end
+    end
+
+    context "when the API returns an error" do
+      it "raises the SDK's typed error" do
+        stub_request(:post, api_url).to_return(
+          status: 401,
+          headers: { "Content-Type" => "application/json" },
+          body: { type: "error", error: { type: "authentication_error", message: "invalid x-api-key" } }.to_json
         )
-      end
 
-      before do
-        # First call returns tool use, second call returns final response
-        call_count = 0
-        allow(mock_messages).to receive(:create) do
-          call_count += 1
-          call_count == 1 ? tool_use_response : final_response
-        end
-      end
-
-      it "executes tool and returns final response" do
-        # Create some test data
-        create(:card_set, :completed)
-
-        result = service.chat([ { role: "user", content: "What are my stats?" } ])
-
-        expect(result[:response]).to eq("You have 5 sets with 100 cards.")
-      end
-
-      it "makes multiple API calls for tool use" do
-        create(:card_set, :completed)
-
-        service.chat([ { role: "user", content: "What are my stats?" } ])
-
-        expect(mock_messages).to have_received(:create).twice
+        expect { service.chat([ { role: "user", content: "Hello" } ]) }
+          .to raise_error(Anthropic::Errors::AuthenticationError)
       end
     end
   end

@@ -122,54 +122,65 @@ class ChatService
     }
   ].freeze
 
+  MAX_TOKENS = 16_000
+  # Upper bound on tool-use round trips for one user message
+  MAX_TOOL_ROUNDS = 10
+
   def initialize
     @api_key = Setting.anthropic_api_key
     @model = Setting.chat_model
-    @client = Anthropic::Client.new(api_key: @api_key)
   end
 
   def chat(messages)
     raise "Anthropic API key not configured. Please add it in Settings." unless @api_key.present?
 
-    response = @client.messages.create(
-      model: @model,
-      max_tokens: 4096,
-      system: SYSTEM_PROMPT,
-      tools: TOOLS,
-      messages: messages
-    )
+    response = create_message(messages)
+    rounds = 0
 
     # Handle tool use in a loop until we get a final response
-    while response.stop_reason == "tool_use"
-      tool_results = process_tool_calls(response)
+    while response.stop_reason == :tool_use
+      rounds += 1
+      raise "The assistant used too many tool calls for one message. Please try a narrower question." if rounds > MAX_TOOL_ROUNDS
+
       messages = messages + [
         { role: "assistant", content: response.content },
-        { role: "user", content: tool_results }
+        { role: "user", content: process_tool_calls(response) }
       ]
-
-      response = @client.messages.create(
-        model: @model,
-        max_tokens: 4096,
-        system: SYSTEM_PROMPT,
-        tools: TOOLS,
-        messages: messages
-      )
+      response = create_message(messages)
     end
 
-    # Extract text response
-    text_content = response.content.find { |c| c.type == "text" }
     {
-      response: text_content&.text || "I couldn't generate a response.",
+      response: response_text(response),
       messages: messages + [ { role: "assistant", content: response.content } ]
     }
   end
 
   private
 
-  def process_tool_calls(response)
-    tool_uses = response.content.select { |c| c.type == "tool_use" }
+  def client
+    @client ||= Anthropic::Client.new(api_key: @api_key)
+  end
 
-    tool_uses.map do |tool_use|
+  def create_message(messages)
+    client.messages.create(
+      model: @model,
+      max_tokens: MAX_TOKENS,
+      system_: SYSTEM_PROMPT,
+      tools: TOOLS,
+      messages: messages
+    )
+  end
+
+  # Content is a list of typed blocks (thinking, text, tool_use); only text blocks carry the reply.
+  def response_text(response)
+    return "I can't help with that request." if response.stop_reason == :refusal
+
+    text = response.content.select { |block| block.type == :text }.map(&:text).join("\n\n")
+    text.presence || "I couldn't generate a response."
+  end
+
+  def process_tool_calls(response)
+    response.content.select { |block| block.type == :tool_use }.map do |tool_use|
       result = execute_tool(tool_use.name, tool_use.input)
       {
         type: "tool_result",
@@ -180,6 +191,9 @@ class ChatService
   end
 
   def execute_tool(name, input)
+    # The SDK parses tool input into a Hash with symbol keys
+    input = input.to_h.with_indifferent_access
+
     case name
     when "get_collection_stats"
       get_collection_stats
