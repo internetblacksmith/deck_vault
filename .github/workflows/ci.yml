@@ -135,3 +135,23 @@ jobs:
           name: screenshots
           path: vault/tmp/screenshots
           if-no-files-found: ignore
+
+  cucumber:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          working-directory: vault
+          bundler-cache: true
+
+      - name: Run Cucumber features
+        env:
+          RAILS_ENV: test
+        run: |
+          bin/rails db:test:prepare tailwindcss:build
+          bundle exec cucumber
