@@ -91,10 +91,10 @@ Do not expose that port to the internet directly. To reach the app from outside,
 
 ## Troubleshooting
 
-| Symptom                                        | Cause and fix                                                                     |
-|------------------------------------------------|-----------------------------------------------------------------------------------|
-| `required variable SECRET_KEY_BASE is missing` | `.env.production` is missing or empty. Run `make prod-setup`                      |
-| Port already in use                            | Set `DECK_VAULT_PORT` in `.env.production` to a free port, then `make prod-up`    |
-| Sets stay on "pending" and no images appear    | The `sidekiq` container is not running. Check `make prod-logs`                    |
-| `/api/v1` returns 401                          | Set `DECK_VAULT_API_TOKEN` and send `Authorization: Bearer <token>`               |
-| "Sign up is closed"                            | An account already exists. Log in, or set `ALLOW_SIGN_UP=true` and `make prod-up` |
+| Symptom                                             | Cause and fix                                                                     |
+|-----------------------------------------------------|-----------------------------------------------------------------------------------|
+| `SECRET_KEY_BASE is missing`, or env file not found | `.env.production` is missing or empty. Run `make prod-setup`                      |
+| Port already in use                                 | Set `DECK_VAULT_PORT` in `.env.production` to a free port, then `make prod-up`    |
+| Sets stay on "pending" and no images appear         | The `sidekiq` container is not running. Check `make prod-logs`                    |
+| `/api/v1` returns 401                               | Set `DECK_VAULT_API_TOKEN` and send `Authorization: Bearer <token>`               |
+| "Sign up is closed"                                 | An account already exists. Log in, or set `ALLOW_SIGN_UP=true` and `make prod-up` |

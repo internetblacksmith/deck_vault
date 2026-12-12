@@ -18,9 +18,11 @@ services:
     environment:
       - RAILS_ENV=development
       - REDIS_URL=redis://redis:6379/0
-      # Optional: Add your API keys here or use .env file
+      # Optional: set these here or in vault/.env
       # - ANTHROPIC_API_KEY=
       # - GITHUB_TOKEN=
+      # - DECK_VAULT_API_TOKEN=   (enables /api/v1; the API returns 401 without it)
+      # - ALLOW_SIGN_UP=true      (sign up is otherwise open only for the first account)
     env_file:
       - path: ./vault/.env
         required: false

@@ -160,7 +160,7 @@ GitKraken is another popular Git client with a visual interface.
 2. Type in the address bar: **http://localhost:3000**
 3. Press Enter
 4. You should see the Deck Vault login page!
-5. Click **"Sign up"** to create your account
+5. Click **"Sign up"** to create your account. Sign up only works until the first account exists; to let someone else create one later, add `ALLOW_SIGN_UP=true` to `vault/.env` and restart
 6. Start managing your collection!
 
 ### Stopping the App
@@ -430,6 +430,7 @@ Once the app is running and you've opened http://localhost:3000:
 1. **Create your account**
    - Click "Sign up"
    - Enter a username and password
+   - Sign up closes once this first account exists (set `ALLOW_SIGN_UP=true` in `vault/.env` to reopen it)
    - Click "Create account"
 
 2. **Download your first set**

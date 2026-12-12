@@ -60,7 +60,7 @@ On first visit:
 1. Go to `http://localhost:3000`
 2. You'll be redirected to the login page
 3. Click "Sign up" to create a new account
-4. Enter your email and a secure password
+4. Enter a username and a secure password. Only the first account can sign up, unless `ALLOW_SIGN_UP=true` is set
 5. After creation, you'll be logged in automatically
 
 **Note:** The app uses secure bcrypt password hashing. Your password is never stored in plain text.

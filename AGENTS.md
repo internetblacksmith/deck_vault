@@ -9,7 +9,10 @@ deck_vault/
 ├── vault/         # Rails app for collection management
 ├── showcase/      # Static site generator (Astro)
 ├── seller/        # Cardmarket seller app (Node.js)
-├── docker-compose.yml
+├── docker-compose.yml       # Development stack only
+├── docker-compose.prod.yml  # Production stack (see DEPLOY.md)
+├── .env.production.example
+├── DEPLOY.md
 ├── README.md
 └── AGENTS.md
 ```
@@ -325,6 +328,7 @@ The app includes an AI chat assistant powered by Claude for natural language col
 # Add to .env
 ANTHROPIC_API_KEY=sk-ant-...
 ```
+The key can also be saved on the Settings page, which is checked before the env var. The service uses the official `anthropic` gem (`Anthropic::Client`).
 
 **Routes:** `GET /chat`, `POST /chat`
 
