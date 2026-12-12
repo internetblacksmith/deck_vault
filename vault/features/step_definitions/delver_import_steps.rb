@@ -198,9 +198,28 @@ When('I click {string} in the modal') do |button_text|
   end
 end
 
+# Confirming submits the form natively, so the browser loads a new page. A
+# query that runs while the old document is being replaced fails in Chrome
+# with "Node with given id does not belong to the document", which Capybara
+# does not retry. Mark the current document and wait until it is gone.
 When('I confirm the import') do
+  page.execute_script('window.pageBeforeImport = true')
+
   within('[data-delver-import-target="modal"]') do
     click_button('Confirm Import')
+  end
+
+  deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + Capybara.default_max_wait_time
+  loop do
+    still_on_old_page = begin
+      page.evaluate_script('window.pageBeforeImport === true')
+    rescue Selenium::WebDriver::Error::WebDriverError
+      true
+    end
+    break unless still_on_old_page
+    raise 'The import did not load a new page' if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+
+    sleep 0.05
   end
 end
 
