@@ -10,7 +10,7 @@ class Setting < ApplicationRecord
   CHAT_MODEL = "chat_model"
 
   # Default values
-  DEFAULT_CHAT_MODEL = "claude-sonnet-4-20250514"
+  DEFAULT_CHAT_MODEL = "claude-opus-5-5"
 
   class << self
     # Get a setting value by key

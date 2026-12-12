@@ -25,9 +25,9 @@ RSpec.describe AnthropicModelsService do
       let(:api_response) do
         {
           "data" => [
-            { "id" => "claude-sonnet-4-20250514", "display_name" => "Claude Sonnet 4" },
-            { "id" => "claude-3-5-sonnet-20241022", "display_name" => "Claude 3.5 Sonnet" },
-            { "id" => "claude-3-opus-20240229", "display_name" => "Claude 3 Opus" }
+            { "id" => "claude-opus-5-5", "display_name" => "Claude Opus 5.5" },
+            { "id" => "claude-sonnet-5-5", "display_name" => "Claude Sonnet 5.5" },
+            { "id" => "claude-fable-5-2", "display_name" => "Claude Fable 5.2" }
           ]
         }.to_json
       end
@@ -47,15 +47,15 @@ RSpec.describe AnthropicModelsService do
         models = service.fetch_models
 
         expect(models.length).to eq(3)
-        expect(models.first[:display_name]).to eq("Claude 3 Opus")
-        expect(models.last[:display_name]).to eq("Claude Sonnet 4")
+        expect(models.first[:display_name]).to eq("Claude Fable 5.2")
+        expect(models.last[:display_name]).to eq("Claude Sonnet 5.5")
       end
 
       it "includes model id and display_name" do
         models = service.fetch_models
 
         expect(models.first).to include(:id, :display_name)
-        expect(models.first[:id]).to eq("claude-3-opus-20240229")
+        expect(models.first[:id]).to eq("claude-fable-5-2")
       end
     end
 
@@ -103,8 +103,8 @@ RSpec.describe AnthropicModelsService do
     let(:api_response) do
       {
         "data" => [
-          { "id" => "claude-sonnet-4-20250514", "display_name" => "Claude Sonnet 4" },
-          { "id" => "claude-3-5-haiku-20241022", "display_name" => "Claude 3.5 Haiku" },
+          { "id" => "claude-opus-5-5", "display_name" => "Claude Opus 5.5" },
+          { "id" => "claude-haiku-5-5", "display_name" => "Claude Haiku 5.5" },
           { "id" => "claude-instant-1.2", "display_name" => "Claude Instant" },
           { "id" => "some-other-model", "display_name" => "Other Model" }
         ]
@@ -134,8 +134,8 @@ RSpec.describe AnthropicModelsService do
       models = service.chat_models
 
       model_ids = models.map { |m| m[:id] }
-      expect(model_ids).to include("claude-sonnet-4-20250514")
-      expect(model_ids).to include("claude-3-5-haiku-20241022")
+      expect(model_ids).to include("claude-opus-5-5")
+      expect(model_ids).to include("claude-haiku-5-5")
     end
   end
 
@@ -143,10 +143,10 @@ RSpec.describe AnthropicModelsService do
     it "includes common Claude models" do
       model_ids = AnthropicModelsService::FALLBACK_MODELS.map { |m| m[:id] }
 
-      expect(model_ids).to include("claude-sonnet-4-20250514")
-      expect(model_ids).to include("claude-3-5-sonnet-20241022")
-      expect(model_ids).to include("claude-3-5-haiku-20241022")
-      expect(model_ids).to include("claude-3-opus-20240229")
+      expect(model_ids).to include("claude-opus-5-5")
+      expect(model_ids).to include("claude-sonnet-5-5")
+      expect(model_ids).to include("claude-haiku-5-5")
+      expect(model_ids).to include("claude-fable-5-2")
     end
 
     it "includes display names" do

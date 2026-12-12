@@ -14,7 +14,7 @@ RSpec.describe ChatService do
       id: "msg_test",
       type: "message",
       role: "assistant",
-      model: "claude-sonnet-4-20250514",
+      model: "claude-opus-5-5",
       content: content,
       stop_reason: stop_reason,
       stop_sequence: nil,
@@ -86,7 +86,7 @@ RSpec.describe ChatService do
 
         body = sent_bodies.first
         expect(body).to include(
-          "model" => "claude-sonnet-4-20250514",
+          "model" => "claude-opus-5-5",
           "max_tokens" => ChatService::MAX_TOKENS,
           "system" => ChatService::SYSTEM_PROMPT
         )

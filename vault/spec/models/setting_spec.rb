@@ -148,13 +148,13 @@ RSpec.describe Setting, type: :model do
      after { Setting.delete(Setting::CHAT_MODEL) }
 
      it "returns value from database" do
-       Setting.chat_model = "claude-3-opus-20240229"
-       expect(Setting.chat_model).to eq("claude-3-opus-20240229")
+       Setting.chat_model = "claude-fable-5-2"
+       expect(Setting.chat_model).to eq("claude-fable-5-2")
      end
 
      it "falls back to ENV if not in database" do
-       allow(ENV).to receive(:[]).with("CHAT_MODEL").and_return("claude-3-5-haiku-20241022")
-       expect(Setting.chat_model).to eq("claude-3-5-haiku-20241022")
+       allow(ENV).to receive(:[]).with("CHAT_MODEL").and_return("claude-haiku-5-5")
+       expect(Setting.chat_model).to eq("claude-haiku-5-5")
      end
 
      it "falls back to default if not in database or ENV" do
@@ -169,10 +169,10 @@ RSpec.describe Setting, type: :model do
      end
 
      it "stores chat model unencrypted" do
-       Setting.chat_model = "claude-3-5-sonnet-20241022"
+       Setting.chat_model = "claude-sonnet-5-5"
        raw = Setting.find_by(key: Setting::CHAT_MODEL)
        expect(raw.encrypted).to be false
-       expect(raw.value).to eq("claude-3-5-sonnet-20241022")
+       expect(raw.value).to eq("claude-sonnet-5-5")
      end
    end
  end
