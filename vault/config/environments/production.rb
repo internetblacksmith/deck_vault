@@ -33,11 +33,14 @@ Rails.application.configure do
     %w[127.0.0.0/8 ::1].concat(ENV.fetch("TRUSTED_PROXIES", "").split(",").map(&:strip).reject(&:empty?))
                        .map { |range| IPAddr.new(range) }
 
-  # Assume all access to the app is happening through a SSL-terminating reverse proxy.
-  # config.assume_ssl = true
-
-  # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
-  # config.force_ssl = true
+  # Set DECK_VAULT_HTTPS=true when a reverse proxy or tunnel in front of the app
+  # terminates HTTPS. Every request is then treated as HTTPS: cookies are marked
+  # Secure and Strict-Transport-Security is sent. Leave it unset for plain HTTP
+  # on a home network, where Secure cookies would never reach the app.
+  if ENV["DECK_VAULT_HTTPS"] == "true"
+    config.assume_ssl = true
+    config.force_ssl = true
+  end
 
   # Skip http-to-https redirect for the default health check endpoint.
   # config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }

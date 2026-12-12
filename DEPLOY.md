@@ -95,6 +95,8 @@ Do not expose that port to the internet directly. To reach the app from outside,
 
 With a proxy in front, set `TRUSTED_PROXIES` in `.env.production` to the address the proxy connects from (for a proxy on the same machine this is usually the Docker bridge gateway, for example `172.18.0.1`). Without it, the app treats the proxy as the visitor, so the login rate limit counts everyone together.
 
+Also set `DECK_VAULT_HTTPS=true`. The app then marks its cookies `Secure` and sends `Strict-Transport-Security`. After that, log in through the HTTPS address only: the plain `http://<host>:3000` address no longer keeps you logged in.
+
 ## Troubleshooting
 
 | Symptom                                             | Cause and fix                                                                     |
