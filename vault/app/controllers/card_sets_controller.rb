@@ -283,7 +283,7 @@ class CardSetsController < ApplicationController
 
   def clear_placement_markers
     # Get all card IDs for this set (and child sets if include_subsets)
-    card_ids = @card_set.cards.pluck(:id)
+    card_ids = Card.where(card_set_id: @card_set.id).pluck(:id)
 
     if @card_set.include_subsets?
       child_card_ids = @card_set.child_sets.joins(:cards).pluck("cards.id")
