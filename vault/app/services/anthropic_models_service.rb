@@ -2,8 +2,9 @@
 
 # Service to fetch available models from the Anthropic API
 class AnthropicModelsService
-  API_URL = "https://api.anthropic.com/v1/models"
-  API_VERSION = "2023-06-01"
+  # The Settings page waits for this request, so give up quickly and without retries
+  REQUEST_TIMEOUT = 10
+  PAGE_SIZE = 100
 
   # Fallback models if API is unavailable or no API key configured
   FALLBACK_MODELS = [
@@ -22,10 +23,9 @@ class AnthropicModelsService
   def fetch_models
     return fallback_models unless @api_key.present?
 
-    response = make_request
-    return fallback_models unless response.is_a?(Net::HTTPSuccess)
-
-    parse_models(response.body)
+    client.models.list(limit: PAGE_SIZE).data
+          .map { |model| { id: model.id, display_name: model.display_name.presence || model.id } }
+          .sort_by { |model| model[:display_name] }
   rescue StandardError => e
     Rails.logger.error("Failed to fetch Anthropic models: #{e.message}")
     fallback_models
@@ -40,36 +40,8 @@ class AnthropicModelsService
 
   private
 
-  def make_request
-    uri = URI(API_URL)
-    uri.query = URI.encode_www_form(limit: 100)
-
-    request = Net::HTTP::Get.new(uri)
-    request["x-api-key"] = @api_key
-    request["anthropic-version"] = API_VERSION
-    request["Content-Type"] = "application/json"
-
-    http = Net::HTTP.new(uri.host, uri.port)
-    http.use_ssl = true
-    http.open_timeout = 5
-    http.read_timeout = 10
-
-    http.request(request)
-  end
-
-  def parse_models(body)
-    data = JSON.parse(body)
-    models = data["data"] || []
-
-    models.map do |model|
-      {
-        id: model["id"],
-        display_name: model["display_name"] || model["id"]
-      }
-    end.sort_by { |m| m[:display_name] }
-  rescue JSON::ParserError => e
-    Rails.logger.error("Failed to parse Anthropic models response: #{e.message}")
-    fallback_models
+  def client
+    Anthropic::Client.new(api_key: @api_key, timeout: REQUEST_TIMEOUT, max_retries: 0)
   end
 
   def fallback_models

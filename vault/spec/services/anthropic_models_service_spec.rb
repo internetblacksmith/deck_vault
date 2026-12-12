@@ -36,8 +36,7 @@ RSpec.describe AnthropicModelsService do
         stub_request(:get, "https://api.anthropic.com/v1/models?limit=100")
           .with(
             headers: {
-              "X-Api-Key" => api_key,
-              "Anthropic-Version" => "2023-06-01"
+              "Authorization" => "Bearer #{api_key}"
             }
           )
           .to_return(status: 200, body: api_response, headers: { "Content-Type" => "application/json" })
