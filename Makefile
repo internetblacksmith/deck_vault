@@ -60,10 +60,11 @@ prod-logs:
 	$(PROD_COMPOSE) logs -f
 
 prod-backup:
-	@mkdir -p backups
+	@mkdir -p backups && chmod 700 backups
 	@stamp=$$(date +%Y%m%d-%H%M%S); \
-	$(PROD_COMPOSE) exec -T vault sqlite3 storage/production.sqlite3 ".backup /tmp/deck-vault-$$stamp.sqlite3" && \
-	$(PROD_COMPOSE) cp vault:/tmp/deck-vault-$$stamp.sqlite3 backups/deck-vault-$$stamp.sqlite3 && \
+	$(PROD_COMPOSE) exec -T vault sqlite3 storage/production.sqlite3 ".backup /tmp/deck-vault-backup.sqlite3" && \
+	$(PROD_COMPOSE) cp vault:/tmp/deck-vault-backup.sqlite3 backups/deck-vault-$$stamp.sqlite3 && \
+	chmod 600 backups/deck-vault-$$stamp.sqlite3 && \
 	echo "Saved backups/deck-vault-$$stamp.sqlite3"
 
 # Replaces the contents of the production database with FILE.
