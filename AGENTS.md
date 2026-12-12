@@ -346,6 +346,8 @@ bundle exec rspec spec/services/chat_service_spec.rb
 #### API v1 Endpoints
 RESTful JSON API for programmatic access.
 
+**Authentication:** every request needs `Authorization: Bearer <token>`, where the token is the value of the `DECK_VAULT_API_TOKEN` environment variable. If the variable is not set, the API rejects all requests with 401.
+
 **Location:** `vault/app/controllers/api/v1/`
 
 **Endpoints:**

@@ -3,6 +3,8 @@
 require "rails_helper"
 
 RSpec.describe "Api::V1::Stats" do
+  include_context "with API token"
+
   describe "GET /api/v1/stats" do
     context "with no data" do
       it "returns empty stats" do

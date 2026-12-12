@@ -3,6 +3,8 @@
 require "rails_helper"
 
 RSpec.describe "Api::V1::Sets" do
+  include_context "with API token"
+
   describe "GET /api/v1/sets" do
     context "with no sets" do
       it "returns empty array" do

@@ -3,6 +3,8 @@
 require "rails_helper"
 
 RSpec.describe "Api::V1::Cards" do
+  include_context "with API token"
+
   let!(:card_set) { create(:card_set, :completed, code: "zen", name: "Zendikar") }
 
   describe "GET /api/v1/cards" do
