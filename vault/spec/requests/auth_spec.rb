@@ -243,6 +243,43 @@ RSpec.describe 'Authentication', type: :request do
     end
   end
 
+  describe 'Session reset' do
+    let(:user) { create(:user, password: 'SecurePassword123!', password_confirmation: 'SecurePassword123!') }
+
+    it 'starts a new session on login' do
+      get login_path
+      anonymous_session_id = session.id.to_s
+
+      post login_path, params: { username: user.username, password: 'SecurePassword123!' }
+
+      expect(anonymous_session_id).to be_present
+      expect(session.id.to_s).not_to eq(anonymous_session_id)
+      expect(session[:user_id]).to eq(user.id)
+    end
+
+    it 'starts a new session on sign up' do
+      get sign_up_path
+      anonymous_session_id = session.id.to_s
+
+      post sign_up_path, params: {
+        user: { username: 'newuser', password: 'SecurePassword123!', password_confirmation: 'SecurePassword123!' }
+      }
+
+      expect(anonymous_session_id).to be_present
+      expect(session.id.to_s).not_to eq(anonymous_session_id)
+    end
+
+    it 'discards the whole session on logout' do
+      post login_path, params: { username: user.username, password: 'SecurePassword123!' }
+      logged_in_session_id = session.id.to_s
+
+      delete logout_path
+
+      expect(session[:user_id]).to be_nil
+      expect(session.id.to_s).not_to eq(logged_in_session_id)
+    end
+  end
+
   describe 'Sign up once an account exists' do
     let(:params) do
       { user: { username: 'seconduser', password: 'SecurePassword123!', password_confirmation: 'SecurePassword123!' } }
