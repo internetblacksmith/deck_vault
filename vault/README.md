@@ -237,7 +237,13 @@ ANTHROPIC_API_KEY=sk-ant-...
 
 ## API Endpoints
 
-The app provides a REST API for programmatic access:
+The app provides a REST API for programmatic access.
+
+Every request must send `Authorization: Bearer <token>`. The token is the value of the `DECK_VAULT_API_TOKEN` environment variable; with the variable unset the API rejects all requests.
+
+```bash
+curl -H "Authorization: Bearer $DECK_VAULT_API_TOKEN" http://localhost:3000/api/v1/stats
+```
 
 ### Stats
 - `GET /api/v1/stats` - Collection statistics
