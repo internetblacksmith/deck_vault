@@ -38,6 +38,45 @@ showcase-preview:
 showcase-import:
 	cd showcase && npm run import
 
+# ── Production (Docker) ──────────────────────────────────────
+PROD_COMPOSE := docker compose --env-file .env.production -f docker-compose.prod.yml
+
+prod-setup:
+	@if [ -f .env.production ]; then \
+		echo ".env.production already exists, leaving it alone"; \
+	else \
+		sed "s/^SECRET_KEY_BASE=$$/SECRET_KEY_BASE=$$(openssl rand -hex 64)/" .env.production.example > .env.production; \
+		chmod 600 .env.production; \
+		echo "Created .env.production with a new SECRET_KEY_BASE"; \
+	fi
+
+prod-up:
+	$(PROD_COMPOSE) up -d --build
+
+prod-down:
+	$(PROD_COMPOSE) down
+
+prod-logs:
+	$(PROD_COMPOSE) logs -f
+
+prod-backup:
+	@mkdir -p backups
+	@stamp=$$(date +%Y%m%d-%H%M%S); \
+	$(PROD_COMPOSE) exec -T vault sqlite3 storage/production.sqlite3 ".backup /tmp/deck-vault-$$stamp.sqlite3" && \
+	$(PROD_COMPOSE) cp vault:/tmp/deck-vault-$$stamp.sqlite3 backups/deck-vault-$$stamp.sqlite3 && \
+	echo "Saved backups/deck-vault-$$stamp.sqlite3"
+
+# Replaces the contents of the production database with FILE.
+prod-restore:
+	@test -n "$(FILE)" || { echo "Usage: make prod-restore FILE=path/to/database.sqlite3"; exit 1; }
+	@test -f "$(FILE)" || { echo "No such file: $(FILE)"; exit 1; }
+	@printf "This replaces the production database with $(FILE). Type yes to continue: "; \
+	read answer; test "$$answer" = "yes" || { echo "Cancelled"; exit 1; }
+	$(PROD_COMPOSE) stop vault sidekiq
+	$(PROD_COMPOSE) run --rm -T --no-deps -v "$(abspath $(FILE)):/import.sqlite3:ro" vault \
+		sh -c 'cp /import.sqlite3 /tmp/import.sqlite3 && sqlite3 storage/production.sqlite3 ".restore /tmp/import.sqlite3"'
+	$(PROD_COMPOSE) up -d
+
 # ── All ──────────────────────────────────────────────────────
 test: vault-test vault-cucumber
 
@@ -67,6 +106,13 @@ menu:
 	@echo "  === All ==="
 	@echo "  12) Run all tests (RSpec + Cucumber)"
 	@echo ""
+	@echo "  === Production (Docker) ==="
+	@echo "  13) make prod-setup            Create .env.production"
+	@echo "  14) make prod-up               Build and start the production stack"
+	@echo "  15) make prod-down             Stop the production stack"
+	@echo "  16) make prod-logs             Follow production logs"
+	@echo "  17) make prod-backup           Back up the production database"
+	@echo ""
 	@read -p "Enter choice: " choice; \
 	case $$choice in \
 		1) $(MAKE) vault-server ;; \
@@ -81,6 +127,11 @@ menu:
 		10) $(MAKE) showcase-preview ;; \
 		11) $(MAKE) showcase-import ;; \
 		12) $(MAKE) test ;; \
+		13) $(MAKE) prod-setup ;; \
+		14) $(MAKE) prod-up ;; \
+		15) $(MAKE) prod-down ;; \
+		16) $(MAKE) prod-logs ;; \
+		17) $(MAKE) prod-backup ;; \
 		*) echo "Invalid choice" ;; \
 	esac
 
@@ -103,6 +154,14 @@ help:
 	@echo "    make showcase-preview   Preview production build"
 	@echo "    make showcase-import    Import collection data"
 	@echo ""
+	@echo "  Production (Docker):"
+	@echo "    make prod-setup         Create .env.production with a new SECRET_KEY_BASE"
+	@echo "    make prod-up            Build and start the production stack"
+	@echo "    make prod-down          Stop the production stack (data is kept)"
+	@echo "    make prod-logs          Follow production logs"
+	@echo "    make prod-backup        Copy the production database to backups/"
+	@echo "    make prod-restore FILE= Replace the production database with FILE"
+	@echo ""
 	@echo "  Combined:"
 	@echo "    make test               Run all tests (RSpec + Cucumber)"
 	@echo "    make lint               Run all linters"
@@ -112,4 +171,5 @@ list: help
 .PHONY: menu help list test lint \
 	vault-server vault-server-full vault-console vault-test vault-cucumber \
 	vault-lint vault-db-migrate vault-routes \
-	showcase-dev showcase-build showcase-preview showcase-import
+	showcase-dev showcase-build showcase-preview showcase-import \
+	prod-setup prod-up prod-down prod-logs prod-backup prod-restore

@@ -1,0 +1,65 @@
+# Production stack for Deck Vault: the Rails app, a Sidekiq worker and Redis.
+#
+#   make prod-setup   # creates .env.production with a new SECRET_KEY_BASE
+#   make prod-up
+#
+# See DEPLOY.md for the full guide.
+name: deck-vault
+
+x-vault: &vault
+  build:
+    context: ./vault
+  image: deck-vault:latest
+  restart: unless-stopped
+  env_file:
+    - .env.production
+  volumes:
+    # SQLite databases and downloaded card images
+    - storage:/rails/storage
+
+services:
+  vault:
+    <<: *vault
+    environment:
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:?Set SECRET_KEY_BASE in .env.production}
+      REDIS_URL: redis://redis:6379/0
+    ports:
+      - "${DECK_VAULT_PORT:-3000}:80"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:80/up"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  sidekiq:
+    <<: *vault
+    command: ["bundle", "exec", "sidekiq"]
+    environment:
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:?Set SECRET_KEY_BASE in .env.production}
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      redis:
+        condition: service_healthy
+      # The web container creates and migrates the database on start
+      vault:
+        condition: service_healthy
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  storage:
+  redis:

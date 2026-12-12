@@ -125,6 +125,7 @@ docker-compose down
 |-------|-------------|
 | [INSTALL.md](./INSTALL.md) | Step-by-step installation for all platforms |
 | [DOCKER_SETUP.md](./DOCKER_SETUP.md) | Docker reference and troubleshooting |
+| [DEPLOY.md](./DEPLOY.md) | Run the production build with Docker Compose |
 | [SHOWCASE_DEPLOY.md](./SHOWCASE_DEPLOY.md) | Deploy Showcase to Netlify, Vercel, GitHub Pages |
 | [SHOWCASE_PUBLISHING.md](./SHOWCASE_PUBLISHING.md) | Publish collection data via GitHub Gist |
 | [vault/README.md](./vault/README.md) | Full Collector documentation |

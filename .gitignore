@@ -14,6 +14,10 @@ vault/.bundle
 # Ignore all environment files except examples.
 vault/.env*
 !vault/.env.example
+.env.production
+
+# Database backups made by `make prod-backup`
+/backups/
 
 # Ignore all logfiles and tempfiles.
 vault/log/*
