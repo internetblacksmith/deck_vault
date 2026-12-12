@@ -145,22 +145,9 @@ export default class extends Controller {
     }
   }
 
+  // The server returns the conversation as plain user and assistant text
   updateHistory(history) {
-    // Simplify history for storage - just keep role and text content
-    const simplified = history.map(msg => {
-      if (typeof msg.content === "string") {
-        return msg
-      }
-      // For complex content (tool use responses), extract text
-      if (Array.isArray(msg.content)) {
-        const textContent = msg.content.find(c => c.type === "text")
-        if (textContent) {
-          return { role: msg.role, content: textContent.text }
-        }
-      }
-      return msg
-    })
-    this.historyTarget.value = JSON.stringify(simplified)
+    this.historyTarget.value = JSON.stringify(history || [])
   }
 
   getCSRFToken() {
