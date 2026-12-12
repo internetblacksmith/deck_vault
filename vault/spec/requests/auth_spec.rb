@@ -399,6 +399,64 @@ RSpec.describe 'Authentication', type: :request do
     end
   end
 
+  describe 'Sign-up token' do
+    let(:params) do
+      { user: { username: 'owner', password: 'SecurePassword123!', password_confirmation: 'SecurePassword123!' } }
+    end
+
+    before do
+      allow(ENV).to receive(:[]).and_call_original
+      allow(ENV).to receive(:[]).with(User::SIGN_UP_TOKEN_ENV_VAR).and_return(token)
+    end
+
+    context 'when a token is configured' do
+      let(:token) { 's3cret-token' }
+
+      it 'asks for the token on the sign-up page' do
+        get sign_up_path
+
+        expect(response.body).to include('name="sign_up_token"')
+      end
+
+      it 'creates the account with the right token' do
+        expect { post sign_up_path, params: params.merge(sign_up_token: token) }.to change(User, :count).by(1)
+        expect(response).to redirect_to(root_path)
+      end
+
+      it 'refuses a wrong token' do
+        expect { post sign_up_path, params: params.merge(sign_up_token: 'guess') }.not_to change(User, :count)
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.body).to include('Sign-up token is not correct')
+        expect(session[:user_id]).to be_nil
+      end
+
+      it 'refuses a missing token' do
+        expect { post sign_up_path, params: params }.not_to change(User, :count)
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
+
+      it 'does not show the token in the page after a wrong attempt' do
+        post sign_up_path, params: params.merge(sign_up_token: 'guess')
+
+        expect(response.body).not_to include(token)
+      end
+    end
+
+    context 'when no token is configured' do
+      let(:token) { nil }
+
+      it 'does not ask for a token' do
+        get sign_up_path
+
+        expect(response.body).not_to include('name="sign_up_token"')
+      end
+
+      it 'creates the account without one' do
+        expect { post sign_up_path, params: params }.to change(User, :count).by(1)
+      end
+    end
+  end
+
   describe 'Sign up once an account exists' do
     let(:params) do
       { user: { username: 'seconduser', password: 'SecurePassword123!', password_confirmation: 'SecurePassword123!' } }

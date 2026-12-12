@@ -24,11 +24,11 @@ Data lives in two Docker volumes: `deck-vault_storage` (the SQLite database and 
 ```bash
 git clone https://github.com/internetblacksmith/deck_vault.git
 cd deck_vault
-make prod-setup   # creates .env.production with a new SECRET_KEY_BASE
+make prod-setup   # creates .env.production and prints the sign-up token
 make prod-up      # builds the image and starts the stack
 ```
 
-Open `http://<host>:3000` and create your account. Sign up closes as soon as the first account exists.
+Open `http://<host>:3000` and create your account. The form asks for the sign-up token that `make prod-setup` printed (it is `DECK_VAULT_SIGN_UP_TOKEN` in `.env.production`), so nobody else on the network can take the account first. Sign up closes as soon as the first account exists.
 
 The first build takes a few minutes. The `vault` container creates and migrates the database every time it starts.
 
@@ -36,13 +36,14 @@ The first build takes a few minutes. The `vault` container creates and migrates 
 
 All settings are in `.env.production` (ignored by git, readable only by you). `.env.production.example` documents each one.
 
-| Variable               | Required | Purpose                                                                                   |
-|------------------------|----------|-------------------------------------------------------------------------------------------|
-| `SECRET_KEY_BASE`      | Yes      | Signs sessions and encrypts API keys saved on the Settings page. Set by `make prod-setup` |
-| `DECK_VAULT_PORT`      | No       | Host port for the app. Default `3000`                                                     |
-| `DECK_VAULT_API_TOKEN` | No       | Bearer token for `/api/v1`. The API is off while this is empty                            |
-| `ALLOW_SIGN_UP`        | No       | Set to `true` to let more people create accounts                                          |
-| `ANTHROPIC_API_KEY`    | No       | Key for the chat assistant. Can be saved on the Settings page instead                     |
+| Variable                   | Required | Purpose                                                                                   |
+|----------------------------|----------|-------------------------------------------------------------------------------------------|
+| `SECRET_KEY_BASE`          | Yes      | Signs sessions and encrypts API keys saved on the Settings page. Set by `make prod-setup` |
+| `DECK_VAULT_PORT`          | No       | Host port for the app. Default `3000`                                                     |
+| `DECK_VAULT_API_TOKEN`     | No       | Bearer token for `/api/v1`. The API is off while this is empty                            |
+| `DECK_VAULT_SIGN_UP_TOKEN` | No       | Token the sign-up form asks for. Set by `make prod-setup`. Empty means no token is needed |
+| `ALLOW_SIGN_UP`            | No       | Set to `true` to let more people create accounts                                          |
+| `ANTHROPIC_API_KEY`        | No       | Key for the chat assistant. Can be saved on the Settings page instead                     |
 
 Keep `SECRET_KEY_BASE` safe and unchanged. With a different value, everyone is logged out and API keys saved on the Settings page can no longer be read and must be entered again.
 

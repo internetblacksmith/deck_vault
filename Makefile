@@ -45,9 +45,13 @@ prod-setup:
 	@if [ -f .env.production ]; then \
 		echo ".env.production already exists, leaving it alone"; \
 	else \
-		sed "s/^SECRET_KEY_BASE=$$/SECRET_KEY_BASE=$$(openssl rand -hex 64)/" .env.production.example > .env.production; \
+		token=$$(openssl rand -hex 8); \
+		sed -e "s/^SECRET_KEY_BASE=$$/SECRET_KEY_BASE=$$(openssl rand -hex 64)/" \
+		    -e "s/^DECK_VAULT_SIGN_UP_TOKEN=$$/DECK_VAULT_SIGN_UP_TOKEN=$$token/" \
+		    .env.production.example > .env.production; \
 		chmod 600 .env.production; \
 		echo "Created .env.production with a new SECRET_KEY_BASE"; \
+		echo "Sign-up token (needed to create your account): $$token"; \
 	fi
 
 prod-up:
