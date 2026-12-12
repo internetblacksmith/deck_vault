@@ -89,6 +89,8 @@ The stack serves plain HTTP on the port you chose. That suits a trusted home net
 
 Do not expose that port to the internet directly. To reach the app from outside, put it behind a reverse proxy or tunnel that terminates HTTPS (Caddy, Traefik, nginx, Tailscale, Cloudflare Tunnel) and forward to `http://<host>:3000`.
 
+With a proxy in front, set `TRUSTED_PROXIES` in `.env.production` to the address the proxy connects from (for a proxy on the same machine this is usually the Docker bridge gateway, for example `172.18.0.1`). Without it, the app treats the proxy as the visitor, so the login rate limit counts everyone together.
+
 ## Troubleshooting
 
 | Symptom                                             | Cause and fix                                                                     |
