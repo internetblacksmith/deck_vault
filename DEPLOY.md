@@ -97,6 +97,8 @@ With a proxy in front, set `TRUSTED_PROXIES` in `.env.production` to the address
 
 Also set `DECK_VAULT_HTTPS=true`. The app then marks its cookies `Secure` and sends `Strict-Transport-Security`. After that, log in through the HTTPS address only: the plain `http://<host>:3000` address no longer keeps you logged in.
 
+Set `DECK_VAULT_HOSTS` to the names and addresses you use to open the app (for example `vault.home,192.168.1.20`). The app then refuses requests sent under any other host name, which blocks DNS rebinding attacks from web pages you visit.
+
 ## Troubleshooting
 
 | Symptom                                             | Cause and fix                                                                     |
@@ -106,3 +108,4 @@ Also set `DECK_VAULT_HTTPS=true`. The app then marks its cookies `Secure` and se
 | Sets stay on "pending" and no images appear         | The `sidekiq` container is not running. Check `make prod-logs`                    |
 | `/api/v1` returns 401                               | Set `DECK_VAULT_API_TOKEN` and send `Authorization: Bearer <token>`               |
 | "Sign up is closed"                                 | An account already exists. Log in, or set `ALLOW_SIGN_UP=true` and `make prod-up` |
+| "Blocked hosts" error page                          | The address you used is not in `DECK_VAULT_HOSTS`. Add it and run `make prod-up`  |
