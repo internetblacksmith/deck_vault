@@ -7,8 +7,7 @@ module Mcp
       description "List all downloaded MTG sets in your collection"
 
       input_schema(
-        properties: {},
-        required: []
+        properties: {}
       )
 
       class << self

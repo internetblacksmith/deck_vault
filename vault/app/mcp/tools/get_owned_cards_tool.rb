@@ -12,8 +12,7 @@ module Mcp
             type: "string",
             description: "Filter by set code (optional)"
           }
-        },
-        required: []
+        }
       )
 
       class << self

@@ -7,8 +7,7 @@ module Mcp
       description "Get statistics about your MTG card collection including total cards, sets, and owned cards"
 
       input_schema(
-        properties: {},
-        required: []
+        properties: {}
       )
 
       class << self
