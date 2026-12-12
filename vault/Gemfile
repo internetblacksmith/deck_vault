@@ -63,7 +63,7 @@ gem "connection_pool", "2.5.5"
 gem "dotenv-rails", "3.2.0", groups: [ :development, :test ]
 
 # Anthropic Claude API for chat
-gem "anthropic", "0.3.0"
+gem "anthropic", "2.18.0"
 
 # Model Context Protocol (MCP) server
 gem "mcp", "1.13.1"
