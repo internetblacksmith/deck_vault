@@ -18,6 +18,22 @@ class ApplicationController < ActionController::Base
   end
 
   def current_user
-    @current_user ||= User.find_by(id: session[:user_id]) if session[:user_id]
+    return @current_user if defined?(@current_user)
+
+    @current_user = user_from_session
+  end
+
+  def user_from_session
+    user = User.find_by(id: session[:user_id]) if session[:user_id]
+    token = session[:session_token]
+    return unless user && token.is_a?(String)
+
+    user if ActiveSupport::SecurityUtils.secure_compare(token, user.session_token)
+  end
+
+  def start_session_for(user)
+    reset_session
+    session[:user_id] = user.id
+    session[:session_token] = user.session_token
   end
 end

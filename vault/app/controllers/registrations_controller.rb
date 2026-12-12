@@ -10,8 +10,7 @@ class RegistrationsController < ApplicationController
     @user = User.new(user_params)
 
     if @user.save
-      reset_session
-      session[:user_id] = @user.id
+      start_session_for(@user)
       redirect_to root_path, notice: "Account created successfully"
     else
       render :new, status: :unprocessable_entity

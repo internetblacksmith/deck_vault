@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_200800) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_211500) do
   create_table "card_sets", force: :cascade do |t|
     t.integer "binder_columns", default: 3
     t.integer "binder_pages_per_binder"
@@ -78,6 +78,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_200800) do
     t.string "password_digest"
     t.datetime "updated_at", null: false
     t.string "username"
+    t.string "session_token", null: false
+    t.index ["session_token"], name: "index_users_on_session_token", unique: true
     t.index ["username"], name: "index_users_on_username", unique: true
   end
 
