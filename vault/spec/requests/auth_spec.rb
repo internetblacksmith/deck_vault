@@ -175,6 +175,8 @@ RSpec.describe 'Authentication', type: :request do
     context 'with duplicate username' do
       before do
         create(:user, username: 'existinguser')
+        allow(ENV).to receive(:[]).and_call_original
+        allow(ENV).to receive(:[]).with(User::SIGN_UP_ENV_VAR).and_return('true')
       end
 
       let(:duplicate_params) do
@@ -237,6 +239,58 @@ RSpec.describe 'Authentication', type: :request do
         expect {
           post sign_up_path, params: no_password_params
         }.not_to change(User, :count)
+      end
+    end
+  end
+
+  describe 'Sign up once an account exists' do
+    let(:params) do
+      { user: { username: 'seconduser', password: 'SecurePassword123!', password_confirmation: 'SecurePassword123!' } }
+    end
+
+    before { create(:user) }
+
+    context 'without ALLOW_SIGN_UP' do
+      it 'redirects the sign up page to login' do
+        get sign_up_path
+
+        expect(response).to redirect_to(login_path)
+        expect(flash[:alert]).to include('Sign up is closed')
+      end
+
+      it 'does not create a second user' do
+        expect { post sign_up_path, params: params }.not_to change(User, :count)
+        expect(response).to redirect_to(login_path)
+      end
+
+      it 'does not log the visitor in' do
+        post sign_up_path, params: params
+
+        get root_path
+        expect(response).to redirect_to(login_path)
+      end
+
+      it 'hides the sign up link on the login page' do
+        get login_path
+
+        expect(response.body).not_to include(sign_up_path)
+      end
+    end
+
+    context 'with ALLOW_SIGN_UP=true' do
+      before do
+        allow(ENV).to receive(:[]).and_call_original
+        allow(ENV).to receive(:[]).with(User::SIGN_UP_ENV_VAR).and_return('true')
+      end
+
+      it 'creates the user' do
+        expect { post sign_up_path, params: params }.to change(User, :count).by(1)
+      end
+
+      it 'shows the sign up link on the login page' do
+        get login_path
+
+        expect(response.body).to include(sign_up_path)
       end
     end
   end
