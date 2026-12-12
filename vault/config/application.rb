@@ -24,6 +24,10 @@ module DeckVault
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
 
+    # Card images are plain files served by ImagesController; nothing uses
+    # Active Storage variants, so do not load an image processor for them.
+    config.active_storage.variant_processor = :disabled
+
     # Include Tailwind CSS builds in asset pipeline
     config.assets.paths << Rails.root.join("app/assets/builds")
   end

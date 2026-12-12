@@ -14,7 +14,6 @@ RUN apt-get update -qq && \
     curl \
     git \
     libyaml-dev \
-    libvips \
     pkg-config \
     sqlite3 \
     libsqlite3-dev \
