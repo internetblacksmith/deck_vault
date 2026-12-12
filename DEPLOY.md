@@ -83,6 +83,10 @@ This asks for confirmation, stops the app, replaces the contents of the producti
 
 `make prod-restore` also accepts a database from a development install (`vault/storage/development.sqlite3`). Migrations run on the next start. API keys saved on the Settings page of the old install were encrypted with a different secret, so enter them again.
 
+## Logging out
+
+Logging out ends every session of that account, on every device, and makes any copy of an old session cookie useless. The first start after updating from a version without this logs everyone out once.
+
 ## Network and HTTPS
 
 The stack serves plain HTTP on the port you chose. That suits a trusted home network.

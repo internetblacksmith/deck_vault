@@ -15,8 +15,7 @@ class SessionsController < ApplicationController
 
     if user&.authenticate(params[:password])
       reset_attempts
-      reset_session
-      session[:user_id] = user.id
+      start_session_for(user)
       redirect_to root_path, notice: "Logged in successfully"
     else
       record_failed_attempt
@@ -25,6 +24,7 @@ class SessionsController < ApplicationController
   end
 
   def destroy
+    current_user&.regenerate_session_token
     reset_session
     redirect_to login_path, notice: "Logged out successfully"
   end

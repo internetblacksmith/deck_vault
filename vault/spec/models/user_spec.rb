@@ -236,4 +236,20 @@ RSpec.describe User, type: :model do
       end
     end
   end
+
+  describe 'session token' do
+    it 'is generated on create' do
+      expect(create(:user).session_token).to be_present
+    end
+
+    it 'differs between users' do
+      expect(create(:user).session_token).not_to eq(create(:user).session_token)
+    end
+
+    it 'changes when regenerated' do
+      user = create(:user)
+
+      expect { user.regenerate_session_token }.to(change { user.reload.session_token })
+    end
+  end
 end

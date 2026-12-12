@@ -280,6 +280,69 @@ RSpec.describe 'Authentication', type: :request do
     end
   end
 
+  describe 'Session revocation' do
+    let(:user) { create(:user) }
+    let(:cookie_name) { Rails.application.config.session_options[:key] }
+
+    def log_in
+      post login_path, params: { username: user.username, password: 'SecurePassword123!' }
+    end
+
+    it 'rejects a session cookie copied before logout' do
+      log_in
+      copied_cookie = cookies[cookie_name]
+      delete logout_path
+
+      cookies[cookie_name] = copied_cookie
+      get root_path
+
+      expect(copied_cookie).to be_present
+      expect(response).to redirect_to(login_path)
+    end
+
+    it 'accepts the same cookie while the user is still logged in' do
+      log_in
+      copied_cookie = cookies[cookie_name]
+
+      open_session do |other_browser|
+        other_browser.cookies[cookie_name] = copied_cookie
+        other_browser.get root_path
+
+        expect(other_browser.response).to be_successful
+      end
+    end
+
+    it 'logs out every other session of the user' do
+      log_in
+
+      open_session do |other_browser|
+        other_browser.post login_path, params: { username: user.username, password: 'SecurePassword123!' }
+        other_browser.delete logout_path
+      end
+      get root_path
+
+      expect(response).to redirect_to(login_path)
+    end
+
+    it 'rejects a session whose token no longer matches' do
+      log_in
+      user.regenerate_session_token
+
+      get root_path
+
+      expect(response).to redirect_to(login_path)
+    end
+
+    it 'lets the user log in again after logout' do
+      log_in
+      delete logout_path
+      log_in
+
+      get root_path
+      expect(response).to be_successful
+    end
+  end
+
   describe 'Sign up once an account exists' do
     let(:params) do
       { user: { username: 'seconduser', password: 'SecurePassword123!', password_confirmation: 'SecurePassword123!' } }
