@@ -17,7 +17,7 @@ A static site generator for showcasing your Magic: The Gathering collection. Bui
 
 From the vault app:
 ```bash
-curl http://localhost:3000/card_sets/export_showcase > collection.json
+curl http://localhost:3000/collection/export_showcase > collection.json
 ```
 
 ### 2. Import and download images
@@ -30,7 +30,7 @@ npm install
 npm run import -- --input ../collection.json
 
 # Or directly from vault URL
-npm run import -- --url http://localhost:3000/card_sets/export_showcase
+npm run import -- --url http://localhost:3000/collection/export_showcase
 ```
 
 ### 3. Build and preview
