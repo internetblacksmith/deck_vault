@@ -40,6 +40,7 @@ All settings are in `.env.production` (ignored by git, readable only by you). `.
 |----------------------------|----------|-------------------------------------------------------------------------------------------|
 | `SECRET_KEY_BASE`          | Yes      | Signs sessions and encrypts API keys saved on the Settings page. Set by `make prod-setup` |
 | `DECK_VAULT_PORT`          | No       | Host port for the app. Default `3000`                                                     |
+| `DECK_VAULT_BIND`          | No       | Host address the port listens on. Default: every address                                  |
 | `DECK_VAULT_API_TOKEN`     | No       | Bearer token for `/api/v1`. The API is off while this is empty                            |
 | `DECK_VAULT_SIGN_UP_TOKEN` | No       | Token the sign-up form asks for. Set by `make prod-setup`. Empty means no token is needed |
 | `ALLOW_SIGN_UP`            | No       | Set to `true` to let more people create accounts                                          |
@@ -95,6 +96,10 @@ The stack serves plain HTTP on the port you chose. That suits a trusted home net
 Do not expose that port to the internet directly. To reach the app from outside, put it behind a reverse proxy or tunnel that terminates HTTPS (Caddy, Traefik, nginx, Tailscale, Cloudflare Tunnel) and forward to `http://<host>:3000`.
 
 With a proxy in front, set `TRUSTED_PROXIES` in `.env.production` to the address the proxy connects from (for a proxy on the same machine this is usually the Docker bridge gateway, for example `172.18.0.1`). Without it, the app treats the proxy as the visitor, so the login rate limit counts everyone together.
+
+Give `TRUSTED_PROXIES` the exact address of the proxy, not a range. The app believes the visitor address that a trusted address reports, and failed logins are limited per visitor address. If the range includes machines that can open the app port directly, they can report a new address with every request and are never locked out.
+
+With the proxy on the same machine, also set `DECK_VAULT_BIND=127.0.0.1`. The app port then listens on the machine itself only, so every request has to come through the proxy.
 
 Also set `DECK_VAULT_HTTPS=true`. The app then marks its cookies `Secure` and sends `Strict-Transport-Security`. After that, log in through the HTTPS address only: the plain `http://<host>:3000` address no longer keeps you logged in.
 
