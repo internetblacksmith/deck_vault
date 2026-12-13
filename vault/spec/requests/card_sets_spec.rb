@@ -149,7 +149,7 @@ RSpec.describe 'Card Sets', type: :request do
           # Combined row should be highlighted when include_subsets is active
           expect(response.body).to include('Combined *')
           expect(response.body).to include('Currently showing combined view')
-          expect(response.body).to include('border-left:2px solid #4a4')
+          expect(response.body).to include('border-l-[#4a4]')
         end
 
         it 'does not include child set cards by default' do

@@ -129,22 +129,22 @@
           
           <!-- Combined Row -->
           <tr>
-            <td class="py-3 px-4" style="background:<%= @include_subsets ? '#1a2a1a' : '#1a1a1a' %>;<%= @include_subsets ? 'border-left:2px solid #4a4;' : '' %>border-radius:0 0 0 6px;">
+            <td class="py-3 px-4 rounded-bl-md <%= @include_subsets ? 'bg-[#1a2a1a] border-l-2 border-l-[#4a4]' : 'bg-[#1a1a1a]' %>">
               <div class="text-white text-[13px] font-medium">Combined<%= ' *' if @include_subsets %></div>
             </td>
-            <td class="py-3 px-4 text-center" style="background:<%= @include_subsets ? '#1a2a1a' : '#1a1a1a' %>;">
+            <td class="py-3 px-4 text-center <%= @include_subsets ? 'bg-[#1a2a1a]' : 'bg-[#1a1a1a]' %>">
               <div class="text-[18px] font-semibold text-white"><%= @combined_stats.owned %>/<%= @combined_stats.total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@combined_stats.completion) %>;"><%= @combined_stats.completion %>%</div>
             </td>
-            <td class="py-3 px-4 text-center" style="background:<%= @include_subsets ? '#1a2a1a' : '#1a1a1a' %>;">
+            <td class="py-3 px-4 text-center <%= @include_subsets ? 'bg-[#1a2a1a]' : 'bg-[#1a1a1a]' %>">
               <div class="text-[18px] font-semibold text-white"><%= @combined_stats.normal_owned %>/<%= @combined_stats.normal_total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@combined_stats.normal_completion) %>;"><%= @combined_stats.normal_completion %>%</div>
             </td>
-            <td class="py-3 px-4 text-center" style="background:linear-gradient(135deg, <%= @include_subsets ? '#1a2a2a' : '#1a1a2a' %> 0%, <%= @include_subsets ? '#1a2a1a' : '#1a1a1a' %> 100%);">
+            <td class="py-3 px-4 text-center <%= @include_subsets ? '[background:linear-gradient(135deg,_#1a2a2a_0%,_#1a2a1a_100%)]' : '[background:linear-gradient(135deg,_#1a1a2a_0%,_#1a1a1a_100%)]' %>">
               <div class="text-[18px] font-semibold text-white"><%= @combined_stats.foil_owned %>/<%= @combined_stats.foil_total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@combined_stats.foil_completion) %>;"><%= @combined_stats.foil_completion %>%</div>
             </td>
-            <td class="py-3 px-4 text-center rounded-br-md" style="background:<%= @include_subsets ? '#1a2a1a' : '#1a1a1a' %>;">
+            <td class="py-3 px-4 text-center rounded-br-md <%= @include_subsets ? 'bg-[#1a2a1a]' : 'bg-[#1a1a1a]' %>">
               <div class="text-[18px] font-semibold text-white"><%= @combined_stats.images_downloaded %>/<%= @combined_stats.total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@combined_stats.images_completion) %>;"><%= @combined_stats.images_completion %>%</div>
             </td>
@@ -200,7 +200,7 @@
          } %>
       <% ["table", "grid", "binder"].each do |view| %>
         <a href="<%= card_set_path(@card_set, view_type: view, include_subsets: (@view_type != "binder" && @include_subsets) || nil) %>"
-           class="py-2 px-4 rounded-sm no-underline text-[14px]" style="<%= @view_type == view ? 'background:#29f;color:#fff;' : 'background:#333;color:#ccc;' %>"
+           class="py-2 px-4 rounded-sm no-underline text-[14px] <%= @view_type == view ? 'bg-[#29f] text-white' : 'bg-[#333] text-[#ccc]' %>"
            title="<%= view_tooltips[view] %>">
           <%= view.capitalize %>
         </a>
@@ -296,7 +296,7 @@
           <!-- Include Related Sets Toggle -->
           <a href="<%= card_set_path(@card_set, view_type: @view_type, include_subsets: !@include_subsets || nil, group_by_set: @group_by_set || nil) %>"
              title="Include cards from related sets like tokens, promos, and commander decks"
-             class="flex items-center gap-1.5 py-2 px-3 rounded-sm no-underline text-[13px] border-l border-l-[#444] pl-4 ml-1" style="<%= @include_subsets ? 'background:#4a3;color:#fff;' : 'background:#333;color:#888;' %>">
+             class="flex items-center gap-1.5 py-2 px-3 rounded-sm no-underline text-[13px] border-l border-l-[#444] pl-4 ml-1 <%= @include_subsets ? 'bg-[#4a3] text-white' : 'bg-[#333] text-[#888]' %>">
             <span class="text-[14px]"><%= @include_subsets ? '&#9745;' : '&#9744;' %></span>
             Include Related
           </a>
@@ -306,7 +306,7 @@
           <!-- Group by Set Toggle (grid and table views with subsets) -->
           <a href="<%= card_set_path(@card_set, view_type: @view_type, include_subsets: @include_subsets || nil, group_by_set: !@group_by_set || nil) %>"
              title="Group cards by their set with section headers"
-             class="flex items-center gap-1.5 py-2 px-3 rounded-sm no-underline text-[13px]" style="<%= @group_by_set ? 'background:#369;color:#fff;' : 'background:#333;color:#888;' %>">
+             class="flex items-center gap-1.5 py-2 px-3 rounded-sm no-underline text-[13px] <%= @group_by_set ? 'bg-[#369] text-white' : 'bg-[#333] text-[#888]' %>">
             <span class="text-[14px]"><%= @group_by_set ? '&#9745;' : '&#9744;' %></span>
             Group by Set
           </a>
@@ -788,7 +788,7 @@
               %>
               <!-- Page <%= page_num %> (<%= page_in_spread == 0 ? 'Left' : 'Right' %>) -->
               <div class="flex-1 bg-[#1a1a1a] rounded-md p-4 min-h-[400px] flex flex-col">
-                <div class="text-[#666] text-[12px] mb-3" style="text-align:<%= page_in_spread == 0 ? 'left' : 'right' %>;">
+                <div class="text-[#666] text-[12px] mb-3 <%= page_in_spread == 0 ? 'text-left' : 'text-right' %>">
                   Page <%= page_num %><%= total_binders > 1 ? " (Binder #{page_binder})" : '' %>
                 </div>
                 <div class="grid gap-2 flex-1" style="grid-template-columns:repeat(<%= @binder_layout.columns %>,1fr);">

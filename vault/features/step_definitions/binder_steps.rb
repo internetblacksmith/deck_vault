@@ -11,24 +11,20 @@ Then('I should see {string} completion') do |percentage|
   expect(page).to have_content(percentage)
 end
 
-Then('{string} should appear as owned') do |card_name|
+# The opacity the browser gives the front of a card in the binder
+def binder_card_opacity(card_name)
   card = Card.includes(:card_set).find_by!(name: card_name)
-  # Find the card container by data-card-id
-  card_container = find("[data-card-id='#{card.id}']")
-  # Owned cards should NOT have opacity in their style (or have opacity: 1)
-  front = card_container.find('[data-binder-card-target="front"]')
-  style = front[:style] || ''
-  # Not owned cards have "opacity:0.35" or "opacity: 0.35"
-  expect(style).not_to match(/opacity:\s*0\.35/)
+  front = find("[data-card-id='#{card.id}']").find('[data-binder-card-target="front"]')
+  front.style('opacity')['opacity'].to_f
+end
+
+Then('{string} should appear as owned') do |card_name|
+  expect(binder_card_opacity(card_name)).to eq(1.0)
 end
 
 Then('{string} should appear as not owned') do |card_name|
-  card = Card.includes(:card_set).find_by!(name: card_name)
-  card_container = find("[data-card-id='#{card.id}']")
-  front = card_container.find('[data-binder-card-target="front"]')
-  style = front[:style] || ''
-  # Card should have reduced opacity (0.5) when not owned
-  expect(style).to match(/opacity:\s*0\.5/)
+  # A card that is not owned is dimmed
+  expect(binder_card_opacity(card_name)).to eq(0.5)
 end
 
 Then('{string} should show a quantity badge of {string}') do |card_name, badge_text|

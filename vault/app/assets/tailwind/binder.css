@@ -1,5 +1,9 @@
 /* The binder view of a set */
 
-/* A card that is not owned is dimmed; hovering shows it in full */
+/* A card that is not owned is dimmed and grey; hovering shows it in full */
+.binder-card--unowned .binder-card-front { opacity: 0.5; transition: opacity 0.2s; }
+.binder-card--unowned .binder-card-img { filter: grayscale(100%); transition: filter 0.2s; }
+
+/* !important: the binder card controller sets these two inline when a quantity changes */
 .binder-card--unowned:hover .binder-card-front { opacity: 1 !important; }
 .binder-card--unowned:hover .binder-card-img { filter: none !important; }
