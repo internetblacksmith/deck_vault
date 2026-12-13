@@ -50,7 +50,7 @@ RSpec.describe ScryfallService do
     context 'when network error occurs' do
       before do
         stub_request(:get, 'https://api.scryfall.com/sets')
-          .to_raise(StandardError.new('Network error'))
+          .to_raise(SocketError.new('Network error'))
       end
 
       it 'returns empty array' do
@@ -127,6 +127,7 @@ RSpec.describe ScryfallService do
     context 'when API returns error' do
       before do
         stub_request(:get, 'https://api.scryfall.com/cards/search')
+          .with(query: hash_including({}))
           .to_return(status: 404, body: { object: 'error', details: 'No cards found' }.to_json)
       end
 
@@ -139,7 +140,8 @@ RSpec.describe ScryfallService do
     context 'when network error occurs' do
       before do
         stub_request(:get, 'https://api.scryfall.com/cards/search')
-          .to_raise(StandardError.new('Timeout'))
+          .with(query: hash_including({}))
+          .to_raise(SocketError.new('Timeout'))
       end
 
       it 'returns empty array' do
@@ -261,7 +263,7 @@ RSpec.describe ScryfallService do
     context 'when network error occurs' do
       before do
         stub_request(:get, 'https://api.scryfall.com/sets/lea')
-          .to_raise(StandardError.new('Network error'))
+          .to_raise(SocketError.new('Network error'))
       end
 
       it 'returns empty hash' do
@@ -301,7 +303,7 @@ RSpec.describe ScryfallService do
     context 'when network error occurs' do
       before do
         stub_request(:get, 'https://api.scryfall.com/sets')
-          .to_raise(StandardError.new('Error'))
+          .to_raise(SocketError.new('Error'))
       end
 
       it 'returns empty array' do
@@ -447,7 +449,7 @@ RSpec.describe ScryfallService do
       end
 
       it 'logs error on failure' do
-        allow(HTTParty).to receive(:get).and_raise(StandardError.new('Connection refused'))
+        allow(HTTParty).to receive(:get).and_raise(Errno::ECONNREFUSED)
         expect(Rails.logger).to receive(:error).with(/Error downloading card image/)
         described_class.download_card_image(card_data)
       end

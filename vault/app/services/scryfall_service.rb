@@ -11,6 +11,13 @@ class ScryfallService
     "Accept" => "application/json"
   }.freeze
 
+  # What a request to Scryfall, or an answer that cannot be read, can raise.
+  # Anything else is a bug in this app and is not hidden.
+  REQUEST_ERRORS = [
+    HTTParty::Error, JSON::ParserError, SocketError, Timeout::Error, SystemCallError,
+    OpenSSL::SSL::SSLError, EOFError
+  ].freeze
+
   # Rate limit delay between API requests (Scryfall recommends 50-100ms)
   RATE_LIMIT_DELAY = 0.1 # 100ms = 10 requests/second max
 
@@ -25,7 +32,7 @@ class ScryfallService
     return [] unless response.success?
 
     response.parsed_response["data"].map { |set_data| format_set(set_data) }
-  rescue StandardError => e
+  rescue *REQUEST_ERRORS => e
     Rails.logger.error("Error fetching sets from Scryfall: #{e.message}")
     []
   end
@@ -54,7 +61,7 @@ class ScryfallService
     end
 
     cards
-  rescue StandardError => e
+  rescue *REQUEST_ERRORS => e
     Rails.logger.error("Error fetching cards for set #{set_code}: #{e.message}")
     []
   end
@@ -179,7 +186,7 @@ class ScryfallService
         Rails.logger.warn("Failed to download image from #{image_url}")
         nil
       end
-    rescue StandardError => e
+    rescue *REQUEST_ERRORS => e
       Rails.logger.error("Error downloading card image #{filename}: #{e.message}")
       nil
     end
@@ -201,7 +208,7 @@ class ScryfallService
     end
 
     card_set
-  rescue StandardError => e
+  rescue *REQUEST_ERRORS => e
     Rails.logger.error("Error downloading set #{set_code}: #{e.message}")
     nil
   end
@@ -231,7 +238,7 @@ class ScryfallService
     end
 
     card_set
-  rescue StandardError => e
+  rescue *REQUEST_ERRORS => e
     Rails.logger.error("Error downloading single set #{set_code}: #{e.message}")
     nil
   end
@@ -240,7 +247,7 @@ class ScryfallService
   def self.fetch_child_sets(parent_code)
     all_sets = fetch_sets
     all_sets.select { |s| s[:parent_set_code] == parent_code }.map { |s| s[:code] }
-  rescue StandardError => e
+  rescue *REQUEST_ERRORS => e
     Rails.logger.error("Error fetching child sets for #{parent_code}: #{e.message}")
     []
   end
@@ -251,7 +258,7 @@ class ScryfallService
     return {} unless response.success?
 
     response.parsed_response
-  rescue StandardError => e
+  rescue *REQUEST_ERRORS => e
     Rails.logger.error("Error fetching set details for #{set_code}: #{e.message}")
     {}
   end
@@ -304,7 +311,7 @@ class ScryfallService
     end
 
     { added: added, updated: updated, images_queued: images_queued }
-  rescue StandardError => e
+  rescue *REQUEST_ERRORS => e
     Rails.logger.error("Error refreshing set #{card_set.code}: #{e.message}")
     { added: 0, updated: 0, error: e.message }
   end
