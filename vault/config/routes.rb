@@ -30,15 +30,12 @@ Rails.application.routes.draw do
   patch "settings", to: "settings#update"
   delete "settings/clear_gist_id", to: "settings#clear_gist_id", as: :clear_gist_id_settings
 
-  # Collection imports
-  post "collection/import", to: "collection_imports#import_collection", as: :import_collection
-  post "collection/import_delver", to: "collection_imports#import_delver", as: :import_delver
-  post "collection/import_delver_csv", to: "collection_imports#import_delver_csv", as: :import_delver_csv
-  post "collection/preview_delver_csv", to: "collection_imports#preview_delver_csv", as: :preview_delver_csv
-
-  # Collection exports
+  # Collection exports and imports
   namespace :collection do
-    resource :backup, only: :show
+    resource :backup, only: [ :show, :create ]
+    resource :delver_import, only: :create
+    resource :delver_csv_import, only: :create
+    resource :delver_csv_preview, only: :create
     resource :showcase, only: [ :show, :create ]
     resource :duplicates, only: :show
   end

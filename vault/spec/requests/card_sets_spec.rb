@@ -916,7 +916,7 @@ RSpec.describe 'Card Sets', type: :request do
     end
   end
 
-  describe 'POST /card_sets/import_collection' do
+  describe 'POST /collection/backup' do
     let!(:card_set) { create(:card_set) }
     let!(:card1) { create(:card, card_set: card_set) }
     let!(:card2) { create(:card, card_set: card_set) }
@@ -940,7 +940,7 @@ RSpec.describe 'Card Sets', type: :request do
         }
 
         expect {
-          post import_collection_path, params: { backup_file: upload_backup(backup_data) }
+          post collection_backup_path, params: { backup_file: upload_backup(backup_data) }
         }.to change(CollectionCard, :count).by(2)
       end
 
@@ -952,7 +952,7 @@ RSpec.describe 'Card Sets', type: :request do
           ]
         }
 
-        post import_collection_path, params: { backup_file: upload_backup(backup_data) }
+        post collection_backup_path, params: { backup_file: upload_backup(backup_data) }
 
         collection_card = CollectionCard.find_by(card_id: card1.id)
         expect(collection_card.quantity).to eq(3)
@@ -968,7 +968,7 @@ RSpec.describe 'Card Sets', type: :request do
           ]
         }
 
-        post import_collection_path, params: { backup_file: upload_backup(backup_data) }
+        post collection_backup_path, params: { backup_file: upload_backup(backup_data) }
 
         expect(response).to redirect_to(card_sets_path)
         expect(flash[:notice]).to include('Restored 2 cards')
@@ -986,7 +986,7 @@ RSpec.describe 'Card Sets', type: :request do
         }
 
         expect {
-          post import_collection_path, params: { backup_file: upload_backup(backup_data) }
+          post collection_backup_path, params: { backup_file: upload_backup(backup_data) }
         }.to change(CollectionCard, :count).by(1)
       end
 
@@ -999,7 +999,7 @@ RSpec.describe 'Card Sets', type: :request do
           ]
         }
 
-        post import_collection_path, params: { backup_file: upload_backup(backup_data) }
+        post collection_backup_path, params: { backup_file: upload_backup(backup_data) }
 
         expect(flash[:notice]).to include('skipped 1')
       end
@@ -1007,7 +1007,7 @@ RSpec.describe 'Card Sets', type: :request do
 
     context 'with invalid JSON' do
       it 'shows error in flash' do
-        post import_collection_path, params: { backup_file: upload_backup('invalid json') }
+        post collection_backup_path, params: { backup_file: upload_backup('invalid json') }
 
         expect(response).to redirect_to(card_sets_path)
         expect(flash[:alert]).to include('Invalid JSON file')
@@ -1016,7 +1016,7 @@ RSpec.describe 'Card Sets', type: :request do
 
     context 'without file' do
       it 'shows error in flash' do
-        post import_collection_path
+        post collection_backup_path
 
         expect(response).to redirect_to(card_sets_path)
         expect(flash[:alert]).to include('Please select at least one backup file')
@@ -1035,7 +1035,7 @@ RSpec.describe 'Card Sets', type: :request do
         }
 
         expect {
-          post import_collection_path, params: { backup_file: upload_backup(backup_data) }
+          post collection_backup_path, params: { backup_file: upload_backup(backup_data) }
         }.not_to change(CollectionCard, :count)
 
         existing_collection.reload
@@ -1180,7 +1180,7 @@ RSpec.describe 'Card Sets', type: :request do
     end
   end
 
-  describe 'POST /card_sets/import_delver' do
+  describe 'POST /collection/delver_import' do
     def upload_dlens_file(content = "")
       # Create a temp file with .dlens extension so original_filename works
       file = Tempfile.new([ 'backup', '.dlens' ])
@@ -1202,7 +1202,7 @@ RSpec.describe 'Card Sets', type: :request do
 
     context 'without file' do
       it 'redirects with error' do
-        post import_delver_path
+        post collection_delver_import_path
         expect(response).to redirect_to(card_sets_path)
         expect(flash[:alert]).to include('Please select a .dlens backup file')
       end
@@ -1211,14 +1211,14 @@ RSpec.describe 'Card Sets', type: :request do
     context 'with non-dlens file' do
       it 'rejects non-dlens files' do
         file = upload_json_file('{}')
-        post import_delver_path, params: { dlens_file: file }
+        post collection_delver_import_path, params: { dlens_file: file }
         expect(response).to redirect_to(card_sets_path)
         expect(flash[:alert]).to include('Invalid file type')
       end
     end
   end
 
-  describe 'POST /card_sets/import_delver_csv' do
+  describe 'POST /collection/delver_csv_import' do
     def upload_csv_file(content)
       file = Tempfile.new([ 'delver', '.csv' ])
       file.write(content)
@@ -1237,7 +1237,7 @@ RSpec.describe 'Card Sets', type: :request do
 
     context 'without file' do
       it 'redirects with error' do
-        post import_delver_csv_path
+        post collection_delver_csv_import_path
         expect(response).to redirect_to(card_sets_path)
         expect(flash[:alert]).to include('Please select at least one CSV file')
       end
@@ -1246,7 +1246,7 @@ RSpec.describe 'Card Sets', type: :request do
     context 'with non-csv file' do
       it 'rejects non-csv files' do
         file = upload_json_file('{}')
-        post import_delver_csv_path, params: { csv_files: [ file ] }
+        post collection_delver_csv_import_path, params: { csv_files: [ file ] }
         expect(response).to redirect_to(card_sets_path)
         expect(flash[:alert]).to include('Invalid file type')
       end
@@ -1263,7 +1263,7 @@ RSpec.describe 'Card Sets', type: :request do
         CSV
 
         expect {
-          post import_delver_csv_path, params: { csv_files: [ upload_csv_file(csv_content) ] }
+          post collection_delver_csv_import_path, params: { csv_files: [ upload_csv_file(csv_content) ] }
         }.to change(CollectionCard, :count).by(1)
 
         expect(response).to redirect_to(card_sets_path)
@@ -1279,7 +1279,7 @@ RSpec.describe 'Card Sets', type: :request do
           "Test Card","TST","1","3x","Foil","#{card.id}"
         CSV
 
-        post import_delver_csv_path, params: { csv_files: [ upload_csv_file(csv_content) ] }
+        post collection_delver_csv_import_path, params: { csv_files: [ upload_csv_file(csv_content) ] }
 
         collection_card = CollectionCard.find_by(card_id: card.id)
         expect(collection_card.foil_quantity).to eq(3)
@@ -1294,7 +1294,7 @@ RSpec.describe 'Card Sets', type: :request do
           "Test Card","TST","1","2x","","#{card.id}"
         CSV
 
-        post import_delver_csv_path, params: { csv_files: [ upload_csv_file(csv_content) ] }
+        post collection_delver_csv_import_path, params: { csv_files: [ upload_csv_file(csv_content) ] }
 
         collection_card = CollectionCard.find_by(card_id: card.id)
         expect(collection_card.quantity).to eq(3) # 1 + 2
@@ -1309,7 +1309,7 @@ RSpec.describe 'Card Sets', type: :request do
           "Test Card","TST","1","2x","","#{card.id}"
         CSV
 
-        post import_delver_csv_path, params: {
+        post collection_delver_csv_import_path, params: {
           csv_files: [ upload_csv_file(csv_content) ],
           import_mode: 'replace'
         }
@@ -1327,7 +1327,7 @@ RSpec.describe 'Card Sets', type: :request do
           "Test Card","TST","1","4x","Foil","#{card.id}"
         CSV
 
-        post import_delver_csv_path, params: {
+        post collection_delver_csv_import_path, params: {
           csv_files: [ upload_csv_file(csv_content) ],
           import_mode: 'replace'
         }
@@ -1343,7 +1343,7 @@ RSpec.describe 'Card Sets', type: :request do
           "Test Card","TST","1","2x","","#{card.id}"
         CSV
 
-        post import_delver_csv_path, params: {
+        post collection_delver_csv_import_path, params: {
           csv_files: [ upload_csv_file(csv_content) ],
           import_mode: 'replace'
         }
@@ -1358,7 +1358,7 @@ RSpec.describe 'Card Sets', type: :request do
           "Test Card","TST","1","3x","","#{card.id}"
         CSV
 
-        post import_delver_csv_path, params: {
+        post collection_delver_csv_import_path, params: {
           csv_files: [ upload_csv_file(csv_content) ],
           import_mode: 'add'
         }
@@ -1379,7 +1379,7 @@ RSpec.describe 'Card Sets', type: :request do
         # Don't create the card - so it will be skipped
         allow(ScryfallService).to receive(:download_set).with('xxx', include_children: false).and_return(mock_set)
 
-        post import_delver_csv_path, params: { csv_files: [ upload_csv_file(csv_content) ] }
+        post collection_delver_csv_import_path, params: { csv_files: [ upload_csv_file(csv_content) ] }
 
         expect(response).to redirect_to(card_sets_path)
         # Should still succeed but with skipped count
@@ -1402,7 +1402,7 @@ RSpec.describe 'Card Sets', type: :request do
           "Downloaded Card","NEWSET","1","2x","","downloaded-card-id"
         CSV
 
-        post import_delver_csv_path, params: { csv_files: [ upload_csv_file(csv_content) ] }
+        post collection_delver_csv_import_path, params: { csv_files: [ upload_csv_file(csv_content) ] }
 
         expect(response).to redirect_to(card_sets_path)
         expect(flash[:notice]).to include('Downloaded 1 set(s)')
@@ -1424,7 +1424,7 @@ RSpec.describe 'Card Sets', type: :request do
         CSV
 
         expect {
-          post import_delver_csv_path, params: {
+          post collection_delver_csv_import_path, params: {
             csv_files: [ upload_csv_file(csv_content1), upload_csv_file(csv_content2) ]
           }
         }.to change(CollectionCard, :count).by(2)
@@ -1447,7 +1447,7 @@ RSpec.describe 'Card Sets', type: :request do
           "Test Card","TST","1","3x","","#{card.id}"
         CSV
 
-        post import_delver_csv_path, params: {
+        post collection_delver_csv_import_path, params: {
           csv_files: [ upload_csv_file(csv_content1), upload_csv_file(csv_content2) ]
         }
 
@@ -1464,7 +1464,7 @@ RSpec.describe 'Card Sets', type: :request do
           "Test Card","TST","1"
         CSV
 
-        post import_delver_csv_path, params: { csv_files: [ upload_csv_file(csv_content) ] }
+        post collection_delver_csv_import_path, params: { csv_files: [ upload_csv_file(csv_content) ] }
 
         expect(response).to redirect_to(card_sets_path)
         expect(flash[:alert]).to include("doesn't appear to be a Delver Lens export")
@@ -1472,7 +1472,7 @@ RSpec.describe 'Card Sets', type: :request do
     end
   end
 
-  describe 'POST /card_sets/preview_delver_csv' do
+  describe 'POST /collection/delver_csv_preview' do
     def upload_csv_file(content)
       file = Tempfile.new([ 'delver', '.csv' ])
       file.write(content)
@@ -1491,7 +1491,7 @@ RSpec.describe 'Card Sets', type: :request do
 
     context 'without file' do
       it 'returns error JSON' do
-        post preview_delver_csv_path
+        post collection_delver_csv_preview_path
         expect(response).to have_http_status(422)
         json = JSON.parse(response.body)
         expect(json['success']).to be false
@@ -1502,7 +1502,7 @@ RSpec.describe 'Card Sets', type: :request do
     context 'with non-csv file' do
       it 'returns error JSON' do
         file = upload_json_file('{}')
-        post preview_delver_csv_path, params: { csv_files: [ file ] }
+        post collection_delver_csv_preview_path, params: { csv_files: [ file ] }
         expect(response).to have_http_status(422)
         json = JSON.parse(response.body)
         expect(json['success']).to be false
@@ -1520,7 +1520,7 @@ RSpec.describe 'Card Sets', type: :request do
           "Test Card","TST","1","2x","","#{card.id}"
         CSV
 
-        post preview_delver_csv_path, params: { csv_files: [ upload_csv_file(csv_content) ] }
+        post collection_delver_csv_preview_path, params: { csv_files: [ upload_csv_file(csv_content) ] }
 
         expect(response).to be_successful
         json = JSON.parse(response.body)
@@ -1536,7 +1536,7 @@ RSpec.describe 'Card Sets', type: :request do
           "Test Card","TST","1","2x","Foil","#{card.id}"
         CSV
 
-        post preview_delver_csv_path, params: { csv_files: [ upload_csv_file(csv_content) ] }
+        post collection_delver_csv_preview_path, params: { csv_files: [ upload_csv_file(csv_content) ] }
 
         expect(response).to be_successful
         json = JSON.parse(response.body)
@@ -1551,7 +1551,7 @@ RSpec.describe 'Card Sets', type: :request do
           "Test Card","TST","1","1x","","#{card.id}"
         CSV
 
-        post preview_delver_csv_path, params: { csv_files: [ upload_csv_file(csv_content) ] }
+        post collection_delver_csv_preview_path, params: { csv_files: [ upload_csv_file(csv_content) ] }
 
         expect(response).to be_successful
         json = JSON.parse(response.body)
@@ -1564,7 +1564,7 @@ RSpec.describe 'Card Sets', type: :request do
           "Unknown Card","XYZ","1","1x","",""
         CSV
 
-        post preview_delver_csv_path, params: { csv_files: [ upload_csv_file(csv_content) ] }
+        post collection_delver_csv_preview_path, params: { csv_files: [ upload_csv_file(csv_content) ] }
 
         expect(response).to be_successful
         json = JSON.parse(response.body)
@@ -1577,7 +1577,7 @@ RSpec.describe 'Card Sets', type: :request do
           "Test Card","TST","1","1x","","#{card.id}"
         CSV
 
-        post preview_delver_csv_path, params: { csv_files: [ upload_csv_file(csv_content) ] }
+        post collection_delver_csv_preview_path, params: { csv_files: [ upload_csv_file(csv_content) ] }
 
         expect(response).to be_successful
         json = JSON.parse(response.body)
@@ -1593,7 +1593,7 @@ RSpec.describe 'Card Sets', type: :request do
         CSV
 
         expect {
-          post preview_delver_csv_path, params: { csv_files: [ upload_csv_file(csv_content) ] }
+          post collection_delver_csv_preview_path, params: { csv_files: [ upload_csv_file(csv_content) ] }
         }.not_to change(CollectionCard, :count)
       end
 
@@ -1610,7 +1610,7 @@ RSpec.describe 'Card Sets', type: :request do
           "Test Card 2","TST","2","3x","","#{card2.id}"
         CSV
 
-        post preview_delver_csv_path, params: {
+        post collection_delver_csv_preview_path, params: {
           csv_files: [ upload_csv_file(csv_content1), upload_csv_file(csv_content2) ]
         }
 
@@ -1628,7 +1628,7 @@ RSpec.describe 'Card Sets', type: :request do
           "Test Card","TST","1"
         CSV
 
-        post preview_delver_csv_path, params: { csv_files: [ upload_csv_file(csv_content) ] }
+        post collection_delver_csv_preview_path, params: { csv_files: [ upload_csv_file(csv_content) ] }
 
         expect(response).to have_http_status(422)
         json = JSON.parse(response.body)
