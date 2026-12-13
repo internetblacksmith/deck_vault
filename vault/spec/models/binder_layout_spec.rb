@@ -106,4 +106,55 @@ RSpec.describe BinderLayout do
 
     expect(layout.needs_placement_count).to eq(1)
   end
+
+  describe "ownership" do
+    before do
+      add_cards(3)
+      first, second, = Card.includes(:card_set).where(card_set: card_set).order(:collector_number).to_a
+      create(:collection_card, card: first, quantity: 2, foil_quantity: 0)
+      create(:collection_card, card: second, quantity: 0, foil_quantity: 3)
+    end
+
+    it "counts owned cards and copies across the binder" do
+      expect(layout.progress).to have_attributes(total: 3, owned: 2, status: :partial)
+      expect(layout.progress.percent(1)).to eq(66.7)
+      expect(layout).to have_attributes(regular_copies: 2, foil_copies: 3)
+    end
+
+    it "gives each page its own progress" do
+      statuses = layout.page_tabs.map { |tab| [ tab.page_num, tab.progress.status, tab.progress.percent ] }
+
+      expect(statuses).to eq([ [ 1, :complete, 100 ], [ 2, :empty, 0 ] ])
+    end
+
+    it "calls a page with no cards empty, not complete" do
+      expect(described_class::Progress.new([])).to have_attributes(status: :empty, percent: 0)
+    end
+  end
+
+  describe "#page_tabs" do
+    it "puts page 1 on the cover spread and pairs the pages after it" do
+      add_cards(10)
+
+      expect(layout.page_tabs.map(&:spread_index)).to eq([ 0, 1, 1, 2, 2 ])
+      expect(layout.page_tabs.map(&:starts_binder)).to all(be(false))
+      expect(layout.total_binders).to eq(1)
+    end
+
+    it "points each page at the spread that shows it when binders hold an odd number of pages" do
+      card_set.update!(binder_pages_per_binder: 3)
+      add_cards(14)
+
+      shown_on = layout.page_tabs.to_h do |tab|
+        spread = tab.spread_index.zero? ? [ layout.first_page ] : layout.spread_pages[tab.spread_index - 1]
+        [ tab.page_num, spread.any? { |page| page[:page_num] == tab.page_num } ]
+      end
+
+      expect(shown_on.values).to all(be(true))
+      expect(layout.page_tabs.map(&:spread_index)).to eq([ 0, 1, 1, 3, 3, 4, 5 ])
+      expect(layout.page_tabs.map(&:binder)).to eq([ 1, 1, 1, 2, 2, 2, 3 ])
+      expect(layout.page_tabs.select(&:starts_binder).map(&:page_num)).to eq([ 4, 7 ])
+      expect(layout.total_binders).to eq(3)
+    end
+  end
 end

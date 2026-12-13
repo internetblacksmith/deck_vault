@@ -7,3 +7,16 @@
 /* !important: the binder card controller sets these two inline when a quantity changes */
 .binder-card--unowned:hover .binder-card-front { opacity: 1 !important; }
 .binder-card--unowned:hover .binder-card-img { filter: none !important; }
+
+/* The row of page buttons, coloured by how much of the page is owned */
+.binder-page-tab--complete { background: #2a4a2a; color: #6c6; border: 1px solid #4a4; }
+.binder-page-tab--partial { background: #4a3a1a; color: #eb0; border: 1px solid #c90; }
+.binder-page-tab--empty { background: #333; color: #888; border: 1px solid #555; }
+
+/* The ownership line under each page */
+.binder-progress--complete .binder-progress-label { color: #4a4; }
+.binder-progress--complete .binder-progress-fill { background: #4a4; }
+.binder-progress--partial .binder-progress-label { color: #c90; }
+.binder-progress--partial .binder-progress-fill { background: #c90; }
+.binder-progress--empty .binder-progress-label { color: #666; }
+.binder-progress--empty .binder-progress-fill { background: #666; }
