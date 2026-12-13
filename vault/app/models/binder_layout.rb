@@ -3,7 +3,7 @@
 # Arranges the cards of a set into the pages and two-page spreads of a
 # physical binder, using the set's binder settings.
 #
-# A page is a hash: { type: :cards, cards:, page_num:, binder: }. Page 1 sits
+# A page is a hash: { type: :cards, cards:, page_num:, binder:, progress: }. Page 1 sits
 # alone on the right of the cover spread; the pages after it are paired into
 # spreads. When the set has a pages-per-binder limit, a :binder_end and a
 # :binder_start marker are placed after the last page of each full binder, so
@@ -11,6 +11,31 @@
 class BinderLayout
   DEFAULT_ROWS = 3
   DEFAULT_COLUMNS = 3
+
+  # How many of a group of cards are owned
+  class Progress
+    attr_reader :total, :owned
+
+    def initialize(cards)
+      @total = cards.size
+      @owned = cards.count(&:owned?)
+    end
+
+    # :complete, :partial or :empty
+    def status
+      return :empty if owned.zero?
+
+      owned == total ? :complete : :partial
+    end
+
+    def complete? = status == :complete
+
+    def percent(precision = 0)
+      total.zero? ? 0 : (owned.to_f / total * 100).round(precision)
+    end
+  end
+
+  PageTab = Struct.new(:page_num, :binder, :progress, :spread_index, :starts_binder, keyword_init: true)
 
   def initialize(card_set, cards, include_subsets: false)
     @card_set = card_set
@@ -56,6 +81,39 @@ class BinderLayout
     sorted_cards.count { |card| card.collection_card&.needs_placement? }
   end
 
+  # How many binders the pages fill
+  def total_binders
+    limited? ? ((pages.size - 1) / pages_per_binder) + 1 : 1
+  end
+
+  # Ownership of every card in the binder, for the cover
+  def progress = @progress ||= Progress.new(sorted_cards)
+
+  # Copies owned across the binder, counting duplicates
+  def regular_copies = sorted_cards.sum { |card| card.collection_card&.quantity.to_i }
+  def foil_copies = sorted_cards.sum { |card| card.collection_card&.foil_quantity.to_i }
+
+  # One entry per page for the row of page buttons: its number, binder,
+  # ownership and the spread that shows it
+  def page_tabs
+    @page_tabs ||= numbered_pages.select { |page| page[:type] == :cards }.map do |page|
+      PageTab.new(
+        page_num: page[:page_num],
+        binder: page[:binder],
+        progress: page[:progress],
+        spread_index: spread_index_of(page[:page_num]),
+        starts_binder: limited? && page[:page_num] > 1 && ((page[:page_num] - 1) % pages_per_binder).zero?
+      )
+    end
+  end
+
+  # Index of the spread a page is on; the cover spread, with page 1, is 0
+  def spread_index_of(page_num)
+    return 0 if page_num == 1
+
+    spread_pages.index { |spread| spread.any? { |page| page[:page_num] == page_num } } + 1
+  end
+
   private
 
   def limited? = pages_per_binder.present? && pages_per_binder.positive?
@@ -72,7 +130,7 @@ class BinderLayout
     @numbered_pages ||= pages.each_with_index.flat_map do |cards, index|
       page_num = index + 1
       binder = limited? ? (index / pages_per_binder) + 1 : 1
-      page = { type: :cards, cards: cards, page_num: page_num, binder: binder }
+      page = { type: :cards, cards: cards, page_num: page_num, binder: binder, progress: Progress.new(cards) }
 
       last_of_full_binder = limited? && (page_num % pages_per_binder).zero? && page_num < pages.size
       next [ page ] unless last_of_full_binder

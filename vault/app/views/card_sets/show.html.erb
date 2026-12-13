@@ -520,25 +520,10 @@
       </div>
     </div>
     
-    <%
-      # Calculate collection stats for cover page
-      total_cards_in_set = @binder_layout.sorted_cards.count
-      owned_regular = @binder_layout.sorted_cards.count(&:owned_regular?)
-      owned_foil = @binder_layout.sorted_cards.count(&:owned_foil?)
-      owned_any = @binder_layout.sorted_cards.count(&:owned?)
-      total_regular = @binder_layout.sorted_cards.sum { |c| c.collection_card&.quantity.to_i }
-      total_foil = @binder_layout.sorted_cards.sum { |c| c.collection_card&.foil_quantity.to_i }
-      completion_pct = total_cards_in_set > 0 ? (owned_any.to_f / total_cards_in_set * 100).round(1) : 0
-      total_binder_pages = @binder_layout.pages.count
-      total_binders = @binder_layout.pages_per_binder.present? && @binder_layout.pages_per_binder > 0 ? ((total_binder_pages - 1) / @binder_layout.pages_per_binder) + 1 : 1
-      
-      # Total spreads with cover already calculated above
-      total_spreads_with_cover = @binder_layout.total_spreads
-    %>
     
     <!-- Binder View -->
     <div data-controller="binder" 
-         data-binder-total-spreads-value="<%= total_spreads_with_cover %>"
+         data-binder-total-spreads-value="<%= @binder_layout.total_spreads %>"
          data-binder-cards-per-page-value="<%= @binder_layout.cards_per_page %>"
          data-action="keydown->binder#keydown"
          tabindex="0"
@@ -571,71 +556,6 @@
       </div>
       
       <!-- Page Navigation with Status -->
-      <%
-        # Calculate page stats for indicators
-        page_stats = @binder_layout.pages.map.with_index do |page_cards, idx|
-          cards_count = page_cards.count
-          owned_count = page_cards.count(&:owned?)
-          binder_num = @binder_layout.pages_per_binder.present? && @binder_layout.pages_per_binder > 0 ? (idx / @binder_layout.pages_per_binder) + 1 : 1
-          {
-            page_num: idx + 1,
-            total: cards_count,
-            owned: owned_count,
-            complete: owned_count == cards_count && cards_count > 0,
-            partial: owned_count > 0 && owned_count < cards_count,
-            empty: owned_count == 0,
-            binder: binder_num
-          }
-        end
-        
-        # Build a mapping of page numbers to spread indices (accounting for binder breaks)
-        # This is needed for the page indicator buttons
-        page_to_spread = {}
-        current_spread_idx = 0  # Start after cover
-        
-        if @binder_layout.pages_per_binder.present? && @binder_layout.pages_per_binder > 0
-          # Page 1 is on cover spread (index 0)
-          page_to_spread[1] = 0
-          current_spread_idx = 1
-          page_num = 2
-          
-          while page_num <= total_binder_pages
-            # Which binder is this page in?
-            page_binder = ((page_num - 1) / @binder_layout.pages_per_binder) + 1
-            position_in_binder = ((page_num - 1) % @binder_layout.pages_per_binder) + 1
-            
-            # Is this page starting a new binder (position 1)?
-            prev_page_binder = page_num > 1 ? (((page_num - 2) / @binder_layout.pages_per_binder) + 1) : 0
-            
-            if page_binder > prev_page_binder && page_num > 1
-              # We crossed a binder boundary - add extra spreads for the transition
-              # Back cover spread (previous binder's back + new binder's front)
-              current_spread_idx += 1
-              # This page is on the right side of a new spread (inside front cover on left)
-              page_to_spread[page_num] = current_spread_idx
-              current_spread_idx += 1
-              page_num += 1
-            else
-              # Normal page pairing
-              # Even pages go on left, odd on right of same spread
-              if page_num.even?
-                page_to_spread[page_num] = current_spread_idx
-              else
-                page_to_spread[page_num] = current_spread_idx
-                current_spread_idx += 1
-              end
-              page_num += 1
-            end
-          end
-        else
-          # No binder breaks - simple mapping
-          # Page 1 is on cover (spread 0)
-          # Pages 2-3 on spread 1, 4-5 on spread 2, etc.
-          page_stats.each_with_index do |stat, idx|
-            page_to_spread[stat[:page_num]] = idx == 0 ? 0 : ((idx - 1) / 2) + 1
-          end
-        end
-      %>
       <div class="flex justify-center items-center gap-1.5 mb-4 flex-wrap max-w-full py-0 px-5">
         <!-- Cover button -->
         <button data-action="click->binder#goToSpread" 
@@ -647,40 +567,16 @@
         </button>
         
         <!-- Page buttons with status colors -->
-        <% current_binder = 1 %>
-        <% page_stats.each_with_index do |stat, idx| %>
-          <%
-            # Add binder separator when transitioning to new binder
-            if stat[:binder] > current_binder
-              current_binder = stat[:binder]
-            end
-            
-            spread_idx = page_to_spread[stat[:page_num]] || 0
-            
-            # Color based on ownership
-            if stat[:complete]
-              bg_color = '#2a4a2a'
-              border_color = '#4a4'
-              text_color = '#6c6'
-            elsif stat[:partial]
-              bg_color = '#4a3a1a'
-              border_color = '#c90'
-              text_color = '#eb0'
-            else
-              bg_color = '#333'
-              border_color = '#555'
-              text_color = '#888'
-            end
-          %>
-          <% if @binder_layout.pages_per_binder.present? && @binder_layout.pages_per_binder > 0 && stat[:page_num] > 1 && ((stat[:page_num] - 1) % @binder_layout.pages_per_binder) == 0 %>
+        <% @binder_layout.page_tabs.each do |tab| %>
+          <% if tab.starts_binder %>
             <span class="text-[#555] text-[11px] py-0 px-1">|</span>
           <% end %>
-          <button data-action="click->binder#goToSpread" 
-                  data-spread-index="<%= spread_idx %>"
+          <button data-action="click->binder#goToSpread"
+                  data-spread-index="<%= tab.spread_index %>"
                   data-binder-target="pageIndicatorDot"
-                  class="min-w-[32px] py-1.5 px-2 rounded-sm cursor-pointer text-[11px] font-semibold [transition:all_0.2s]" style="background:<%= bg_color %>;color:<%= text_color %>;border:1px solid <%= border_color %>;"
-                  title="Page <%= stat[:page_num] %>: <%= stat[:owned] %>/<%= stat[:total] %> owned<%= stat[:complete] ? ' (Complete!)' : '' %><%= total_binders > 1 ? " (Binder #{stat[:binder]})" : '' %>">
-            <%= stat[:page_num] %>
+                  class="binder-page-tab--<%= tab.progress.status %> min-w-[32px] py-1.5 px-2 rounded-sm cursor-pointer text-[11px] font-semibold [transition:all_0.2s]"
+                  title="Page <%= tab.page_num %>: <%= tab.progress.owned %>/<%= tab.progress.total %> owned<%= ' (Complete!)' if tab.progress.complete? %><%= " (Binder #{tab.binder})" if @binder_layout.total_binders > 1 %>">
+            <%= tab.page_num %>
           </button>
         <% end %>
       </div>
@@ -695,72 +591,40 @@
             
             <!-- Collection Progress -->
             <div class="bg-[#222] rounded-lg p-5 mb-5">
-              <div class="text-[48px] font-bold text-[#4f8] mb-1"><%= completion_pct %>%</div>
+              <div class="text-[48px] font-bold text-[#4f8] mb-1"><%= @binder_layout.progress.percent(1) %>%</div>
               <div class="text-[#888] text-[13px]">Collection Complete</div>
             </div>
             
             <!-- Stats Grid -->
             <div class="grid grid-cols-[repeat(2,1fr)] gap-3 text-center">
               <div class="bg-[#222] p-4 rounded-md">
-                <div class="text-[24px] font-semibold text-white"><%= owned_any %></div>
+                <div class="text-[24px] font-semibold text-white"><%= @binder_layout.progress.owned %></div>
                 <div class="text-[#888] text-[11px]">Unique Cards</div>
               </div>
               <div class="bg-[#222] p-4 rounded-md">
-                <div class="text-[24px] font-semibold text-[#888]"><%= total_cards_in_set %></div>
+                <div class="text-[24px] font-semibold text-[#888]"><%= @binder_layout.progress.total %></div>
                 <div class="text-[#888] text-[11px]">Total in Set</div>
               </div>
               <div class="bg-[#222] p-4 rounded-md">
-                <div class="text-[24px] font-semibold text-[#6cf]"><%= total_regular %></div>
+                <div class="text-[24px] font-semibold text-[#6cf]"><%= @binder_layout.regular_copies %></div>
                 <div class="text-[#888] text-[11px]">Regular Copies</div>
               </div>
               <div class="bg-[#222] p-4 rounded-md">
-                <div class="text-[24px] font-semibold text-[#c9f]"><%= total_foil %></div>
+                <div class="text-[24px] font-semibold text-[#c9f]"><%= @binder_layout.foil_copies %></div>
                 <div class="text-[#888] text-[11px]">Foil Copies</div>
               </div>
             </div>
             
             <!-- Binder Info -->
             <div class="mt-5 text-[#666] text-[12px]">
-              <%= @binder_layout.rows %>&times;<%= @binder_layout.columns %> layout &middot; <%= total_binder_pages %> pages<% if total_binders > 1 %> &middot; <%= total_binders %> binders<% end %>
+              <%= @binder_layout.rows %>&times;<%= @binder_layout.columns %> layout &middot; <%= @binder_layout.pages.count %> pages<% if @binder_layout.total_binders > 1 %> &middot; <%= @binder_layout.total_binders %> binders<% end %>
             </div>
           </div>
         </div>
         
         <!-- Page 1: First page of cards -->
         <% if @binder_layout.first_page %>
-          <% first_page_cards = @binder_layout.first_page[:cards] %>
-          <%
-            page1_total = first_page_cards.count
-            page1_owned = first_page_cards.count(&:owned?)
-            page1_pct = page1_total > 0 ? (page1_owned.to_f / page1_total * 100).round(0) : 0
-            page1_complete = page1_owned == page1_total && page1_total > 0
-            page1_color = page1_complete ? '#4a4' : (page1_owned > 0 ? '#c90' : '#666')
-          %>
-          <div class="flex-1 bg-[#1a1a1a] rounded-md p-4 min-h-[400px] flex flex-col">
-            <div class="text-[#666] text-[12px] mb-3 text-right">
-              Page 1<%= total_binders > 1 ? " (Binder 1)" : '' %>
-            </div>
-            <div class="grid gap-2 flex-1" style="grid-template-columns:repeat(<%= @binder_layout.columns %>,1fr);">
-              <% first_page_cards.each_with_index do |card, card_index| %>
-                <%= render "card_sets/binder_card_flip", card: card, card_set: (@include_subsets ? card.card_set : @card_set), position: card_index + 1 %>
-              <% end %>
-              <% (@binder_layout.cards_per_page - first_page_cards.count).times do %>
-                <div class="aspect-[5/7] bg-[#111] rounded-sm border border-dashed border-[#333]"></div>
-              <% end %>
-            </div>
-            <!-- Page Status Bar -->
-            <div class="mt-3 pt-2 border-t border-t-[#333]">
-              <div class="flex justify-between items-center mb-1">
-                <span class="text-[11px] font-semibold" style="color:<%= page1_color %>;">
-                  <%= page1_complete ? '&#10003; Complete' : "#{page1_owned}/#{page1_total} owned" %>
-                </span>
-                <span class="text-[#888] text-[11px]"><%= page1_pct %>%</span>
-              </div>
-              <div class="h-1 bg-[#333] rounded-xs overflow-hidden">
-                <div class="h-full rounded-xs [transition:width_0.3s]" style="width:<%= page1_pct %>%;background:<%= page1_color %>;"></div>
-              </div>
-            </div>
-          </div>
+          <%= render "card_sets/binder_page", page: @binder_layout.first_page, layout: @binder_layout, card_set: @card_set, include_subsets: @include_subsets, align: :right %>
         <% else %>
           <div class="flex-1 bg-[#1a1a1a] rounded-md p-4 min-h-[400px] flex items-center justify-center">
             <div class="text-[#666] text-center">
@@ -776,42 +640,7 @@
         <div data-binder-target="spread" class="gap-2 [perspective:2000px]" style="display:none;">
           <% spread_pair.each_with_index do |page_data, page_in_spread| %>
             <% if page_data[:type] == :cards %>
-              <%
-                page_cards = page_data[:cards]
-                page_num = page_data[:page_num]
-                page_binder = page_data[:binder]
-                pg_total = page_cards.count
-                pg_owned = page_cards.count(&:owned?)
-                pg_pct = pg_total > 0 ? (pg_owned.to_f / pg_total * 100).round(0) : 0
-                pg_complete = pg_owned == pg_total && pg_total > 0
-                pg_color = pg_complete ? '#4a4' : (pg_owned > 0 ? '#c90' : '#666')
-              %>
-              <!-- Page <%= page_num %> (<%= page_in_spread == 0 ? 'Left' : 'Right' %>) -->
-              <div class="flex-1 bg-[#1a1a1a] rounded-md p-4 min-h-[400px] flex flex-col">
-                <div class="text-[#666] text-[12px] mb-3 <%= page_in_spread == 0 ? 'text-left' : 'text-right' %>">
-                  Page <%= page_num %><%= total_binders > 1 ? " (Binder #{page_binder})" : '' %>
-                </div>
-                <div class="grid gap-2 flex-1" style="grid-template-columns:repeat(<%= @binder_layout.columns %>,1fr);">
-                  <% page_cards.each_with_index do |card, card_index| %>
-                    <%= render "card_sets/binder_card_flip", card: card, card_set: (@include_subsets ? card.card_set : @card_set), position: card_index + 1 %>
-                  <% end %>
-                  <% (@binder_layout.cards_per_page - page_cards.count).times do %>
-                    <div class="aspect-[5/7] bg-[#111] rounded-sm border border-dashed border-[#333]"></div>
-                  <% end %>
-                </div>
-                <!-- Page Status Bar -->
-                <div class="mt-3 pt-2 border-t border-t-[#333]">
-                  <div class="flex justify-between items-center mb-1">
-                    <span class="text-[11px] font-semibold" style="color:<%= pg_color %>;">
-                      <%= pg_complete ? '&#10003; Complete' : "#{pg_owned}/#{pg_total} owned" %>
-                    </span>
-                    <span class="text-[#888] text-[11px]"><%= pg_pct %>%</span>
-                  </div>
-                  <div class="h-1 bg-[#333] rounded-xs overflow-hidden">
-                    <div class="h-full rounded-xs [transition:width_0.3s]" style="width:<%= pg_pct %>%;background:<%= pg_color %>;"></div>
-                  </div>
-                </div>
-              </div>
+              <%= render "card_sets/binder_page", page: page_data, layout: @binder_layout, card_set: @card_set, include_subsets: @include_subsets, align: (page_in_spread == 0 ? :left : :right) %>
             <% elsif page_data[:type] == :binder_end %>
               <!-- Back Cover of Binder <%= page_data[:binder] %> -->
               <div class="flex-1 [background:linear-gradient(135deg,_#2a1a1a_0%,_#1a1a1a_100%)] rounded-md p-6 min-h-[400px] flex flex-col justify-center">
