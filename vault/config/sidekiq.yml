@@ -1,17 +1,12 @@
 ---
-:max_concurrency: 5
-:timeout: 30
+# Keep the number of job threads no higher than the database connection
+# pool in config/database.yml (RAILS_MAX_THREADS, 5 by default): every job
+# thread needs its own connection.
+:concurrency: 5
+:timeout: 25
 :verbose: false
 :queues:
   - critical
   - default
   - mailers
   - low
-
-development:
-  :max_concurrency: 5
-  :timeout: 25
-
-production:
-  :max_concurrency: 25
-  :timeout: 25
