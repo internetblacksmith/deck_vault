@@ -28,8 +28,7 @@ deck_vault/
 ### Quick Commands (from vault/)
 ```bash
 # Development
-bin/dev                    # Rails + CSS
-bin/dev --sidekiq          # With background jobs (requires Redis)
+bin/dev                    # Rails + CSS + Sidekiq (requires Redis: docker compose up -d redis)
 
 # Testing
 bundle exec rspec          # All RSpec tests

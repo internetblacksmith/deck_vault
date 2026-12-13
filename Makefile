@@ -12,8 +12,8 @@ RESET   := \033[0m
 vault-server:
 	cd vault && bin/dev
 
-vault-server-full:
-	cd vault && bin/dev --full
+vault-redis:
+	docker compose up -d redis
 
 vault-console:
 	cd vault && bundle exec rails console
@@ -108,8 +108,8 @@ menu:
 	@printf "$(BOLD)$(CYAN)╚══════════════════════════════════════════════════════════════╝$(RESET)\n"
 	@printf "\n"
 	@printf "  $(BOLD)$(GREEN)=== Development ===$(RESET)\n"
-	@printf "  $(YELLOW)%2s)$(RESET)  %-28s $(DIM)%s$(RESET)\n" "1" "make vault-server" "Start the vault dev server (Rails + CSS)"
-	@printf "  $(YELLOW)%2s)$(RESET)  %-28s $(DIM)%s$(RESET)\n" "2" "make vault-server-full" "Start the vault with Sidekiq and Redis"
+	@printf "  $(YELLOW)%2s)$(RESET)  %-28s $(DIM)%s$(RESET)\n" "1" "make vault-redis" "Start Redis for development (Docker)"
+	@printf "  $(YELLOW)%2s)$(RESET)  %-28s $(DIM)%s$(RESET)\n" "2" "make vault-server" "Start Rails, the CSS watcher and Sidekiq"
 	@printf "  $(YELLOW)%2s)$(RESET)  %-28s $(DIM)%s$(RESET)\n" "3" "make vault-console" "Open the Rails console"
 	@printf "  $(YELLOW)%2s)$(RESET)  %-28s $(DIM)%s$(RESET)\n" "4" "make vault-db-migrate" "Run database migrations"
 	@printf "  $(YELLOW)%2s)$(RESET)  %-28s $(DIM)%s$(RESET)\n" "5" "make showcase-dev" "Start the showcase dev server"
@@ -135,8 +135,8 @@ menu:
 	@printf "\n"
 	@read -p "  Enter choice: " choice; \
 	case $$choice in \
-		1) $(MAKE) vault-server ;; \
-		2) $(MAKE) vault-server-full ;; \
+		1) $(MAKE) vault-redis ;; \
+		2) $(MAKE) vault-server ;; \
 		3) $(MAKE) vault-console ;; \
 		4) $(MAKE) vault-db-migrate ;; \
 		5) $(MAKE) showcase-dev ;; \
@@ -161,8 +161,8 @@ help:
 	@printf "$(BOLD)Available commands:$(RESET)\n"
 	@printf "\n"
 	@printf "  $(BOLD)$(GREEN)Development$(RESET)\n"
-	@printf "  $(CYAN)%-34s$(RESET) %s\n" "make vault-server" "Start the vault dev server (Rails + CSS)"
-	@printf "  $(CYAN)%-34s$(RESET) %s\n" "make vault-server-full" "Start the vault with Sidekiq and Redis"
+	@printf "  $(CYAN)%-34s$(RESET) %s\n" "make vault-redis" "Start Redis for development (Docker)"
+	@printf "  $(CYAN)%-34s$(RESET) %s\n" "make vault-server" "Start Rails, the CSS watcher and Sidekiq"
 	@printf "  $(CYAN)%-34s$(RESET) %s\n" "make vault-console" "Open the Rails console"
 	@printf "  $(CYAN)%-34s$(RESET) %s\n" "make vault-db-migrate" "Run database migrations"
 	@printf "  $(CYAN)%-34s$(RESET) %s\n" "make showcase-dev" "Start the showcase dev server"
@@ -193,7 +193,7 @@ help:
 list: help
 
 .PHONY: menu help list test lint install \
-	vault-server vault-server-full vault-console vault-test vault-cucumber \
+	vault-server vault-redis vault-console vault-test vault-cucumber \
 	vault-lint vault-db-migrate vault-routes \
 	showcase-dev showcase-build showcase-preview showcase-import \
 	prod-setup prod-up prod-down prod-logs prod-backup prod-restore
