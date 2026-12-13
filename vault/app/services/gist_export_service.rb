@@ -1,12 +1,10 @@
 # frozen_string_literal: true
 
-require "net/http"
-require "json"
-require "uri"
-
+# Publishes the showcase data to a GitHub Gist, creating the Gist on first use
 class GistExportService
   GITHUB_API_URL = "https://api.github.com"
   GIST_FILENAME = "deck_vault_collection.json"
+  REQUEST_TIMEOUT = 30 # seconds
 
   class Error < StandardError; end
   class ConfigurationError < Error; end
@@ -110,44 +108,30 @@ class GistExportService
     }
   end
 
-  def github_request(method:, path:, body: nil)
-    uri = URI("#{GITHUB_API_URL}#{path}")
-
-    http = Net::HTTP.new(uri.host, uri.port)
-    http.use_ssl = true
-
-    request = case method
-    when :post
-      Net::HTTP::Post.new(uri)
-    when :patch
-      Net::HTTP::Patch.new(uri)
-    when :get
-      Net::HTTP::Get.new(uri)
-    else
-      raise ArgumentError, "Unsupported HTTP method: #{method}"
-    end
-
-    request["Authorization"] = "Bearer #{@github_token}"
-    request["Accept"] = "application/vnd.github+json"
-    request["User-Agent"] = "DeckVault/1.0"
-    request["X-GitHub-Api-Version"] = "2022-11-28"
-
-    if body
-      request["Content-Type"] = "application/json"
-      request.body = body.to_json
-    end
-
-    response = http.request(request)
-
-    unless response.is_a?(Net::HTTPSuccess)
-      error_message = begin
-        JSON.parse(response.body)["message"]
-      rescue
-        response.body
-      end
-      raise ApiError, "#{response.code}: #{error_message}"
-    end
+  # method is :post or :patch
+  def github_request(method:, path:, body:)
+    response = HTTParty.public_send(
+      method,
+      "#{GITHUB_API_URL}#{path}",
+      headers: {
+        "Authorization" => "Bearer #{@github_token}",
+        "Accept" => "application/vnd.github+json",
+        "User-Agent" => "DeckVault/1.0",
+        "X-GitHub-Api-Version" => "2022-11-28",
+        "Content-Type" => "application/json"
+      },
+      body: body.to_json,
+      timeout: REQUEST_TIMEOUT
+    )
+    raise ApiError, "#{response.code}: #{error_message(response.body)}" unless response.success?
 
     JSON.parse(response.body)
+  end
+
+  # GitHub explains a failure as JSON with a message; anything else is shown as it came
+  def error_message(body)
+    JSON.parse(body)["message"]
+  rescue JSON::ParserError, TypeError
+    body
   end
 end

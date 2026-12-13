@@ -149,6 +149,38 @@ RSpec.describe GistExportService do
     end
   end
 
+  describe "the request to GitHub" do
+    before { Setting.github_token = "test-token" }
+
+    it "identifies itself and sends the token" do
+      stub_request(:post, "https://api.github.com/gists").to_return(status: 201, body: { id: "new" }.to_json)
+
+      described_class.new.export
+
+      expect(WebMock).to have_requested(:post, "https://api.github.com/gists").with(
+        headers: {
+          "Authorization" => "Bearer test-token",
+          "Accept" => "application/vnd.github+json",
+          "User-Agent" => "DeckVault/1.0",
+          "X-GitHub-Api-Version" => "2022-11-28",
+          "Content-Type" => "application/json"
+        }
+      )
+    end
+
+    it "fails without raising when GitHub does not answer in time" do
+      stub_request(:post, "https://api.github.com/gists").to_timeout
+
+      expect(described_class.new.export).to include(success: false, error: a_string_starting_with("Unexpected error"))
+    end
+
+    it "shows an error that is not JSON as it came" do
+      stub_request(:post, "https://api.github.com/gists").to_return(status: 502, body: "Bad Gateway")
+
+      expect(described_class.new.export).to eq(success: false, error: "GitHub API error: 502: Bad Gateway")
+    end
+  end
+
   describe "#raw_url" do
     context "without SHOWCASE_GIST_ID" do
       it "returns nil" do
