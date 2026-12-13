@@ -20,17 +20,17 @@
        data-grid-card-flip-is-dfc-value="<%= is_dfc %>"
        data-grid-card-flip-front-image-value="<%= front_image %>"
        data-grid-card-flip-back-image-value="<%= back_image %>"
-       style="background:#1a1a1a;border-radius:6px;overflow:hidden;">
-    <div style="position:relative;">
+       class="bg-[#1a1a1a] rounded-md overflow-hidden">
+    <div class="relative">
       <img data-grid-card-flip-target="cardImage"
            src="<%= front_image %>" 
            alt="<%= card.name %>" 
-           style="width:100%;height:auto;" 
+           class="w-full h-auto" 
            onerror="this.src='/card_placeholder.webp'">
       <% if is_dfc %>
         <button data-action="click->grid-card-flip#flipCard"
                 data-grid-card-flip-target="flipButton"
-                style="position:absolute;top:6px;left:6px;width:28px;height:28px;border-radius:4px;background:rgba(0,0,0,0.75);border:none;color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background 0.2s;"
+                class="absolute top-1.5 left-1.5 w-7 h-7 rounded-sm bg-[rgba(0,0,0,0.75)] border-none text-white text-[14px] cursor-pointer flex items-center justify-center [transition:background_0.2s]"
                 onmouseover="this.style.background='rgba(0,0,0,0.9)'"
                 onmouseout="this.style.background=this.dataset.showing === 'back' ? 'rgba(40,100,180,0.85)' : 'rgba(0,0,0,0.75)'"
                 title="Flip card"
@@ -40,28 +40,28 @@
       <% end %>
     </div>
     
-    <div style="padding:12px;">
-      <div style="color:#fff;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><%= card.name %></div>
-      <div style="color:#666;font-size:12px;margin-top:2px;"><%= formatted_collector_number(card.collector_number, card.card_set.code) %></div>
+    <div class="p-3">
+      <div class="text-white text-[14px] font-medium whitespace-nowrap overflow-hidden text-ellipsis"><%= card.name %></div>
+      <div class="text-[#666] text-[12px] mt-0.5"><%= formatted_collector_number(card.collector_number, card.card_set.code) %></div>
       
-      <div style="display:flex;gap:4px;margin-top:10px;">
-        <div style="width:50%;min-width:0;">
-          <label style="display:block;color:#888;font-size:10px;margin-bottom:2px;">Qty</label>
+      <div class="flex gap-1 mt-2.5">
+        <div class="w-[50%] min-w-0">
+          <label class="block text-[#888] text-[10px] mb-0.5">Qty</label>
           <input type="number" min="0" 
                  data-card-update-target="quantity" 
                  data-card-id="<%= card.id %>"
                  value="<%= card.collection_card&.quantity || 0 %>" 
                  title="Regular quantity"
-                 style="width:100%;background:#222;color:#eee;border:1px solid #444;padding:6px 2px;border-radius:3px;text-align:center;font-size:13px;box-sizing:border-box;">
+                 class="w-full bg-[#222] text-[#eee] border border-[#444] py-1.5 px-0.5 rounded-[3px] text-center text-[13px] box-border">
         </div>
-        <div style="width:50%;min-width:0;">
-          <label style="display:block;color:#a8f;font-size:10px;margin-bottom:2px;">Foil</label>
+        <div class="w-[50%] min-w-0">
+          <label class="block text-[#a8f] text-[10px] mb-0.5">Foil</label>
           <input type="number" min="0" 
                  data-card-update-target="foilQuantity" 
                  data-card-id="<%= card.id %>"
                  value="<%= card.collection_card&.foil_quantity || 0 %>" 
                  title="Foil quantity"
-                 style="width:100%;background:linear-gradient(135deg, #2a2a3a 0%, #1a1a2a 100%);color:#eee;border:1px solid #555;padding:6px 2px;border-radius:3px;text-align:center;font-size:13px;box-sizing:border-box;">
+                 class="w-full [background:linear-gradient(135deg,_#2a2a3a_0%,_#1a1a2a_100%)] text-[#eee] border border-[#555] py-1.5 px-0.5 rounded-[3px] text-center text-[13px] box-border">
         </div>
       </div>
       <input type="hidden" data-card-update-target="notes" value="<%= card.collection_card&.notes || '' %>" data-card-id="<%= card.id %>">

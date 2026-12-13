@@ -27,40 +27,40 @@
     data-is-foil="<%= card.foil?.to_s %>"
     data-is-nonfoil="<%= card.nonfoil?.to_s %>"
     data-search-text="<%= "#{card.name} #{card.type_line} #{card.collector_number}".downcase %>"
-    style="border-bottom:1px solid #333;">
-    <td style="padding:12px 16px;">
-      <div style="color:#fff;font-weight:500;"><%= card.name %></div>
-      <div style="color:#666;font-size:12px;"><%= formatted_collector_number(card.collector_number, card.card_set.code) %></div>
+    class="border-b border-b-[#333]">
+    <td class="py-3 px-4">
+      <div class="text-white font-medium"><%= card.name %></div>
+      <div class="text-[#666] text-[12px]"><%= formatted_collector_number(card.collector_number, card.card_set.code) %></div>
     </td>
-    <td style="padding:12px 16px;color:#888;font-size:14px;"><%= card.type_line %></td>
-    <td style="padding:12px 16px;">
+    <td class="py-3 px-4 text-[#888] text-[14px]"><%= card.type_line %></td>
+    <td class="py-3 px-4">
       <% rarity_colors = { 'common' => '#888', 'uncommon' => '#6cf', 'rare' => '#fa0', 'mythic' => '#f64' } %>
-      <span style="color:<%= rarity_colors[card.rarity] || '#888' %>;font-size:13px;"><%= card.rarity&.capitalize %></span>
+      <span class="text-[13px]" style="color:<%= rarity_colors[card.rarity] || '#888' %>"><%= card.rarity&.capitalize %></span>
     </td>
-    <td style="padding:12px 16px;text-align:center;color:#666;font-size:13px;">
+    <td class="py-3 px-4 text-center text-[#666] text-[13px]">
       <%= binder_page_display %>
     </td>
-    <td style="padding:12px 16px;text-align:center;">
+    <td class="py-3 px-4 text-center">
       <input type="number" min="0" 
              data-card-update-target="quantity" 
              data-card-id="<%= card.id %>"
              value="<%= card.collection_card&.quantity || 0 %>" 
-             style="width:50px;background:#222;color:#eee;border:1px solid #444;padding:4px 8px;border-radius:3px;text-align:center;">
+             class="w-12.5 bg-[#222] text-[#eee] border border-[#444] py-1 px-2 rounded-[3px] text-center">
     </td>
-    <td style="padding:12px 16px;text-align:center;">
+    <td class="py-3 px-4 text-center">
       <input type="number" min="0" 
              data-card-update-target="foilQuantity" 
              data-card-id="<%= card.id %>"
              value="<%= card.collection_card&.foil_quantity || 0 %>" 
-             style="width:50px;background:#222;color:#eee;border:1px solid #555;padding:4px 8px;border-radius:3px;text-align:center;background:linear-gradient(135deg, #2a2a3a 0%, #1a1a2a 100%);"
+             class="w-12.5 bg-[#222] text-[#eee] border border-[#555] py-1 px-2 rounded-[3px] text-center [background:linear-gradient(135deg,_#2a2a3a_0%,_#1a1a2a_100%)]"
              title="Foil quantity">
     </td>
-    <td style="padding:12px 16px;">
+    <td class="py-3 px-4">
       <input type="text" 
              data-card-update-target="notes" 
              data-card-id="<%= card.id %>"
              value="<%= card.collection_card&.notes || '' %>" 
              placeholder="Notes..."
-             style="width:100%;background:#222;color:#eee;border:1px solid #444;padding:4px 8px;border-radius:3px;">
+             class="w-full bg-[#222] text-[#eee] border border-[#444] py-1 px-2 rounded-[3px]">
     </td>
   </tr>

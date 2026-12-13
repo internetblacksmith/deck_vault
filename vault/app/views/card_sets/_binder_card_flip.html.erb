@@ -20,7 +20,7 @@
 %>
 <div data-controller="binder-card"
      id="<%= card_uid %>"
-     class="<%= 'binder-card--unowned' unless is_owned %>"
+     class="<%= 'binder-card--unowned' unless is_owned %> flex flex-col gap-1"
      data-card-id="<%= card.id %>"
      data-binder-card-card-set-id-value="<%= card_set.id %>"
      data-binder-card-is-dfc-value="<%= is_dfc %>"
@@ -29,17 +29,16 @@
      data-binder-card-back-image-value="<%= back_image_url %>"
      data-card-name="<%= card.name.downcase %>"
      data-card-number="<%= card.collector_number.downcase %>"
-     data-card-type="<%= card.type_line&.downcase %>"
-     style="display:flex;flex-direction:column;gap:4px;">
+     data-card-type="<%= card.type_line&.downcase %>">
   
    <!-- Control Bar (above card) -->
-   <div style="display:flex;justify-content:space-between;align-items:center;padding:0 2px;">
+   <div class="flex justify-between items-center py-0 px-0.5">
      <!-- Left: Download button (if missing image) + Flip button (DFC only) + Quantity badges -->
-     <div style="display:flex;align-items:center;gap:4px;">
+     <div class="flex items-center gap-1">
        <% if card.image_path.blank? %>
          <button data-action="click->binder-card#downloadImage"
                  data-binder-card-target="downloadButton"
-                 style="width:22px;height:22px;border-radius:3px;background:#28a745;border:1px solid #4caf50;color:#fff;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background 0.2s;"
+                 class="w-5.5 h-5.5 rounded-[3px] bg-[#28a745] border border-[#4caf50] text-white text-[12px] cursor-pointer flex items-center justify-center [transition:background_0.2s]"
                  onmouseover="this.style.background='#218838'"
                  onmouseout="this.style.background='#28a745'"
                  title="Download missing image">
@@ -49,7 +48,7 @@
        <% if is_dfc %>
          <button data-action="click->binder-card#flipCard"
                  data-binder-card-target="flipButton"
-                 style="width:22px;height:22px;border-radius:3px;background:#333;border:1px solid #444;color:#fff;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background 0.2s;"
+                 class="w-5.5 h-5.5 rounded-[3px] bg-[#333] border border-[#444] text-white text-[12px] cursor-pointer flex items-center justify-center [transition:background_0.2s]"
                  onmouseover="this.style.background='#444'"
                  onmouseout="this.style.background=this.dataset.showing === 'back' ? '#2864b4' : '#333'"
                  title="Flip card (double-faced)"
@@ -60,7 +59,7 @@
        <% if needs_placement %>
          <button data-action="click->binder-card#markPlaced"
                  data-binder-card-target="newBadge"
-                 style="padding:1px 6px;border-radius:3px;background:#d4a017;color:#1a1a1a;font-size:9px;font-weight:700;border:1px solid #b8860b;cursor:pointer;transition:all 0.2s;"
+                 class="py-px px-1.5 rounded-[3px] bg-[#d4a017] text-[#1a1a1a] text-[9px] font-bold border border-[#b8860b] cursor-pointer [transition:all_0.2s]"
                  onmouseover="this.style.background='#e0b000';this.style.transform='scale(1.05)'"
                  onmouseout="this.style.background='#d4a017';this.style.transform='scale(1)'"
                  title="Click to mark as placed in binder">
@@ -68,27 +67,27 @@
          </button>
        <% end %>
       <% if is_owned %>
-        <div class="quantity-badges" data-binder-card-target="badges" style="display:flex;gap:3px;">
+        <div class="quantity-badges flex gap-[3px]" data-binder-card-target="badges">
           <% if quantity > 0 %>
-            <div data-binder-card-target="normalBadge" style="background:#1a3a1a;color:#4f8;padding:1px 5px;border-radius:3px;font-size:10px;font-weight:600;border:1px solid #2a4a2a;">
+            <div data-binder-card-target="normalBadge" class="bg-[#1a3a1a] text-[#4f8] py-px px-[5px] rounded-[3px] text-[10px] font-semibold border border-[#2a4a2a]">
               x<%= quantity %>
             </div>
           <% end %>
           <% if foil_quantity > 0 %>
-            <div data-binder-card-target="foilBadge" style="background:linear-gradient(135deg, #2a2a3a 0%, #1a1a2a 100%);color:#c9f;padding:1px 5px;border-radius:3px;font-size:10px;font-weight:600;border:1px solid #3a3a4a;">
+            <div data-binder-card-target="foilBadge" class="[background:linear-gradient(135deg,_#2a2a3a_0%,_#1a1a2a_100%)] text-[#c9f] py-px px-[5px] rounded-[3px] text-[10px] font-semibold border border-[#3a3a4a]">
               x<%= foil_quantity %>
             </div>
           <% end %>
         </div>
       <% else %>
-        <div class="quantity-badges" data-binder-card-target="badges" style="display:flex;gap:3px;"></div>
+        <div class="quantity-badges flex gap-[3px]" data-binder-card-target="badges"></div>
       <% end %>
     </div>
     
     <!-- Right: Edit button -->
     <button data-action="click->binder-card#toggleEditor"
             data-binder-card-target="editButton"
-            style="width:22px;height:22px;border-radius:3px;background:#333;border:1px solid #444;color:#fff;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background 0.2s;"
+            class="w-5.5 h-5.5 rounded-[3px] bg-[#333] border border-[#444] text-white text-[11px] cursor-pointer flex items-center justify-center [transition:background_0.2s]"
             onmouseover="this.style.background='#444'"
             onmouseout="this.style.background='#333'"
             title="Edit quantities">
@@ -97,67 +96,67 @@
   </div>
 
   <!-- Card Container -->
-  <div data-binder-card-target="card" style="position:relative;aspect-ratio:5/7;">
+  <div data-binder-card-target="card" class="relative aspect-[5/7]">
     
     <!-- Card Image -->
     <div data-binder-card-target="front"
-         class="binder-card-front"
-         style="position:absolute;inset:0;border-radius:4px;overflow:hidden;background:#222;<%= 'opacity:0.5;transition:opacity 0.2s;' unless is_owned %>">
+         class="binder-card-front absolute inset-0 rounded-sm overflow-hidden bg-[#222]"
+         style="<%= 'opacity:0.5;transition:opacity 0.2s;' unless is_owned %>">
       <img data-binder-card-target="cardImage"
            src="<%= card.image_path.present? ? "/#{card.image_path}" : '/card_placeholder.webp' %>" 
            alt="<%= card.name %>" 
-           class="binder-card-img"
-           style="width:100%;height:100%;object-fit:cover;<%= 'filter:grayscale(100%);transition:filter 0.2s;' unless is_owned %>" 
+           class="binder-card-img w-full h-full object-cover"
+           style="<%= 'filter:grayscale(100%);transition:filter 0.2s;' unless is_owned %>" 
            onerror="this.src='/card_placeholder.webp'">
     </div>
     
     <!-- Card number & position badges (on card) -->
-    <div style="position:absolute;bottom:4px;left:4px;background:rgba(0,0,0,0.9);color:#fff;padding:3px 7px;border-radius:3px;font-size:10px;font-weight:500;">
+    <div class="absolute bottom-1 left-1 bg-[rgba(0,0,0,0.9)] text-white py-[3px] px-[7px] rounded-[3px] text-[10px] font-medium">
       <%= formatted_collector_number(card.collector_number, card_set.code) %>
     </div>
-    <div style="position:absolute;bottom:4px;right:4px;background:rgba(0,0,0,0.75);color:#999;padding:3px 6px;border-radius:3px;font-size:9px;">
+    <div class="absolute bottom-1 right-1 bg-[rgba(0,0,0,0.75)] text-[#999] py-[3px] px-1.5 rounded-[3px] text-[9px]">
       #<%= position %>
     </div>
     
     <!-- Editor Overlay (shown/hidden, not flipped) -->
     <div data-binder-card-target="editor"
-         style="display:none;position:absolute;inset:0;border-radius:4px;background:rgba(30,30,30,0.95);padding:10px;flex-direction:column;justify-content:center;">
+         class="absolute inset-0 rounded-sm bg-[rgba(30,30,30,0.95)] p-2.5 flex-col justify-center" style="display:none;">
       
       <!-- Close Button -->
       <button data-action="click->binder-card#toggleEditor"
-              style="position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#fff;font-size:12px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background 0.2s;"
+              class="absolute top-1 right-1 w-5.5 h-5.5 rounded-[50%] bg-[rgba(255,255,255,0.1)] border border-[rgba(255,255,255,0.2)] text-white text-[12px] leading-none cursor-pointer flex items-center justify-center [transition:background_0.2s]"
               onmouseover="this.style.background='rgba(255,255,255,0.2)'"
               onmouseout="this.style.background='rgba(255,255,255,0.1)'"
               title="Close">
         &times;
       </button>
       
-      <div style="color:#fff;font-size:10px;font-weight:500;margin-bottom:6px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+      <div class="text-white text-[10px] font-medium mb-1.5 text-center whitespace-nowrap overflow-hidden text-ellipsis">
         <%= card.name %>
       </div>
       
-      <div style="color:#666;font-size:9px;text-align:center;margin-bottom:10px;">
+      <div class="text-[#666] text-[9px] text-center mb-2.5">
         <%= formatted_collector_number(card.collector_number, card_set.code) %>
       </div>
       
       <!-- Quantity Input -->
-      <div style="margin-bottom:6px;">
-        <label style="display:block;color:#888;font-size:9px;margin-bottom:3px;">Regular</label>
+      <div class="mb-1.5">
+        <label class="block text-[#888] text-[9px] mb-[3px]">Regular</label>
         <input type="number" min="0" 
                data-binder-card-target="quantity"
                data-action="change->binder-card#save"
                value="<%= quantity %>"
-               style="width:100%;background:#222;color:#fff;border:1px solid #444;padding:6px;border-radius:4px;text-align:center;font-size:14px;box-sizing:border-box;">
+               class="w-full bg-[#222] text-white border border-[#444] p-1.5 rounded-sm text-center text-[14px] box-border">
       </div>
       
       <!-- Foil Input -->
       <div>
-        <label style="display:block;color:#a8f;font-size:9px;margin-bottom:3px;">Foil</label>
+        <label class="block text-[#a8f] text-[9px] mb-[3px]">Foil</label>
         <input type="number" min="0"
                data-binder-card-target="foilQuantity"
                data-action="change->binder-card#save"
                value="<%= foil_quantity %>"
-               style="width:100%;background:linear-gradient(135deg, #2a2a3a 0%, #1a1a2a 100%);color:#fff;border:1px solid #555;padding:6px;border-radius:4px;text-align:center;font-size:14px;box-sizing:border-box;">
+               class="w-full [background:linear-gradient(135deg,_#2a2a3a_0%,_#1a1a2a_100%)] text-white border border-[#555] p-1.5 rounded-sm text-center text-[14px] box-border">
       </div>
     </div>
   </div>
