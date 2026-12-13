@@ -1,5 +1,13 @@
 .DEFAULT_GOAL := menu
 
+# Colors
+CYAN    := \033[36m
+GREEN   := \033[32m
+YELLOW  := \033[33m
+DIM     := \033[2m
+BOLD    := \033[1m
+RESET   := \033[0m
+
 # ── Vault (Rails) ────────────────────────────────────────────
 vault-server:
 	cd vault && bin/dev
@@ -82,6 +90,11 @@ prod-restore:
 		sh -c 'cp /import.sqlite3 /tmp/import.sqlite3 && sqlite3 storage/production.sqlite3 ".restore /tmp/import.sqlite3"'
 	$(PROD_COMPOSE) up -d
 
+# ── Setup ────────────────────────────────────────────────────
+install:
+	cd vault && bundle install
+	cd showcase && npm ci
+
 # ── All ──────────────────────────────────────────────────────
 test: vault-test vault-cucumber
 
@@ -89,91 +102,97 @@ lint: vault-lint
 
 # ── Menu ─────────────────────────────────────────────────────
 menu:
-	@echo "╔═══════════════════════════════════════════════════╗"
-	@echo "║          Deck Vault — Command Menu                ║"
-	@echo "╚═══════════════════════════════════════════════════╝"
-	@echo ""
-	@echo "  === Vault (Rails) ==="
-	@echo "  1) Start vault server          (bin/dev)"
-	@echo "  2) Start vault full stack      (bin/dev --full)"
-	@echo "  3) Rails console"
-	@echo "  4) Run RSpec tests"
-	@echo "  5) Run Cucumber features"
-	@echo "  6) Run RuboCop linter"
-	@echo "  7) Run database migrations"
-	@echo ""
-	@echo "  === Showcase (Astro) ==="
-	@echo "  8) Start showcase dev server"
-	@echo "  9) Build showcase"
-	@echo "  10) Preview showcase build"
-	@echo "  11) Import collection data"
-	@echo ""
-	@echo "  === All ==="
-	@echo "  12) Run all tests (RSpec + Cucumber)"
-	@echo ""
-	@echo "  === Production (Docker) ==="
-	@echo "  13) make prod-setup            Create .env.production"
-	@echo "  14) make prod-up               Build and start the production stack"
-	@echo "  15) make prod-down             Stop the production stack"
-	@echo "  16) make prod-logs             Follow production logs"
-	@echo "  17) make prod-backup           Back up the production database"
-	@echo ""
-	@read -p "Enter choice: " choice; \
+	@printf "\n"
+	@printf "$(BOLD)$(CYAN)╔══════════════════════════════════════════════════════════════╗$(RESET)\n"
+	@printf "$(BOLD)$(CYAN)║                  Deck Vault - Command Menu                   ║$(RESET)\n"
+	@printf "$(BOLD)$(CYAN)╚══════════════════════════════════════════════════════════════╝$(RESET)\n"
+	@printf "\n"
+	@printf "  $(BOLD)$(GREEN)=== Development ===$(RESET)\n"
+	@printf "  $(YELLOW)%2s)$(RESET)  %-28s $(DIM)%s$(RESET)\n" "1" "make vault-server" "Start the vault dev server (Rails + CSS)"
+	@printf "  $(YELLOW)%2s)$(RESET)  %-28s $(DIM)%s$(RESET)\n" "2" "make vault-server-full" "Start the vault with Sidekiq and Redis"
+	@printf "  $(YELLOW)%2s)$(RESET)  %-28s $(DIM)%s$(RESET)\n" "3" "make vault-console" "Open the Rails console"
+	@printf "  $(YELLOW)%2s)$(RESET)  %-28s $(DIM)%s$(RESET)\n" "4" "make vault-db-migrate" "Run database migrations"
+	@printf "  $(YELLOW)%2s)$(RESET)  %-28s $(DIM)%s$(RESET)\n" "5" "make showcase-dev" "Start the showcase dev server"
+	@printf "  $(YELLOW)%2s)$(RESET)  %-28s $(DIM)%s$(RESET)\n" "6" "make showcase-import" "Import collection data into the showcase"
+	@printf "\n"
+	@printf "  $(BOLD)$(GREEN)=== Testing ===$(RESET)\n"
+	@printf "  $(YELLOW)%2s)$(RESET)  %-28s $(DIM)%s$(RESET)\n" "7" "make test" "Run all tests (RSpec + Cucumber)"
+	@printf "  $(YELLOW)%2s)$(RESET)  %-28s $(DIM)%s$(RESET)\n" "8" "make vault-test" "Run RSpec tests"
+	@printf "  $(YELLOW)%2s)$(RESET)  %-28s $(DIM)%s$(RESET)\n" "9" "make vault-cucumber" "Run Cucumber features"
+	@printf "  $(YELLOW)%2s)$(RESET)  %-28s $(DIM)%s$(RESET)\n" "10" "make lint" "Run RuboCop with auto-fix"
+	@printf "\n"
+	@printf "  $(BOLD)$(GREEN)=== Build & Deploy ===$(RESET)\n"
+	@printf "  $(YELLOW)%2s)$(RESET)  %-28s $(DIM)%s$(RESET)\n" "11" "make showcase-build" "Build the showcase static site"
+	@printf "  $(YELLOW)%2s)$(RESET)  %-28s $(DIM)%s$(RESET)\n" "12" "make showcase-preview" "Preview the showcase build"
+	@printf "  $(YELLOW)%2s)$(RESET)  %-28s $(DIM)%s$(RESET)\n" "13" "make prod-up" "Build and start the production stack"
+	@printf "  $(YELLOW)%2s)$(RESET)  %-28s $(DIM)%s$(RESET)\n" "14" "make prod-down" "Stop the production stack (data is kept)"
+	@printf "  $(YELLOW)%2s)$(RESET)  %-28s $(DIM)%s$(RESET)\n" "15" "make prod-logs" "Follow production logs"
+	@printf "  $(YELLOW)%2s)$(RESET)  %-28s $(DIM)%s$(RESET)\n" "16" "make prod-backup" "Copy the production database to backups/"
+	@printf "\n"
+	@printf "  $(BOLD)$(GREEN)=== Setup ===$(RESET)\n"
+	@printf "  $(YELLOW)%2s)$(RESET)  %-28s $(DIM)%s$(RESET)\n" "17" "make install" "Install vault gems and showcase packages"
+	@printf "  $(YELLOW)%2s)$(RESET)  %-28s $(DIM)%s$(RESET)\n" "18" "make prod-setup" "Create .env.production with new secrets"
+	@printf "\n"
+	@read -p "  Enter choice: " choice; \
 	case $$choice in \
 		1) $(MAKE) vault-server ;; \
 		2) $(MAKE) vault-server-full ;; \
 		3) $(MAKE) vault-console ;; \
-		4) $(MAKE) vault-test ;; \
-		5) $(MAKE) vault-cucumber ;; \
-		6) $(MAKE) vault-lint ;; \
-		7) $(MAKE) vault-db-migrate ;; \
-		8) $(MAKE) showcase-dev ;; \
-		9) $(MAKE) showcase-build ;; \
-		10) $(MAKE) showcase-preview ;; \
-		11) $(MAKE) showcase-import ;; \
-		12) $(MAKE) test ;; \
-		13) $(MAKE) prod-setup ;; \
-		14) $(MAKE) prod-up ;; \
-		15) $(MAKE) prod-down ;; \
-		16) $(MAKE) prod-logs ;; \
-		17) $(MAKE) prod-backup ;; \
+		4) $(MAKE) vault-db-migrate ;; \
+		5) $(MAKE) showcase-dev ;; \
+		6) $(MAKE) showcase-import ;; \
+		7) $(MAKE) test ;; \
+		8) $(MAKE) vault-test ;; \
+		9) $(MAKE) vault-cucumber ;; \
+		10) $(MAKE) lint ;; \
+		11) $(MAKE) showcase-build ;; \
+		12) $(MAKE) showcase-preview ;; \
+		13) $(MAKE) prod-up ;; \
+		14) $(MAKE) prod-down ;; \
+		15) $(MAKE) prod-logs ;; \
+		16) $(MAKE) prod-backup ;; \
+		17) $(MAKE) install ;; \
+		18) $(MAKE) prod-setup ;; \
 		*) echo "Invalid choice" ;; \
 	esac
 
 help:
-	@echo "Available commands:"
-	@echo ""
-	@echo "  Vault (Rails):"
-	@echo "    make vault-server       Start dev server (Rails + CSS)"
-	@echo "    make vault-server-full  Start full stack (Rails + CSS + Sidekiq + Redis)"
-	@echo "    make vault-console      Open Rails console"
-	@echo "    make vault-test         Run RSpec tests"
-	@echo "    make vault-cucumber     Run Cucumber features"
-	@echo "    make vault-lint         Run RuboCop with auto-fix"
-	@echo "    make vault-db-migrate   Run database migrations"
-	@echo "    make vault-routes       Show Rails routes"
-	@echo ""
-	@echo "  Showcase (Astro):"
-	@echo "    make showcase-dev       Start Astro dev server"
-	@echo "    make showcase-build     Build static site"
-	@echo "    make showcase-preview   Preview production build"
-	@echo "    make showcase-import    Import collection data"
-	@echo ""
-	@echo "  Production (Docker):"
-	@echo "    make prod-setup         Create .env.production with a new SECRET_KEY_BASE"
-	@echo "    make prod-up            Build and start the production stack"
-	@echo "    make prod-down          Stop the production stack (data is kept)"
-	@echo "    make prod-logs          Follow production logs"
-	@echo "    make prod-backup        Copy the production database to backups/"
-	@echo "    make prod-restore FILE= Replace the production database with FILE"
-	@echo ""
-	@echo "  Combined:"
-	@echo "    make test               Run all tests (RSpec + Cucumber)"
-	@echo "    make lint               Run all linters"
+	@printf "\n"
+	@printf "$(BOLD)Available commands:$(RESET)\n"
+	@printf "\n"
+	@printf "  $(BOLD)$(GREEN)Development$(RESET)\n"
+	@printf "  $(CYAN)%-34s$(RESET) %s\n" "make vault-server" "Start the vault dev server (Rails + CSS)"
+	@printf "  $(CYAN)%-34s$(RESET) %s\n" "make vault-server-full" "Start the vault with Sidekiq and Redis"
+	@printf "  $(CYAN)%-34s$(RESET) %s\n" "make vault-console" "Open the Rails console"
+	@printf "  $(CYAN)%-34s$(RESET) %s\n" "make vault-db-migrate" "Run database migrations"
+	@printf "  $(CYAN)%-34s$(RESET) %s\n" "make showcase-dev" "Start the showcase dev server"
+	@printf "  $(CYAN)%-34s$(RESET) %s\n" "make showcase-import" "Import collection data into the showcase"
+	@printf "  $(CYAN)%-34s$(RESET) %s\n" "make vault-routes" "Show Rails routes"
+	@printf "\n"
+	@printf "  $(BOLD)$(GREEN)Testing$(RESET)\n"
+	@printf "  $(CYAN)%-34s$(RESET) %s\n" "make test" "Run all tests (RSpec + Cucumber)"
+	@printf "  $(CYAN)%-34s$(RESET) %s\n" "make vault-test" "Run RSpec tests"
+	@printf "  $(CYAN)%-34s$(RESET) %s\n" "make vault-cucumber" "Run Cucumber features"
+	@printf "  $(CYAN)%-34s$(RESET) %s\n" "make lint" "Run RuboCop with auto-fix"
+	@printf "  $(CYAN)%-34s$(RESET) %s\n" "make vault-lint" "Run RuboCop with auto-fix"
+	@printf "\n"
+	@printf "  $(BOLD)$(GREEN)Build & Deploy$(RESET)\n"
+	@printf "  $(CYAN)%-34s$(RESET) %s\n" "make showcase-build" "Build the showcase static site"
+	@printf "  $(CYAN)%-34s$(RESET) %s\n" "make showcase-preview" "Preview the showcase build"
+	@printf "  $(CYAN)%-34s$(RESET) %s\n" "make prod-up" "Build and start the production stack"
+	@printf "  $(CYAN)%-34s$(RESET) %s\n" "make prod-down" "Stop the production stack (data is kept)"
+	@printf "  $(CYAN)%-34s$(RESET) %s\n" "make prod-logs" "Follow production logs"
+	@printf "  $(CYAN)%-34s$(RESET) %s\n" "make prod-backup" "Copy the production database to backups/"
+	@printf "  $(CYAN)%-34s$(RESET) %s\n" "make prod-restore FILE=<path>" "Replace the production database with FILE"
+	@printf "\n"
+	@printf "  $(BOLD)$(GREEN)Setup$(RESET)\n"
+	@printf "  $(CYAN)%-34s$(RESET) %s\n" "make install" "Install vault gems and showcase packages"
+	@printf "  $(CYAN)%-34s$(RESET) %s\n" "make prod-setup" "Create .env.production with new secrets"
+	@printf "\n"
 
 list: help
 
-.PHONY: menu help list test lint \
+.PHONY: menu help list test lint install \
 	vault-server vault-server-full vault-console vault-test vault-cucumber \
 	vault-lint vault-db-migrate vault-routes \
 	showcase-dev showcase-build showcase-preview showcase-import \
