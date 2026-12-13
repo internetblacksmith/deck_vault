@@ -9,7 +9,7 @@ class SessionsController < ApplicationController
 
   def create
     throttle = LoginThrottle.new(request.remote_ip)
-    return redirect_to(login_path, alert: too_many_attempts_message) if throttle.locked?
+    return redirect_to(login_path, alert: too_many_attempts_message) unless throttle.allow_attempt?
 
     user = User.find_by(username: params[:username])
 
@@ -18,7 +18,6 @@ class SessionsController < ApplicationController
       start_session_for(user)
       redirect_to root_path, notice: "Logged in successfully"
     else
-      throttle.record_failure
       redirect_to login_path, alert: "Invalid username or password"
     end
   end
