@@ -59,7 +59,7 @@ module Api
             card: format_card_full(card.reload)
           }
         else
-          render json: { error: collection.errors.full_messages.join(", ") }, status: :unprocessable_entity
+          render json: { error: collection.errors.full_messages.join(", ") }, status: :unprocessable_content
         end
       end
 

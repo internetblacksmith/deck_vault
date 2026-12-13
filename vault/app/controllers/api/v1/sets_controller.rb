@@ -25,7 +25,7 @@ module Api
         set_code = params[:set_code]&.downcase
 
         unless set_code.present?
-          render json: { error: "set_code is required" }, status: :unprocessable_entity
+          render json: { error: "set_code is required" }, status: :unprocessable_content
           return
         end
 
@@ -45,7 +45,7 @@ module Api
             set: format_set(card_set)
           }
         else
-          render json: { error: "Failed to download set from Scryfall" }, status: :unprocessable_entity
+          render json: { error: "Failed to download set from Scryfall" }, status: :unprocessable_content
         end
       end
 
