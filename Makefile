@@ -19,10 +19,10 @@ vault-console:
 	cd vault && bundle exec rails console
 
 vault-test:
-	cd vault && bundle exec rspec
+	cd vault && bin/rails tailwindcss:build && bundle exec rspec
 
 vault-cucumber:
-	cd vault && bundle exec cucumber
+	cd vault && bin/rails tailwindcss:build && bundle exec cucumber
 
 vault-lint:
 	cd vault && bin/rubocop -A
