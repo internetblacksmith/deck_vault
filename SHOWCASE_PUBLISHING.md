@@ -60,7 +60,7 @@ Add the Gist URL to your Showcase environment:
 
 **For local development** (`showcase/.env`):
 ```env
-PUBLIC_GIST_URL=https://gist.githubusercontent.com/raw/YOUR_GIST_ID/mtg_collection.json
+PUBLIC_GIST_URL=https://gist.githubusercontent.com/raw/YOUR_GIST_ID/deck_vault_collection.json
 ```
 
 **For Netlify/Vercel deployment:**

@@ -11,8 +11,9 @@ Sidekiq is a Ruby background job processor that uses Redis as a message queue. I
 The Sidekiq and Redis gems are already added to the Gemfile:
 
 ```ruby
-gem "sidekiq", "~> 7.0"
-gem "redis", "~> 5.0"
+gem "sidekiq", "8.1.8"
+gem "redis", "6.1.1"
+gem "connection_pool", "3.0.3"
 ```
 
 Install them with:
@@ -203,8 +204,9 @@ Environment configuration for Redis connection:
 ```bash
 REDIS_URL=redis://localhost:6379/0
 RAILS_ENV=development
-SIDEKIQ_CONCURRENCY=5
 ```
+
+`REDIS_URL` is also used by Action Cable (`config/cable.yml`) and, in production, by the login throttle (`config/initializers/login_throttle.rb`). Sidekiq concurrency is set in `config/sidekiq.yml`.
 
 Copy `.env.example` to `.env` and adjust if needed:
 ```bash
