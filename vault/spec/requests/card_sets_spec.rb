@@ -373,7 +373,7 @@ RSpec.describe 'Card Sets', type: :request do
         }
       end
 
-      it 'returns unprocessable_entity status' do
+      it 'returns unprocessable content status' do
         patch card_set_card_path(card_set, invalid_params[:card_id]), params: invalid_params
         expect(response).to have_http_status(422)
       end

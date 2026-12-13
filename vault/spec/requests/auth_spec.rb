@@ -171,7 +171,7 @@ RSpec.describe 'Authentication', type: :request do
         }.not_to change(User, :count)
       end
 
-      it 'returns unprocessable_entity status' do
+      it 'returns unprocessable content status' do
         post sign_up_path, params: invalid_params
         expect(response).to have_http_status(422)
       end
