@@ -43,6 +43,11 @@ class CollectionRestore
   # A card id and quantities of the kinds a backup holds; a missing quantity counts as 0
   def well_formed?(entry)
     entry.is_a?(Hash) && entry["card_id"].is_a?(String) &&
-      entry.values_at("quantity", "foil_quantity").all? { |value| value.nil? || value.is_a?(Numeric) || value.is_a?(String) }
+      entry.values_at("quantity", "foil_quantity").all? { |value| countable?(value) }
+  end
+
+  # 1e400 parses as infinity, which has no whole number
+  def countable?(value)
+    value.nil? || value.is_a?(Integer) || value.is_a?(String) || (value.is_a?(Float) && value.finite?)
   end
 end
