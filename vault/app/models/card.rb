@@ -16,6 +16,19 @@ class Card < ApplicationRecord
     id
   end
 
+  # Ownership, read from the collection card (none means not owned)
+  def owned?
+    owned_regular? || owned_foil?
+  end
+
+  def owned_regular?
+    collection_card&.quantity.to_i.positive?
+  end
+
+  def owned_foil?
+    collection_card&.foil_quantity.to_i.positive?
+  end
+
   # Check if this card has a back face (double-faced card)
   def double_faced?
     back_image_uris.present?

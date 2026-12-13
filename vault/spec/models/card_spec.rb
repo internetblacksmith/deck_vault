@@ -437,4 +437,36 @@ RSpec.describe Card, type: :model do
       end
     end
   end
+
+  describe "ownership" do
+    let(:card) { create(:card) }
+
+    it "is not owned without a collection card" do
+      loaded = Card.includes(:collection_card).find(card.id)
+
+      expect(loaded).not_to be_owned
+      expect(loaded).not_to be_owned_regular
+      expect(loaded).not_to be_owned_foil
+    end
+
+    it "is not owned with zero or missing quantities" do
+      create(:collection_card, card: card, quantity: 0, foil_quantity: nil)
+
+      expect(card.reload).not_to be_owned
+    end
+
+    it "is owned as a regular card" do
+      create(:collection_card, card: card, quantity: 2, foil_quantity: 0)
+
+      expect(card.reload).to be_owned.and be_owned_regular
+      expect(card).not_to be_owned_foil
+    end
+
+    it "is owned as a foil card" do
+      create(:collection_card, card: card, quantity: 0, foil_quantity: 1)
+
+      expect(card.reload).to be_owned.and be_owned_foil
+      expect(card).not_to be_owned_regular
+    end
+  end
 end

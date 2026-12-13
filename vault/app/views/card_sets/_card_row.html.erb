@@ -23,7 +23,7 @@
     data-sort-color="<%= color_sort_value(card.mana_cost) %>"
     data-sort-mana="<%= mana_value(card.mana_cost) %>"
     data-sort-type="<%= card.type_line&.downcase || '' %>"
-    data-owned="<%= (card.collection_card&.quantity.to_i > 0 || card.collection_card&.foil_quantity.to_i > 0).to_s %>"
+    data-owned="<%= card.owned? %>"
     data-is-foil="<%= card.foil?.to_s %>"
     data-is-nonfoil="<%= card.nonfoil?.to_s %>"
     data-search-text="<%= "#{card.name} #{card.type_line} #{card.collector_number}".downcase %>"
