@@ -31,9 +31,9 @@ class GistExportService
     { success: false, error: e.message }
   rescue ApiError => e
     { success: false, error: "GitHub API error: #{e.message}" }
-  rescue StandardError => e
+  rescue *NetworkErrors::ALL => e
     Rails.logger.error("GistExportService error: #{e.message}")
-    { success: false, error: "Unexpected error: #{e.message}" }
+    { success: false, error: "Could not reach GitHub: #{e.message}" }
   end
 
   # Get the raw URL for the Gist (for Showcase to fetch)

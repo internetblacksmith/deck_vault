@@ -128,7 +128,7 @@ class Setting < ApplicationRecord
       cipher.auth_tag = decoded[12, 16]
 
       cipher.update(decoded[28..]) + cipher.final
-    rescue StandardError => e
+    rescue ArgumentError, TypeError, OpenSSL::Cipher::CipherError => e
       Rails.logger.error("Failed to decrypt setting: #{e.message}")
       nil
     end

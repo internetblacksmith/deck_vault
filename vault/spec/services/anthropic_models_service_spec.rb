@@ -84,6 +84,21 @@ RSpec.describe AnthropicModelsService do
       end
     end
 
+    context "with an answer of the wrong shape" do
+      [
+        [ "a page of HTML", "<html>sign in</html>", "text/html" ],
+        [ "JSON without a list", "{}", "application/json" ],
+        [ "an empty body", "", "application/json" ]
+      ].each do |name, body, content_type|
+        it "returns fallback models for #{name}" do
+          stub_request(:get, "https://api.anthropic.com/v1/models?limit=100")
+            .to_return(status: 200, body: body, headers: { "Content-Type" => content_type })
+
+          expect(service.fetch_models).to eq(AnthropicModelsService::FALLBACK_MODELS)
+        end
+      end
+    end
+
     context "with invalid JSON response" do
       before do
         stub_request(:get, "https://api.anthropic.com/v1/models?limit=100")

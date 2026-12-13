@@ -63,7 +63,7 @@ class Card < ApplicationRecord
 
     file_path = Rails.root.join("storage", image_path)
     FileUtils.rm_f(file_path) if File.exist?(file_path)
-  rescue StandardError => e
+  rescue SystemCallError => e
     Rails.logger.error("Error deleting image file #{image_path}: #{e.message}")
   end
 end

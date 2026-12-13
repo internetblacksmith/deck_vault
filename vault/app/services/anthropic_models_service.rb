@@ -26,6 +26,8 @@ class AnthropicModelsService
     client.models.list(limit: PAGE_SIZE).data
           .map { |model| { id: model.id, display_name: model.display_name.presence || model.id } }
           .sort_by { |model| model[:display_name] }
+  # Broad on purpose: the SDK raises JSON::ParserError, NoMethodError or TypeError
+  # for an answer of the wrong shape, and the settings page must still open
   rescue StandardError => e
     Rails.logger.error("Failed to fetch Anthropic models: #{e.message}")
     fallback_models

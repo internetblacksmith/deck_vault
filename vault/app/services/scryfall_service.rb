@@ -13,11 +13,7 @@ class ScryfallService
 
   # What a request to Scryfall, or an answer that cannot be read, can raise.
   # Anything else is a bug in this app and is not hidden.
-  REQUEST_ERRORS = [
-    HTTParty::Error, JSON::ParserError, SocketError, Timeout::Error, SystemCallError,
-    OpenSSL::SSL::SSLError, IOError, Net::ProtocolError, Net::HTTPBadResponse,
-    Net::HTTPHeaderSyntaxError, Zlib::Error, URI::InvalidURIError
-  ].freeze
+  REQUEST_ERRORS = NetworkErrors::ALL
 
   # Seconds to wait for a single card lookup made during a web request
   CARD_LOOKUP_TIMEOUT = 10
