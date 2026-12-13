@@ -3,7 +3,7 @@
 class CardSetsController < ApplicationController
   include NotFoundResponse
 
-  before_action :set_card_set, only: [ :show, :destroy, :retry_images, :refresh_cards, :update_binder_settings, :import_csv, :clear_placement_markers ]
+  before_action :set_card_set, only: [ :show, :destroy ]
 
   def index
     # Pre-load downloaded sets with all related data (fast, from local DB)
@@ -130,120 +130,7 @@ class CardSetsController < ApplicationController
     end
   end
 
-  def retry_images
-    # Re-fetch card data from Scryfall and update image_uris for cards missing images
-    cards_without_images = @card_set.cards.where(image_path: nil)
-    count = cards_without_images.count
-
-    if count == 0
-      respond_to do |format|
-        format.json { render json: { success: true, message: "All images already downloaded" } }
-        format.html { redirect_to card_set_path(@card_set), notice: "All images already downloaded" }
-      end
-      return
-    end
-
-    # Update card image_uris from Scryfall and queue download jobs
-    cards_without_images.each do |card|
-      # Refresh image_uris from Scryfall API (handles DFCs correctly now)
-      response = HTTParty.get("https://api.scryfall.com/cards/#{card.scryfall_id}")
-      if response.success?
-        image_uris = ScryfallService.extract_image_uris(response.parsed_response)
-        card.update(image_uris: image_uris.to_json) if image_uris
-      end
-
-      # Queue download job
-      DownloadCardImagesJob.perform_later(card.id)
-    end
-
-    @card_set.update(download_status: :downloading)
-
-    respond_to do |format|
-      format.json { render json: { success: true, message: "Retrying download for #{count} images" } }
-      format.html { redirect_to card_set_path(@card_set), notice: "Retrying download for #{count} images..." }
-    end
-  end
-
-  def refresh_cards
-    result = ScryfallService.refresh_set(@card_set)
-
-    if result[:error]
-      message = "Refresh failed: #{result[:error]}"
-      respond_to do |format|
-        format.json { render json: { success: false, error: result[:error] }, status: :unprocessable_entity }
-        format.html { redirect_to card_set_path(@card_set), alert: message }
-      end
-    else
-      message = "Refresh complete: #{result[:added]} new cards added"
-      message += ", #{result[:updated]} cards updated" if result[:updated] > 0
-      message += ", #{result[:images_queued]} images queued for download" if result[:images_queued] > 0
-
-      respond_to do |format|
-        format.json { render json: { success: true, added: result[:added], updated: result[:updated], images_queued: result[:images_queued], message: message } }
-        format.html { redirect_to card_set_path(@card_set), notice: message }
-      end
-    end
-  end
-
-  def update_binder_settings
-    if @card_set.update(binder_settings_params)
-      respond_to do |format|
-        format.json { render json: { success: true, message: "Binder settings saved" } }
-        format.html { redirect_to card_set_path(@card_set, view_type: "binder"), notice: "Binder settings saved" }
-      end
-    else
-      respond_to do |format|
-        format.json { render json: { success: false, errors: @card_set.errors.full_messages }, status: :unprocessable_entity }
-        format.html { redirect_to card_set_path(@card_set, view_type: "binder"), alert: "Failed to save binder settings" }
-      end
-    end
-  end
-
-  def clear_placement_markers
-    # Get all card IDs for this set (and child sets if include_subsets)
-    card_ids = Card.where(card_set_id: @card_set.id).pluck(:id)
-
-    if @card_set.include_subsets?
-      child_card_ids = @card_set.child_sets.joins(:cards).pluck("cards.id")
-      card_ids += child_card_ids
-    end
-
-    # Clear all needs_placement markers for these cards
-    count = CollectionCard.where(card_id: card_ids)
-                          .where.not(needs_placement_at: nil)
-                          .update_all(needs_placement_at: nil)
-
-    respond_to do |format|
-      format.json { render json: { success: true, cleared: count } }
-      format.html { redirect_to card_set_path(@card_set, view_type: "binder"), notice: "Cleared #{count} placement markers" }
-    end
-  end
-
-  def import_csv
-    unless params[:csv_file].present?
-      redirect_to card_set_path(@card_set), alert: "Please select a CSV file to import"
-      return
-    end
-
-    csv_content = params[:csv_file].read
-    result = CsvImportService.new(@card_set, csv_content).import
-
-    if result.success
-      message = "Imported #{result.imported.count} cards"
-      message += ", skipped #{result.skipped.count}" if result.skipped.any?
-      redirect_to card_set_path(@card_set), notice: message
-    else
-      error_msg = "Import failed: #{result.errors.first(3).join(', ')}"
-      error_msg += "..." if result.errors.count > 3
-      redirect_to card_set_path(@card_set), alert: error_msg
-    end
-  end
-
   private
-
-  def binder_settings_params
-    params.permit(:binder_rows, :binder_columns, :binder_sort_field, :binder_sort_direction, :include_subsets, :binder_pages_per_binder)
-  end
 
   def set_card_set
     @card_set = CardSet.find(params[:id])

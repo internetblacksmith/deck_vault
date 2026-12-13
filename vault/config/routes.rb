@@ -51,12 +51,12 @@ Rails.application.routes.draw do
       resource :image, only: :create, module: :cards
     end
 
-    member do
-      post :retry_images
-      post :refresh_cards
-      patch :update_binder_settings
-      post :import_csv
-      post :clear_placement_markers
+    scope module: :card_sets do
+      resource :image_download, only: :create
+      resource :refresh, only: :create
+      resource :binder_settings, only: :update
+      resource :placement_markers, only: :destroy
+      resource :csv_import, only: :create
     end
   end
 

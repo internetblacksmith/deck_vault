@@ -16,6 +16,16 @@ class CardSet < ApplicationRecord
 
   enum :download_status, { pending: "pending", downloading: "downloading", completed: "completed", failed: "failed" }
 
+  # Marks every card of the set as placed in the binder, including the
+  # subsets shown with it. Returns how many markers were cleared.
+  def clear_placement_markers
+    set_ids = include_subsets? ? [ id, *child_sets.ids ] : [ id ]
+
+    CollectionCard.needs_placement
+                  .where(card_id: Card.where(card_set_id: set_ids).select(:id))
+                  .update_all(needs_placement_at: nil)
+  end
+
   def download_progress_percentage
     return 0 if card_count.blank? || card_count.zero?
     (images_downloaded.to_f / card_count * 100).round(2)

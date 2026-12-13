@@ -612,7 +612,7 @@ RSpec.describe 'Card Sets', type: :request do
       end
 
       it 'returns success message' do
-        post retry_images_card_set_path(card_set)
+        post card_set_image_download_path(card_set)
         expect(response).to redirect_to(card_set_path(card_set))
         follow_redirect!
         expect(response.body).to include('All images already downloaded')
@@ -620,7 +620,7 @@ RSpec.describe 'Card Sets', type: :request do
 
       it 'does not queue jobs' do
         expect {
-          post retry_images_card_set_path(card_set)
+          post card_set_image_download_path(card_set)
         }.not_to have_enqueued_job(DownloadCardImagesJob)
       end
     end
@@ -644,7 +644,7 @@ RSpec.describe 'Card Sets', type: :request do
       end
 
       it 'redirects with retry message' do
-        post retry_images_card_set_path(card_set)
+        post card_set_image_download_path(card_set)
         expect(response).to redirect_to(card_set_path(card_set))
         follow_redirect!
         expect(response.body).to include('Retrying download for 2 images')
@@ -652,19 +652,19 @@ RSpec.describe 'Card Sets', type: :request do
 
       it 'queues download jobs for missing images' do
         expect {
-          post retry_images_card_set_path(card_set)
+          post card_set_image_download_path(card_set)
         }.to have_enqueued_job(DownloadCardImagesJob).exactly(2).times
       end
 
       it 'sets download_status to downloading' do
-        post retry_images_card_set_path(card_set)
+        post card_set_image_download_path(card_set)
         expect(card_set.reload.download_status).to eq('downloading')
       end
     end
 
     context 'when set does not exist' do
       it 'returns 404 error' do
-        post retry_images_card_set_path(9999)
+        post card_set_image_download_path(9999)
         expect(response).to have_http_status(:not_found)
       end
     end
@@ -684,41 +684,41 @@ RSpec.describe 'Card Sets', type: :request do
       end
 
       it 'returns success response for JSON format' do
-        patch update_binder_settings_card_set_path(card_set, format: :json), params: valid_params
+        patch card_set_binder_settings_path(card_set, format: :json), params: valid_params
         expect(response).to be_successful
         json = JSON.parse(response.body)
         expect(json['success']).to be true
       end
 
       it 'updates binder_rows' do
-        patch update_binder_settings_card_set_path(card_set, format: :json), params: valid_params
+        patch card_set_binder_settings_path(card_set, format: :json), params: valid_params
         expect(card_set.reload.binder_rows).to eq(4)
       end
 
       it 'updates binder_columns' do
-        patch update_binder_settings_card_set_path(card_set, format: :json), params: valid_params
+        patch card_set_binder_settings_path(card_set, format: :json), params: valid_params
         expect(card_set.reload.binder_columns).to eq(3)
       end
 
       it 'updates binder_sort_field' do
-        patch update_binder_settings_card_set_path(card_set, format: :json), params: valid_params
+        patch card_set_binder_settings_path(card_set, format: :json), params: valid_params
         expect(card_set.reload.binder_sort_field).to eq('name')
       end
 
       it 'updates binder_sort_direction' do
-        patch update_binder_settings_card_set_path(card_set, format: :json), params: valid_params
+        patch card_set_binder_settings_path(card_set, format: :json), params: valid_params
         expect(card_set.reload.binder_sort_direction).to eq('desc')
       end
 
       it 'redirects for HTML format' do
-        patch update_binder_settings_card_set_path(card_set), params: valid_params
+        patch card_set_binder_settings_path(card_set), params: valid_params
         expect(response).to redirect_to(card_set_path(card_set, view_type: 'binder'))
       end
     end
 
     context 'with partial parameters' do
       it 'updates only provided fields' do
-        patch update_binder_settings_card_set_path(card_set, format: :json), params: { binder_rows: 5 }
+        patch card_set_binder_settings_path(card_set, format: :json), params: { binder_rows: 5 }
         expect(card_set.reload.binder_rows).to eq(5)
         # Other fields should remain at defaults
         expect(card_set.binder_columns).to eq(3)
@@ -727,32 +727,32 @@ RSpec.describe 'Card Sets', type: :request do
 
     context 'when set does not exist' do
       it 'returns 404 error' do
-        patch update_binder_settings_card_set_path(9999, format: :json), params: { binder_rows: 4 }
+        patch card_set_binder_settings_path(9999, format: :json), params: { binder_rows: 4 }
         expect(response).to have_http_status(:not_found)
       end
     end
 
     context 'with binder_pages_per_binder parameter' do
       it 'updates binder_pages_per_binder with a valid number' do
-        patch update_binder_settings_card_set_path(card_set, format: :json), params: { binder_pages_per_binder: 48 }
+        patch card_set_binder_settings_path(card_set, format: :json), params: { binder_pages_per_binder: 48 }
         expect(response).to be_successful
         expect(card_set.reload.binder_pages_per_binder).to eq(48)
       end
 
       it 'accepts any positive integer value' do
-        patch update_binder_settings_card_set_path(card_set, format: :json), params: { binder_pages_per_binder: 56 }
+        patch card_set_binder_settings_path(card_set, format: :json), params: { binder_pages_per_binder: 56 }
         expect(card_set.reload.binder_pages_per_binder).to eq(56)
 
-        patch update_binder_settings_card_set_path(card_set, format: :json), params: { binder_pages_per_binder: 23 }
+        patch card_set_binder_settings_path(card_set, format: :json), params: { binder_pages_per_binder: 23 }
         expect(card_set.reload.binder_pages_per_binder).to eq(23)
 
-        patch update_binder_settings_card_set_path(card_set, format: :json), params: { binder_pages_per_binder: 100 }
+        patch card_set_binder_settings_path(card_set, format: :json), params: { binder_pages_per_binder: 100 }
         expect(card_set.reload.binder_pages_per_binder).to eq(100)
       end
 
       it 'clears binder_pages_per_binder when set to empty string (unlimited)' do
         card_set.update!(binder_pages_per_binder: 56)
-        patch update_binder_settings_card_set_path(card_set, format: :json), params: { binder_pages_per_binder: '' }
+        patch card_set_binder_settings_path(card_set, format: :json), params: { binder_pages_per_binder: '' }
         expect(response).to be_successful
         expect(card_set.reload.binder_pages_per_binder).to be_nil
       end
@@ -763,7 +763,7 @@ RSpec.describe 'Card Sets', type: :request do
           binder_columns: 4,
           binder_pages_per_binder: 64
         }
-        patch update_binder_settings_card_set_path(card_set, format: :json), params: params
+        patch card_set_binder_settings_path(card_set, format: :json), params: params
         expect(response).to be_successful
         card_set.reload
         expect(card_set.binder_rows).to eq(4)
@@ -785,7 +785,7 @@ RSpec.describe 'Card Sets', type: :request do
       let!(:cc3) { create(:collection_card, card: card3, needs_placement_at: nil) }
 
       it 'clears all needs_placement_at markers for the set' do
-        post clear_placement_markers_card_set_path(card_set)
+        delete card_set_placement_markers_path(card_set)
 
         cc1.reload
         cc2.reload
@@ -797,7 +797,7 @@ RSpec.describe 'Card Sets', type: :request do
       end
 
       it 'returns success JSON response with count' do
-        post clear_placement_markers_card_set_path(card_set, format: :json)
+        delete card_set_placement_markers_path(card_set, format: :json)
 
         expect(response).to be_successful
         json = JSON.parse(response.body)
@@ -806,7 +806,7 @@ RSpec.describe 'Card Sets', type: :request do
       end
 
       it 'redirects with notice for HTML format' do
-        post clear_placement_markers_card_set_path(card_set)
+        delete card_set_placement_markers_path(card_set)
 
         expect(response).to redirect_to(card_set_path(card_set, view_type: 'binder'))
         follow_redirect!
@@ -818,7 +818,7 @@ RSpec.describe 'Card Sets', type: :request do
       let!(:cc1) { create(:collection_card, card: card1, needs_placement_at: nil) }
 
       it 'returns zero cleared count' do
-        post clear_placement_markers_card_set_path(card_set, format: :json)
+        delete card_set_placement_markers_path(card_set, format: :json)
 
         expect(response).to be_successful
         json = JSON.parse(response.body)
@@ -837,7 +837,7 @@ RSpec.describe 'Card Sets', type: :request do
       end
 
       it 'clears markers from both parent and child sets' do
-        post clear_placement_markers_card_set_path(card_set, format: :json)
+        delete card_set_placement_markers_path(card_set, format: :json)
 
         expect(response).to be_successful
         json = JSON.parse(response.body)
@@ -852,7 +852,7 @@ RSpec.describe 'Card Sets', type: :request do
 
     context 'when set does not exist' do
       it 'returns 404 error' do
-        post clear_placement_markers_card_set_path(9999)
+        delete card_set_placement_markers_path(9999)
         expect(response).to have_http_status(:not_found)
       end
     end
@@ -1647,14 +1647,14 @@ RSpec.describe 'Card Sets', type: :request do
       end
 
       it 'redirects with success message' do
-        post refresh_cards_card_set_path(card_set)
+        post card_set_refresh_path(card_set)
         expect(response).to redirect_to(card_set_path(card_set))
         follow_redirect!
         expect(response.body).to include('5 new cards added')
       end
 
       it 'returns JSON response when requested' do
-        post refresh_cards_card_set_path(card_set, format: :json)
+        post card_set_refresh_path(card_set, format: :json)
         expect(response).to be_successful
         json = JSON.parse(response.body)
         expect(json['success']).to be true
@@ -1669,14 +1669,14 @@ RSpec.describe 'Card Sets', type: :request do
       end
 
       it 'includes images queued count in success message' do
-        post refresh_cards_card_set_path(card_set)
+        post card_set_refresh_path(card_set)
         expect(response).to redirect_to(card_set_path(card_set))
         follow_redirect!
         expect(response.body).to include('3 images queued for download')
       end
 
       it 'returns images_queued in JSON response' do
-        post refresh_cards_card_set_path(card_set, format: :json)
+        post card_set_refresh_path(card_set, format: :json)
         expect(response).to be_successful
         json = JSON.parse(response.body)
         expect(json['success']).to be true
@@ -1690,14 +1690,14 @@ RSpec.describe 'Card Sets', type: :request do
       end
 
       it 'redirects with error message' do
-        post refresh_cards_card_set_path(card_set)
+        post card_set_refresh_path(card_set)
         expect(response).to redirect_to(card_set_path(card_set))
         follow_redirect!
         expect(response.body).to include('Refresh failed')
       end
 
       it 'returns error JSON when requested' do
-        post refresh_cards_card_set_path(card_set, format: :json)
+        post card_set_refresh_path(card_set, format: :json)
         expect(response).to have_http_status(422)
         json = JSON.parse(response.body)
         expect(json['success']).to be false
@@ -1707,7 +1707,7 @@ RSpec.describe 'Card Sets', type: :request do
 
     context 'when set does not exist' do
       it 'returns 404 error' do
-        post refresh_cards_card_set_path(9999)
+        post card_set_refresh_path(9999)
         expect(response).to have_http_status(:not_found)
       end
     end
@@ -2009,7 +2009,7 @@ RSpec.describe 'Card Sets', type: :request do
 
     context 'without file' do
       it 'redirects with error' do
-        post import_csv_card_set_path(card_set)
+        post card_set_csv_import_path(card_set)
 
         expect(response).to redirect_to(card_set_path(card_set))
         expect(flash[:alert]).to include('Please select a CSV file')
@@ -2024,7 +2024,7 @@ RSpec.describe 'Card Sets', type: :request do
         CSV
 
         expect {
-          post import_csv_card_set_path(card_set), params: { csv_file: upload_csv_file(csv_content) }
+          post card_set_csv_import_path(card_set), params: { csv_file: upload_csv_file(csv_content) }
         }.to change(CollectionCard, :count).by(1)
 
         expect(response).to redirect_to(card_set_path(card_set))
@@ -2037,7 +2037,7 @@ RSpec.describe 'Card Sets', type: :request do
           Import Card 1,Import Test Set,1,3x,
         CSV
 
-        post import_csv_card_set_path(card_set), params: { csv_file: upload_csv_file(csv_content) }
+        post card_set_csv_import_path(card_set), params: { csv_file: upload_csv_file(csv_content) }
 
         collection_card = CollectionCard.find_by(card_id: card1.id)
         expect(collection_card.quantity).to eq(3)
@@ -2049,7 +2049,7 @@ RSpec.describe 'Card Sets', type: :request do
           Import Card 1,Import Test Set,1,2x,Foil
         CSV
 
-        post import_csv_card_set_path(card_set), params: { csv_file: upload_csv_file(csv_content) }
+        post card_set_csv_import_path(card_set), params: { csv_file: upload_csv_file(csv_content) }
 
         collection_card = CollectionCard.find_by(card_id: card1.id)
         expect(collection_card.foil_quantity).to eq(2)
@@ -2063,7 +2063,7 @@ RSpec.describe 'Card Sets', type: :request do
         CSV
 
         expect {
-          post import_csv_card_set_path(card_set), params: { csv_file: upload_csv_file(csv_content) }
+          post card_set_csv_import_path(card_set), params: { csv_file: upload_csv_file(csv_content) }
         }.to change(CollectionCard, :count).by(2)
 
         expect(flash[:notice]).to include('Imported 2 cards')
@@ -2077,7 +2077,7 @@ RSpec.describe 'Card Sets', type: :request do
           Import Card 1,Import Test Set,1,2x,
         CSV
 
-        post import_csv_card_set_path(card_set), params: { csv_file: upload_csv_file(csv_content) }
+        post card_set_csv_import_path(card_set), params: { csv_file: upload_csv_file(csv_content) }
 
         collection_card = CollectionCard.find_by(card_id: card1.id)
         expect(collection_card.quantity).to eq(3)
@@ -2092,7 +2092,7 @@ RSpec.describe 'Card Sets', type: :request do
           Other Card,Other Set,99,1x,
         CSV
 
-        post import_csv_card_set_path(card_set), params: { csv_file: upload_csv_file(csv_content) }
+        post card_set_csv_import_path(card_set), params: { csv_file: upload_csv_file(csv_content) }
 
         expect(flash[:notice]).to include('Imported 1 cards')
         expect(flash[:notice]).to include('skipped 1')
@@ -2106,7 +2106,7 @@ RSpec.describe 'Card Sets', type: :request do
           Nonexistent Card,Import Test Set,99,1x,
         CSV
 
-        post import_csv_card_set_path(card_set), params: { csv_file: upload_csv_file(csv_content) }
+        post card_set_csv_import_path(card_set), params: { csv_file: upload_csv_file(csv_content) }
 
         expect(flash[:notice]).to include('skipped 1')
       end
@@ -2116,7 +2116,7 @@ RSpec.describe 'Card Sets', type: :request do
       it 'shows error message' do
         csv_content = "\"unclosed quote"
 
-        post import_csv_card_set_path(card_set), params: { csv_file: upload_csv_file(csv_content) }
+        post card_set_csv_import_path(card_set), params: { csv_file: upload_csv_file(csv_content) }
 
         expect(response).to redirect_to(card_set_path(card_set))
         expect(flash[:alert]).to include('Import failed')
@@ -2125,7 +2125,7 @@ RSpec.describe 'Card Sets', type: :request do
 
     context 'when set does not exist' do
       it 'returns 404 error' do
-        post import_csv_card_set_path(9999), params: { csv_file: upload_csv_file("Name,Edition\n") }
+        post card_set_csv_import_path(9999), params: { csv_file: upload_csv_file("Name,Edition\n") }
 
         expect(response).to have_http_status(:not_found)
       end
@@ -2135,7 +2135,7 @@ RSpec.describe 'Card Sets', type: :request do
       it 'parses tab-delimited format' do
         csv_content = "Name\tEdition\tCollector's number\tQuantityX\tFoil\nImport Card 1\tImport Test Set\t1\t4x\t"
 
-        post import_csv_card_set_path(card_set), params: { csv_file: upload_csv_file(csv_content) }
+        post card_set_csv_import_path(card_set), params: { csv_file: upload_csv_file(csv_content) }
 
         expect(response).to redirect_to(card_set_path(card_set))
         expect(flash[:notice]).to include('Imported 1 cards')
@@ -2154,7 +2154,7 @@ RSpec.describe 'Card Sets', type: :request do
           Front Side,Import Test Set,,2x,
         CSV
 
-        post import_csv_card_set_path(card_set), params: { csv_file: upload_csv_file(csv_content) }
+        post card_set_csv_import_path(card_set), params: { csv_file: upload_csv_file(csv_content) }
 
         expect(flash[:notice]).to include('Imported 1 cards')
         collection_card = CollectionCard.find_by(card_id: dfc_card.id)
