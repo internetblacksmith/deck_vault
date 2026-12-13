@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["importPanel", "delverPanel"]
+  static targets = ["importPanel", "delverPanel", "delverHelp"]
 
   toggleImport() {
     if (this.hasImportPanelTarget) {
@@ -23,5 +23,12 @@ export default class extends Controller {
         this.importPanelTarget.style.display = "none"
       }
     }
+  }
+
+  // The button that toggles the instructions says what a click will do
+  toggleDelverHelp(event) {
+    const isHidden = this.delverHelpTarget.style.display === "none"
+    this.delverHelpTarget.style.display = isHidden ? "block" : "none"
+    event.currentTarget.textContent = isHidden ? "Hide" : "Show"
   }
 }

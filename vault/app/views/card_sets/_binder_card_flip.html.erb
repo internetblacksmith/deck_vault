@@ -93,11 +93,12 @@
     <!-- Card Image -->
     <div data-binder-card-target="front"
          class="binder-card-front absolute inset-0 rounded-sm overflow-hidden bg-[#222]">
-      <img data-binder-card-target="cardImage"
+      <img data-controller="image-fallback"
+           data-action="error->image-fallback#show"
+           data-binder-card-target="cardImage"
            src="<%= card.image_path.present? ? "/#{card.image_path}" : '/card_placeholder.webp' %>" 
            alt="<%= card.name %>" 
-           class="binder-card-img w-full h-full object-cover"
-           onerror="this.src='/card_placeholder.webp'">
+           class="binder-card-img w-full h-full object-cover">
     </div>
     
     <!-- Card number & position badges (on card) -->

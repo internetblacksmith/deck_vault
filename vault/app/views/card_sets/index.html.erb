@@ -153,10 +153,10 @@
             <div class="import-hint-box bg-[#222] rounded-md p-3 mt-3">
               <div class="flex justify-between items-center mb-2">
                 <span class="text-[#888] text-[12px] font-medium">How to Import from Delver Lens</span>
-                <button type="button" onclick="this.parentElement.nextElementSibling.style.display=this.parentElement.nextElementSibling.style.display==='none'?'block':'none';this.textContent=this.textContent==='Show'?'Hide':'Show'"
+                <button type="button" data-action="click->backup#toggleDelverHelp"
                         class="bg-[#333] border border-[#444] text-[#888] py-0.5 px-2 rounded-[3px] cursor-pointer text-[11px]">Show</button>
               </div>
-              <div class="text-[12px] text-[#999] leading-[1.6]" style="display:none;">
+              <div data-backup-target="delverHelp" class="text-[12px] text-[#999] leading-[1.6]" style="display:none;">
                 <ol class="m-0 pl-5">
                   <li class="mb-1.5"><strong>In Delver Lens:</strong> Select cards > Export > CSV format</li>
                   <li class="mb-1.5"><strong>Select files:</strong> Choose one or more CSV files above</li>
