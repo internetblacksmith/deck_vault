@@ -56,9 +56,6 @@ class CardSetsController < ApplicationController
     # Load child sets (subsets) for this set with eager-loaded cards
     @child_sets = @card_set.child_sets.includes(cards: :collection_card).order(:name)
 
-    # Preload main set cards for stats (reuse later, avoids duplicate queries in view)
-    @main_set_cards = @card_set.cards.includes(:collection_card).to_a
-
     # For binder view, use saved setting; for other views, use URL parameter
     if @view_type == "binder"
       @include_subsets = @card_set.include_subsets?
@@ -93,10 +90,13 @@ class CardSetsController < ApplicationController
       @cards_by_set = nil
     end
 
-    # Preload child set cards for stats (use already eager-loaded data)
-    @child_sets_with_cards = @child_sets.map do |cs|
-      { card_set: cs, cards: cs.cards.to_a }
-    end
+    # Loaded here, once, because the view walks the cards several times
+    @cards_array = @cards.to_a
+
+    @main_stats = CollectionStats.new(@card_set.cards.includes(:collection_card))
+    @child_set_stats = @child_sets.map { |child_set| [ child_set, CollectionStats.new(child_set.cards) ] }
+    @related_stats = @child_set_stats.sum(CollectionStats.new([])) { |_child_set, stats| stats }
+    @combined_stats = @main_stats + @related_stats
   end
 
   def download_set

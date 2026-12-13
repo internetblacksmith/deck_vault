@@ -27,114 +27,6 @@
   </div>
 
   <!-- Stats -->
-  <%
-    # Force load cards with associations first to avoid strict_loading issues
-    # This must happen before any other queries on @cards
-    @cards_array ||= @cards.to_a
-
-    # Main set stats (use preloaded data from controller - no extra queries!)
-    main_set_cards = @main_set_cards
-    main_total = main_set_cards.count
-    main_owned = main_set_cards.count(&:owned?)
-    main_completion = main_total > 0 ? (main_owned.to_f / main_total * 100).round(1) : 0
-
-    # Normal cards stats (cards that can be nonfoil)
-    normal_cards = main_set_cards.select { |c| c.nonfoil? }
-    normal_total = normal_cards.count
-    normal_owned = normal_cards.count(&:owned_regular?)
-    normal_completion = normal_total > 0 ? (normal_owned.to_f / normal_total * 100).round(1) : 0
-
-    # Foil cards stats (cards that can be foil)
-    foil_cards = main_set_cards.select { |c| c.foil? }
-    foil_total = foil_cards.count
-    foil_owned = foil_cards.count(&:owned_foil?)
-    foil_completion = foil_total > 0 ? (foil_owned.to_f / foil_total * 100).round(1) : 0
-
-    # Main set images stats
-    main_images_downloaded = main_set_cards.count { |c| c.image_path.present? }
-    main_images_completion = main_total > 0 ? (main_images_downloaded.to_f / main_total * 100).round(1) : 0
-
-    # Related sets stats (child sets only) - use preloaded data from controller
-    if @child_sets.any?
-      # Use already eager-loaded cards from controller (no extra queries!)
-      related_cards = @child_sets_with_cards.flat_map { |h| h[:cards] }
-
-      related_total_cards = related_cards.count
-      related_owned_cards = related_cards.count(&:owned?)
-      related_completion = related_total_cards > 0 ? (related_owned_cards.to_f / related_total_cards * 100).round(1) : 0
-
-      # Related Normal stats
-      related_normal_cards = related_cards.select { |c| c.nonfoil? }
-      related_normal_total = related_normal_cards.count
-      related_normal_owned = related_normal_cards.count(&:owned_regular?)
-      related_normal_completion = related_normal_total > 0 ? (related_normal_owned.to_f / related_normal_total * 100).round(1) : 0
-
-      # Related Foil stats
-      related_foil_cards = related_cards.select { |c| c.foil? }
-      related_foil_total = related_foil_cards.count
-      related_foil_owned = related_foil_cards.count(&:owned_foil?)
-      related_foil_completion = related_foil_total > 0 ? (related_foil_owned.to_f / related_foil_total * 100).round(1) : 0
-
-      # Related Images stats
-      related_images_downloaded = related_cards.count { |c| c.image_path.present? }
-      related_images_completion = related_total_cards > 0 ? (related_images_downloaded.to_f / related_total_cards * 100).round(1) : 0
-
-      # Combined stats (main + related)
-      combined_total = main_total + related_total_cards
-      combined_owned = main_owned + related_owned_cards
-      combined_completion = combined_total > 0 ? (combined_owned.to_f / combined_total * 100).round(1) : 0
-
-      # Combined Normal stats
-      combined_normal_total = normal_total + related_normal_total
-      combined_normal_owned = normal_owned + related_normal_owned
-      combined_normal_completion = combined_normal_total > 0 ? (combined_normal_owned.to_f / combined_normal_total * 100).round(1) : 0
-
-      # Combined Foil stats
-      combined_foil_total = foil_total + related_foil_total
-      combined_foil_owned = foil_owned + related_foil_owned
-      combined_foil_completion = combined_foil_total > 0 ? (combined_foil_owned.to_f / combined_foil_total * 100).round(1) : 0
-
-      # Combined Images stats
-      combined_images_downloaded = main_images_downloaded + related_images_downloaded
-      combined_images_completion = combined_total > 0 ? (combined_images_downloaded.to_f / combined_total * 100).round(1) : 0
-
-      # Per-child set stats for the foldable section (use preloaded data)
-      child_sets_stats = @child_sets_with_cards.map do |h|
-        cs = h[:card_set]
-        cs_cards = h[:cards]
-        cs_total = cs_cards.count
-        cs_owned = cs_cards.count(&:owned?)
-        cs_completion = cs_total > 0 ? (cs_owned.to_f / cs_total * 100).round(1) : 0
-
-        cs_normal = cs_cards.select { |c| c.nonfoil? }
-        cs_normal_total = cs_normal.count
-        cs_normal_owned = cs_normal.count(&:owned_regular?)
-        cs_normal_completion = cs_normal_total > 0 ? (cs_normal_owned.to_f / cs_normal_total * 100).round(1) : 0
-
-        cs_foil = cs_cards.select { |c| c.foil? }
-        cs_foil_total = cs_foil.count
-        cs_foil_owned = cs_foil.count(&:owned_foil?)
-        cs_foil_completion = cs_foil_total > 0 ? (cs_foil_owned.to_f / cs_foil_total * 100).round(1) : 0
-
-        cs_images = cs_cards.count { |c| c.image_path.present? }
-        cs_images_completion = cs_total > 0 ? (cs_images.to_f / cs_total * 100).round(1) : 0
-        
-        {
-          set: cs,
-          total: cs_total, owned: cs_owned, completion: cs_completion,
-          normal_total: cs_normal_total, normal_owned: cs_normal_owned, normal_completion: cs_normal_completion,
-          foil_total: cs_foil_total, foil_owned: cs_foil_owned, foil_completion: cs_foil_completion,
-          images_downloaded: cs_images, images_completion: cs_images_completion
-        }
-      end
-    end
-    
-    # Page stats (what's shown in the current view - respects include_subsets)
-    page_total = @cards_array.count
-    page_owned = @cards_array.count(&:owned?)
-    page_completion = page_total > 0 ? (page_owned.to_f / page_total * 100).round(1) : 0
-  %>
-  
   <% if @child_sets.any? %>
     <!-- Stats Table with Main/Related/Combined rows and Total/Normal/Foil/Images columns -->
     <div data-controller="collapsible" style="margin:24px 0;">
@@ -164,19 +56,19 @@
               <div style="color:#fff;font-size:13px;font-weight:500;">Main Set</div>
             </td>
             <td style="background:#1a1a1a;padding:12px 16px;text-align:center;">
-              <div style="font-size:18px;font-weight:600;color:#fff;"><%= main_owned %>/<%= main_total %></div>
-              <div style="color:<%= percentage_color(main_completion) %>;font-size:12px;"><%= main_completion %>%</div>
+              <div style="font-size:18px;font-weight:600;color:#fff;"><%= @main_stats.owned %>/<%= @main_stats.total %></div>
+              <div style="color:<%= percentage_color(@main_stats.completion) %>;font-size:12px;"><%= @main_stats.completion %>%</div>
             </td>
             <td style="background:#1a1a1a;padding:12px 16px;text-align:center;">
-              <div style="font-size:18px;font-weight:600;color:#fff;"><%= normal_owned %>/<%= normal_total %></div>
-              <div style="color:<%= percentage_color(normal_completion) %>;font-size:12px;"><%= normal_completion %>%</div>
+              <div style="font-size:18px;font-weight:600;color:#fff;"><%= @main_stats.normal_owned %>/<%= @main_stats.normal_total %></div>
+              <div style="color:<%= percentage_color(@main_stats.normal_completion) %>;font-size:12px;"><%= @main_stats.normal_completion %>%</div>
             </td>
             <td style="background:linear-gradient(135deg, #1a1a2a 0%, #1a1a1a 100%);padding:12px 16px;text-align:center;">
-              <div style="font-size:18px;font-weight:600;color:#fff;"><%= foil_owned %>/<%= foil_total %></div>
-              <div style="color:<%= percentage_color(foil_completion) %>;font-size:12px;"><%= foil_completion %>%</div>
+              <div style="font-size:18px;font-weight:600;color:#fff;"><%= @main_stats.foil_owned %>/<%= @main_stats.foil_total %></div>
+              <div style="color:<%= percentage_color(@main_stats.foil_completion) %>;font-size:12px;"><%= @main_stats.foil_completion %>%</div>
             </td>
             <%= turbo_frame_tag "progress-#{@card_set.id}" do %>
-              <%= render "card_sets/images_stats_card", card_set: @card_set, total_cards: main_total, compact: true, as_td: true %>
+              <%= render "card_sets/images_stats_card", card_set: @card_set, total_cards: @main_stats.total, compact: true, as_td: true %>
             <% end %>
           </tr>
           
@@ -190,47 +82,47 @@
               </button>
             </td>
             <td style="background:#1a1a1a;padding:12px 16px;text-align:center;">
-              <div style="font-size:18px;font-weight:600;color:#fff;"><%= related_owned_cards %>/<%= related_total_cards %></div>
-              <div style="color:<%= percentage_color(related_completion) %>;font-size:12px;"><%= related_completion %>%</div>
+              <div style="font-size:18px;font-weight:600;color:#fff;"><%= @related_stats.owned %>/<%= @related_stats.total %></div>
+              <div style="color:<%= percentage_color(@related_stats.completion) %>;font-size:12px;"><%= @related_stats.completion %>%</div>
             </td>
             <td style="background:#1a1a1a;padding:12px 16px;text-align:center;">
-              <div style="font-size:18px;font-weight:600;color:#fff;"><%= related_normal_owned %>/<%= related_normal_total %></div>
-              <div style="color:<%= percentage_color(related_normal_completion) %>;font-size:12px;"><%= related_normal_completion %>%</div>
+              <div style="font-size:18px;font-weight:600;color:#fff;"><%= @related_stats.normal_owned %>/<%= @related_stats.normal_total %></div>
+              <div style="color:<%= percentage_color(@related_stats.normal_completion) %>;font-size:12px;"><%= @related_stats.normal_completion %>%</div>
             </td>
             <td style="background:linear-gradient(135deg, #1a1a2a 0%, #1a1a1a 100%);padding:12px 16px;text-align:center;">
-              <div style="font-size:18px;font-weight:600;color:#fff;"><%= related_foil_owned %>/<%= related_foil_total %></div>
-              <div style="color:<%= percentage_color(related_foil_completion) %>;font-size:12px;"><%= related_foil_completion %>%</div>
+              <div style="font-size:18px;font-weight:600;color:#fff;"><%= @related_stats.foil_owned %>/<%= @related_stats.foil_total %></div>
+              <div style="color:<%= percentage_color(@related_stats.foil_completion) %>;font-size:12px;"><%= @related_stats.foil_completion %>%</div>
             </td>
             <td style="background:#1a1a1a;padding:12px 16px;text-align:center;">
-              <div style="font-size:18px;font-weight:600;color:#fff;"><%= related_images_downloaded %>/<%= related_total_cards %></div>
-              <div style="color:<%= percentage_color(related_images_completion) %>;font-size:12px;"><%= related_images_completion %>%</div>
+              <div style="font-size:18px;font-weight:600;color:#fff;"><%= @related_stats.images_downloaded %>/<%= @related_stats.total %></div>
+              <div style="color:<%= percentage_color(@related_stats.images_completion) %>;font-size:12px;"><%= @related_stats.images_completion %>%</div>
             </td>
           </tr>
           
           <!-- Child Sets Rows (Hidden by default) -->
-          <% child_sets_stats.each do |cs_stats| %>
+          <% @child_set_stats.each do |child_set, stats| %>
             <tr data-collapsible-target="content" style="display:none;">
               <td style="background:#151515;padding:10px 16px 10px 32px;">
-                <a href="<%= card_set_path(cs_stats[:set]) %>" style="text-decoration:none;display:flex;align-items:center;gap:8px;">
-                  <div style="color:#ccc;font-size:12px;font-weight:400;"><%= cs_stats[:set].name %></div>
-                  <div style="color:#666;font-size:11px;">(<%= cs_stats[:set].code.upcase %>)</div>
+                <a href="<%= card_set_path(child_set) %>" style="text-decoration:none;display:flex;align-items:center;gap:8px;">
+                  <div style="color:#ccc;font-size:12px;font-weight:400;"><%= child_set.name %></div>
+                  <div style="color:#666;font-size:11px;">(<%= child_set.code.upcase %>)</div>
                 </a>
               </td>
               <td style="background:#151515;padding:10px 16px;text-align:center;">
-                <div style="font-size:16px;font-weight:600;color:#fff;"><%= cs_stats[:owned] %>/<%= cs_stats[:total] %></div>
-                <div style="color:<%= percentage_color(cs_stats[:completion]) %>;font-size:11px;"><%= cs_stats[:completion] %>%</div>
+                <div style="font-size:16px;font-weight:600;color:#fff;"><%= stats.owned %>/<%= stats.total %></div>
+                <div style="color:<%= percentage_color(stats.completion) %>;font-size:11px;"><%= stats.completion %>%</div>
               </td>
               <td style="background:#151515;padding:10px 16px;text-align:center;">
-                <div style="font-size:16px;font-weight:600;color:#fff;"><%= cs_stats[:normal_owned] %>/<%= cs_stats[:normal_total] %></div>
-                <div style="color:<%= percentage_color(cs_stats[:normal_completion]) %>;font-size:11px;"><%= cs_stats[:normal_completion] %>%</div>
+                <div style="font-size:16px;font-weight:600;color:#fff;"><%= stats.normal_owned %>/<%= stats.normal_total %></div>
+                <div style="color:<%= percentage_color(stats.normal_completion) %>;font-size:11px;"><%= stats.normal_completion %>%</div>
               </td>
               <td style="background:linear-gradient(135deg, #15151f 0%, #151515 100%);padding:10px 16px;text-align:center;">
-                <div style="font-size:16px;font-weight:600;color:#fff;"><%= cs_stats[:foil_owned] %>/<%= cs_stats[:foil_total] %></div>
-                <div style="color:<%= percentage_color(cs_stats[:foil_completion]) %>;font-size:11px;"><%= cs_stats[:foil_completion] %>%</div>
+                <div style="font-size:16px;font-weight:600;color:#fff;"><%= stats.foil_owned %>/<%= stats.foil_total %></div>
+                <div style="color:<%= percentage_color(stats.foil_completion) %>;font-size:11px;"><%= stats.foil_completion %>%</div>
               </td>
               <td style="background:#151515;padding:10px 16px;text-align:center;">
-                <div style="font-size:16px;font-weight:600;color:#fff;"><%= cs_stats[:images_downloaded] %>/<%= cs_stats[:total] %></div>
-                <div style="color:<%= percentage_color(cs_stats[:images_completion]) %>;font-size:11px;"><%= cs_stats[:images_completion] %>%</div>
+                <div style="font-size:16px;font-weight:600;color:#fff;"><%= stats.images_downloaded %>/<%= stats.total %></div>
+                <div style="color:<%= percentage_color(stats.images_completion) %>;font-size:11px;"><%= stats.images_completion %>%</div>
               </td>
             </tr>
           <% end %>
@@ -241,20 +133,20 @@
               <div style="color:#fff;font-size:13px;font-weight:500;">Combined<%= ' *' if @include_subsets %></div>
             </td>
             <td style="background:<%= @include_subsets ? '#1a2a1a' : '#1a1a1a' %>;padding:12px 16px;text-align:center;">
-              <div style="font-size:18px;font-weight:600;color:#fff;"><%= combined_owned %>/<%= combined_total %></div>
-              <div style="color:<%= percentage_color(combined_completion) %>;font-size:12px;"><%= combined_completion %>%</div>
+              <div style="font-size:18px;font-weight:600;color:#fff;"><%= @combined_stats.owned %>/<%= @combined_stats.total %></div>
+              <div style="color:<%= percentage_color(@combined_stats.completion) %>;font-size:12px;"><%= @combined_stats.completion %>%</div>
             </td>
             <td style="background:<%= @include_subsets ? '#1a2a1a' : '#1a1a1a' %>;padding:12px 16px;text-align:center;">
-              <div style="font-size:18px;font-weight:600;color:#fff;"><%= combined_normal_owned %>/<%= combined_normal_total %></div>
-              <div style="color:<%= percentage_color(combined_normal_completion) %>;font-size:12px;"><%= combined_normal_completion %>%</div>
+              <div style="font-size:18px;font-weight:600;color:#fff;"><%= @combined_stats.normal_owned %>/<%= @combined_stats.normal_total %></div>
+              <div style="color:<%= percentage_color(@combined_stats.normal_completion) %>;font-size:12px;"><%= @combined_stats.normal_completion %>%</div>
             </td>
             <td style="background:linear-gradient(135deg, <%= @include_subsets ? '#1a2a2a' : '#1a1a2a' %> 0%, <%= @include_subsets ? '#1a2a1a' : '#1a1a1a' %> 100%);padding:12px 16px;text-align:center;">
-              <div style="font-size:18px;font-weight:600;color:#fff;"><%= combined_foil_owned %>/<%= combined_foil_total %></div>
-              <div style="color:<%= percentage_color(combined_foil_completion) %>;font-size:12px;"><%= combined_foil_completion %>%</div>
+              <div style="font-size:18px;font-weight:600;color:#fff;"><%= @combined_stats.foil_owned %>/<%= @combined_stats.foil_total %></div>
+              <div style="color:<%= percentage_color(@combined_stats.foil_completion) %>;font-size:12px;"><%= @combined_stats.foil_completion %>%</div>
             </td>
             <td style="background:<%= @include_subsets ? '#1a2a1a' : '#1a1a1a' %>;padding:12px 16px;text-align:center;border-radius:0 0 6px 0;">
-              <div style="font-size:18px;font-weight:600;color:#fff;"><%= combined_images_downloaded %>/<%= combined_total %></div>
-              <div style="color:<%= percentage_color(combined_images_completion) %>;font-size:12px;"><%= combined_images_completion %>%</div>
+              <div style="font-size:18px;font-weight:600;color:#fff;"><%= @combined_stats.images_downloaded %>/<%= @combined_stats.total %></div>
+              <div style="color:<%= percentage_color(@combined_stats.images_completion) %>;font-size:12px;"><%= @combined_stats.images_completion %>%</div>
             </td>
           </tr>
         </tbody>
@@ -268,26 +160,26 @@
     <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin:24px 0;">
       <div style="background:#1a1a1a;padding:16px;border-radius:6px;">
         <div style="color:#888;font-size:13px;">Cards</div>
-        <div style="font-size:24px;font-weight:600;color:#fff;"><%= main_owned %>/<%= main_total %></div>
-        <div style="color:<%= percentage_color(main_completion) %>;font-size:13px;margin-top:4px;"><%= main_completion %>%</div>
+        <div style="font-size:24px;font-weight:600;color:#fff;"><%= @main_stats.owned %>/<%= @main_stats.total %></div>
+        <div style="color:<%= percentage_color(@main_stats.completion) %>;font-size:13px;margin-top:4px;"><%= @main_stats.completion %>%</div>
       </div>
       <div style="background:#1a1a1a;padding:16px;border-radius:6px;">
         <div style="color:#888;font-size:13px;">Normal</div>
-        <div style="font-size:24px;font-weight:600;color:#fff;"><%= normal_owned %>/<%= normal_total %></div>
-        <div style="color:<%= percentage_color(normal_completion) %>;font-size:13px;margin-top:4px;"><%= normal_completion %>%</div>
+        <div style="font-size:24px;font-weight:600;color:#fff;"><%= @main_stats.normal_owned %>/<%= @main_stats.normal_total %></div>
+        <div style="color:<%= percentage_color(@main_stats.normal_completion) %>;font-size:13px;margin-top:4px;"><%= @main_stats.normal_completion %>%</div>
       </div>
       <div style="background:linear-gradient(135deg, #1a1a2a 0%, #1a1a1a 100%);padding:16px;border-radius:6px;">
         <div style="color:#a8f;font-size:13px;">Foil</div>
-        <div style="font-size:24px;font-weight:600;color:#fff;"><%= foil_owned %>/<%= foil_total %></div>
-        <div style="color:<%= percentage_color(foil_completion) %>;font-size:13px;margin-top:4px;"><%= foil_completion %>%</div>
+        <div style="font-size:24px;font-weight:600;color:#fff;"><%= @main_stats.foil_owned %>/<%= @main_stats.foil_total %></div>
+        <div style="color:<%= percentage_color(@main_stats.foil_completion) %>;font-size:13px;margin-top:4px;"><%= @main_stats.foil_completion %>%</div>
       </div>
       <div style="background:#1a1a1a;padding:16px;border-radius:6px;">
         <div style="color:#888;font-size:13px;">Unique</div>
-        <div style="font-size:24px;font-weight:600;color:#fff;"><%= main_owned %></div>
+        <div style="font-size:24px;font-weight:600;color:#fff;"><%= @main_stats.owned %></div>
         <div style="color:#666;font-size:13px;margin-top:4px;">cards owned</div>
       </div>
       <%= turbo_frame_tag "progress-#{@card_set.id}" do %>
-        <%= render "card_sets/images_stats_card", card_set: @card_set, total_cards: main_total %>
+        <%= render "card_sets/images_stats_card", card_set: @card_set, total_cards: @main_stats.total %>
       <% end %>
     </div>
   <% end %>
