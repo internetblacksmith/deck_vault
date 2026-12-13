@@ -24,7 +24,7 @@ services:
       SECRET_KEY_BASE: ${SECRET_KEY_BASE:?Set SECRET_KEY_BASE in .env.production}
       REDIS_URL: redis://redis:6379/0
     ports:
-      - "${DECK_VAULT_PORT:-3000}:80"
+      - "${DECK_VAULT_BIND:-0.0.0.0}:${DECK_VAULT_PORT:-3000}:80"
     depends_on:
       redis:
         condition: service_healthy
