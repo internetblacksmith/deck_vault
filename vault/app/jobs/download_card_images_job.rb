@@ -8,10 +8,13 @@ class DownloadCardImagesJob < ApplicationJob
   # Note: scryfall.io CDN doesn't have strict rate limits, but we're polite
   IMAGE_DOWNLOAD_DELAY = 0.05 # 50ms
 
-  def perform(card_id)
+  # refresh_addresses: ask Scryfall for the card's current image addresses
+  # first, for a retry long after the set was downloaded.
+  def perform(card_id, refresh_addresses: false)
     # Eager load card_set to avoid strict_loading violation
     card = Card.includes(:card_set).find(card_id)
     card_set = card.card_set
+    ScryfallService.refresh_card_images(card) if refresh_addresses
 
     front_downloaded = false
     back_downloaded = false

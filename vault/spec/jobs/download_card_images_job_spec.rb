@@ -42,6 +42,27 @@ RSpec.describe DownloadCardImagesJob, type: :job do
       )
     end
 
+    it 'does not ask Scryfall for image addresses by default' do
+      expect(ScryfallService).not_to receive(:refresh_card_images)
+
+      described_class.perform_now(card.id)
+    end
+
+    it 'stores the image addresses Scryfall returns before downloading, when asked to' do
+      stub_request(:get, "https://api.scryfall.com/cards/#{card.scryfall_id}").to_return(
+        status: 200,
+        body: { id: card.id, image_uris: { normal: 'https://example.com/new.jpg' } }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+      expect(ScryfallService).to receive(:download_card_image)
+        .with(hash_including(image_uris: { 'normal' => 'https://example.com/new.jpg' }))
+        .and_return('card_images/test.jpg')
+
+      described_class.perform_now(card.id, refresh_addresses: true)
+
+      expect(JSON.parse(card.reload.image_uris)).to eq('normal' => 'https://example.com/new.jpg')
+    end
+
     it 'updates set progress' do
       perform_enqueued_jobs do
         described_class.perform_later(card.id)

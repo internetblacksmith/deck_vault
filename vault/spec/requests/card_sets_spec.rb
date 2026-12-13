@@ -660,11 +660,11 @@ RSpec.describe 'Card Sets', type: :request do
         }.to have_enqueued_job(DownloadCardImagesJob).exactly(2).times
       end
 
-      it 'stores the image addresses Scryfall returns' do
+      it 'leaves asking Scryfall for the image addresses to the jobs' do
         post card_set_image_download_path(card_set)
 
-        stored = card_set.cards.where(image_path: nil).map { |card| JSON.parse(card.image_uris) }
-        expect(stored).to all(eq('normal' => 'https://example.com/image.jpg'))
+        expect(a_request(:get, %r{api.scryfall.com/cards/})).not_to have_been_made
+        expect(DownloadCardImagesJob).to have_been_enqueued.with(kind_of(String), refresh_addresses: true).exactly(2).times
       end
 
       it 'sets download_status to downloading' do
