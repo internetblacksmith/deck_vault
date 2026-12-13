@@ -2,12 +2,12 @@
 
 <div>
   <!-- Header -->
-  <div style="margin-bottom:24px;">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+  <div class="mb-6">
+    <div class="flex justify-between items-start">
       <div>
-        <a href="<%= card_sets_path %>" style="color:#888;font-size:14px;text-decoration:none;">&larr; Back to Sets</a>
-        <h1 style="font-size:28px;font-weight:600;color:#fff;margin-top:8px;"><%= @card_set.name %></h1>
-        <div style="color:#666;margin-top:4px;">
+        <a href="<%= card_sets_path %>" class="text-[#888] text-[14px] no-underline">&larr; Back to Sets</a>
+        <h1 class="text-[28px] font-semibold text-white mt-2"><%= @card_set.name %></h1>
+        <div class="text-[#666] mt-1">
           <%= @card_set.code.upcase %>
           <% if @card_set.released_at %>
             &middot; <%= @card_set.released_at.strftime("%B %Y") %>
@@ -18,10 +18,10 @@
       <!-- Refresh Button -->
       <%= button_to card_set_refresh_path(@card_set), 
           method: :post,
-          style: "background:#333;color:#ccc;border:none;padding:8px 14px;border-radius:4px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:6px;",
+          class: "bg-[#333] text-[#ccc] border-none py-2 px-3.5 rounded-sm cursor-pointer text-[13px] flex items-center gap-1.5",
           title: "Refresh cards from Scryfall (adds new cards without losing collection data)",
           data: { turbo_confirm: "Refresh cards from Scryfall? This will add any new cards and update existing card data. Your collection quantities will be preserved." } do %>
-        <span style="font-size:16px;">&#8635;</span> Refresh
+        <span class="text-[16px]">&#8635;</span> Refresh
       <% end %>
     </div>
   </div>
@@ -29,43 +29,43 @@
   <!-- Stats -->
   <% if @child_sets.any? %>
     <!-- Stats Table with Main/Related/Combined rows and Total/Normal/Foil/Images columns -->
-    <div data-controller="collapsible" style="margin:24px 0;">
-      <table style="width:100%;border-collapse:separate;border-spacing:2px;background:#333;border-radius:6px;">
+    <div data-controller="collapsible" class="my-6 mx-0">
+      <table class="w-full border-separate [border-spacing:2px] bg-[#333] rounded-md">
         <!-- Header Row -->
         <thead>
           <tr>
-            <th style="background:#252525;padding:12px 16px;text-align:left;border-radius:6px 0 0 0;"></th>
-            <th style="background:#252525;padding:12px 16px;text-align:center;">
-              <div style="color:#888;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;">Total</div>
+            <th class="bg-[#252525] py-3 px-4 text-left rounded-tl-md"></th>
+            <th class="bg-[#252525] py-3 px-4 text-center">
+              <div class="text-[#888] text-[12px] uppercase tracking-[0.5px]">Total</div>
             </th>
-            <th style="background:#252525;padding:12px 16px;text-align:center;">
-              <div style="color:#888;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;">Normal</div>
+            <th class="bg-[#252525] py-3 px-4 text-center">
+              <div class="text-[#888] text-[12px] uppercase tracking-[0.5px]">Normal</div>
             </th>
-            <th style="background:linear-gradient(135deg, #2a2a3a 0%, #252525 100%);padding:12px 16px;text-align:center;">
-              <div style="color:#a8f;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;">Foil</div>
+            <th class="[background:linear-gradient(135deg,_#2a2a3a_0%,_#252525_100%)] py-3 px-4 text-center">
+              <div class="text-[#a8f] text-[12px] uppercase tracking-[0.5px]">Foil</div>
             </th>
-            <th style="background:#252525;padding:12px 16px;text-align:center;border-radius:0 6px 0 0;">
-              <div style="color:#888;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;">Images</div>
+            <th class="bg-[#252525] py-3 px-4 text-center rounded-tr-md">
+              <div class="text-[#888] text-[12px] uppercase tracking-[0.5px]">Images</div>
             </th>
           </tr>
         </thead>
         <tbody>
           <!-- Main Set Row -->
           <tr>
-            <td style="background:#1a1a1a;padding:12px 16px;">
-              <div style="color:#fff;font-size:13px;font-weight:500;">Main Set</div>
+            <td class="bg-[#1a1a1a] py-3 px-4">
+              <div class="text-white text-[13px] font-medium">Main Set</div>
             </td>
-            <td style="background:#1a1a1a;padding:12px 16px;text-align:center;">
-              <div style="font-size:18px;font-weight:600;color:#fff;"><%= @main_stats.owned %>/<%= @main_stats.total %></div>
-              <div style="color:<%= percentage_color(@main_stats.completion) %>;font-size:12px;"><%= @main_stats.completion %>%</div>
+            <td class="bg-[#1a1a1a] py-3 px-4 text-center">
+              <div class="text-[18px] font-semibold text-white"><%= @main_stats.owned %>/<%= @main_stats.total %></div>
+              <div class="text-[12px]" style="color:<%= percentage_color(@main_stats.completion) %>;"><%= @main_stats.completion %>%</div>
             </td>
-            <td style="background:#1a1a1a;padding:12px 16px;text-align:center;">
-              <div style="font-size:18px;font-weight:600;color:#fff;"><%= @main_stats.normal_owned %>/<%= @main_stats.normal_total %></div>
-              <div style="color:<%= percentage_color(@main_stats.normal_completion) %>;font-size:12px;"><%= @main_stats.normal_completion %>%</div>
+            <td class="bg-[#1a1a1a] py-3 px-4 text-center">
+              <div class="text-[18px] font-semibold text-white"><%= @main_stats.normal_owned %>/<%= @main_stats.normal_total %></div>
+              <div class="text-[12px]" style="color:<%= percentage_color(@main_stats.normal_completion) %>;"><%= @main_stats.normal_completion %>%</div>
             </td>
-            <td style="background:linear-gradient(135deg, #1a1a2a 0%, #1a1a1a 100%);padding:12px 16px;text-align:center;">
-              <div style="font-size:18px;font-weight:600;color:#fff;"><%= @main_stats.foil_owned %>/<%= @main_stats.foil_total %></div>
-              <div style="color:<%= percentage_color(@main_stats.foil_completion) %>;font-size:12px;"><%= @main_stats.foil_completion %>%</div>
+            <td class="[background:linear-gradient(135deg,_#1a1a2a_0%,_#1a1a1a_100%)] py-3 px-4 text-center">
+              <div class="text-[18px] font-semibold text-white"><%= @main_stats.foil_owned %>/<%= @main_stats.foil_total %></div>
+              <div class="text-[12px]" style="color:<%= percentage_color(@main_stats.foil_completion) %>;"><%= @main_stats.foil_completion %>%</div>
             </td>
             <%= turbo_frame_tag "progress-#{@card_set.id}" do %>
               <%= render "card_sets/images_stats_card", card_set: @card_set, total_cards: @main_stats.total, compact: true, as_td: true %>
@@ -74,109 +74,109 @@
           
           <!-- Related Sets Row (Clickable to expand) -->
           <tr>
-            <td style="background:#1a1a1a;padding:0;">
+            <td class="bg-[#1a1a1a] p-0">
               <button data-action="click->collapsible#toggle" 
-                      style="background:#1a1a1a;padding:12px 16px;border:none;cursor:pointer;text-align:left;display:flex;align-items:center;gap:8px;width:100%;">
-                <span data-collapsible-target="icon" style="color:#888;font-size:12px;width:12px;">+</span>
-                <div style="color:#fff;font-size:13px;font-weight:500;">Related <span style="color:#666;font-weight:400;">(<%= @child_sets.count %>)</span></div>
+                      class="bg-[#1a1a1a] py-3 px-4 border-none cursor-pointer text-left flex items-center gap-2 w-full">
+                <span data-collapsible-target="icon" class="text-[#888] text-[12px] w-3">+</span>
+                <div class="text-white text-[13px] font-medium">Related <span class="text-[#666] font-normal">(<%= @child_sets.count %>)</span></div>
               </button>
             </td>
-            <td style="background:#1a1a1a;padding:12px 16px;text-align:center;">
-              <div style="font-size:18px;font-weight:600;color:#fff;"><%= @related_stats.owned %>/<%= @related_stats.total %></div>
-              <div style="color:<%= percentage_color(@related_stats.completion) %>;font-size:12px;"><%= @related_stats.completion %>%</div>
+            <td class="bg-[#1a1a1a] py-3 px-4 text-center">
+              <div class="text-[18px] font-semibold text-white"><%= @related_stats.owned %>/<%= @related_stats.total %></div>
+              <div class="text-[12px]" style="color:<%= percentage_color(@related_stats.completion) %>;"><%= @related_stats.completion %>%</div>
             </td>
-            <td style="background:#1a1a1a;padding:12px 16px;text-align:center;">
-              <div style="font-size:18px;font-weight:600;color:#fff;"><%= @related_stats.normal_owned %>/<%= @related_stats.normal_total %></div>
-              <div style="color:<%= percentage_color(@related_stats.normal_completion) %>;font-size:12px;"><%= @related_stats.normal_completion %>%</div>
+            <td class="bg-[#1a1a1a] py-3 px-4 text-center">
+              <div class="text-[18px] font-semibold text-white"><%= @related_stats.normal_owned %>/<%= @related_stats.normal_total %></div>
+              <div class="text-[12px]" style="color:<%= percentage_color(@related_stats.normal_completion) %>;"><%= @related_stats.normal_completion %>%</div>
             </td>
-            <td style="background:linear-gradient(135deg, #1a1a2a 0%, #1a1a1a 100%);padding:12px 16px;text-align:center;">
-              <div style="font-size:18px;font-weight:600;color:#fff;"><%= @related_stats.foil_owned %>/<%= @related_stats.foil_total %></div>
-              <div style="color:<%= percentage_color(@related_stats.foil_completion) %>;font-size:12px;"><%= @related_stats.foil_completion %>%</div>
+            <td class="[background:linear-gradient(135deg,_#1a1a2a_0%,_#1a1a1a_100%)] py-3 px-4 text-center">
+              <div class="text-[18px] font-semibold text-white"><%= @related_stats.foil_owned %>/<%= @related_stats.foil_total %></div>
+              <div class="text-[12px]" style="color:<%= percentage_color(@related_stats.foil_completion) %>;"><%= @related_stats.foil_completion %>%</div>
             </td>
-            <td style="background:#1a1a1a;padding:12px 16px;text-align:center;">
-              <div style="font-size:18px;font-weight:600;color:#fff;"><%= @related_stats.images_downloaded %>/<%= @related_stats.total %></div>
-              <div style="color:<%= percentage_color(@related_stats.images_completion) %>;font-size:12px;"><%= @related_stats.images_completion %>%</div>
+            <td class="bg-[#1a1a1a] py-3 px-4 text-center">
+              <div class="text-[18px] font-semibold text-white"><%= @related_stats.images_downloaded %>/<%= @related_stats.total %></div>
+              <div class="text-[12px]" style="color:<%= percentage_color(@related_stats.images_completion) %>;"><%= @related_stats.images_completion %>%</div>
             </td>
           </tr>
           
           <!-- Child Sets Rows (Hidden by default) -->
           <% @child_set_stats.each do |child_set, stats| %>
             <tr data-collapsible-target="content" style="display:none;">
-              <td style="background:#151515;padding:10px 16px 10px 32px;">
-                <a href="<%= card_set_path(child_set) %>" style="text-decoration:none;display:flex;align-items:center;gap:8px;">
-                  <div style="color:#ccc;font-size:12px;font-weight:400;"><%= child_set.name %></div>
-                  <div style="color:#666;font-size:11px;">(<%= child_set.code.upcase %>)</div>
+              <td class="bg-[#151515] pt-2.5 pr-4 pb-2.5 pl-8">
+                <a href="<%= card_set_path(child_set) %>" class="no-underline flex items-center gap-2">
+                  <div class="text-[#ccc] text-[12px] font-normal"><%= child_set.name %></div>
+                  <div class="text-[#666] text-[11px]">(<%= child_set.code.upcase %>)</div>
                 </a>
               </td>
-              <td style="background:#151515;padding:10px 16px;text-align:center;">
-                <div style="font-size:16px;font-weight:600;color:#fff;"><%= stats.owned %>/<%= stats.total %></div>
-                <div style="color:<%= percentage_color(stats.completion) %>;font-size:11px;"><%= stats.completion %>%</div>
+              <td class="bg-[#151515] py-2.5 px-4 text-center">
+                <div class="text-[16px] font-semibold text-white"><%= stats.owned %>/<%= stats.total %></div>
+                <div class="text-[11px]" style="color:<%= percentage_color(stats.completion) %>;"><%= stats.completion %>%</div>
               </td>
-              <td style="background:#151515;padding:10px 16px;text-align:center;">
-                <div style="font-size:16px;font-weight:600;color:#fff;"><%= stats.normal_owned %>/<%= stats.normal_total %></div>
-                <div style="color:<%= percentage_color(stats.normal_completion) %>;font-size:11px;"><%= stats.normal_completion %>%</div>
+              <td class="bg-[#151515] py-2.5 px-4 text-center">
+                <div class="text-[16px] font-semibold text-white"><%= stats.normal_owned %>/<%= stats.normal_total %></div>
+                <div class="text-[11px]" style="color:<%= percentage_color(stats.normal_completion) %>;"><%= stats.normal_completion %>%</div>
               </td>
-              <td style="background:linear-gradient(135deg, #15151f 0%, #151515 100%);padding:10px 16px;text-align:center;">
-                <div style="font-size:16px;font-weight:600;color:#fff;"><%= stats.foil_owned %>/<%= stats.foil_total %></div>
-                <div style="color:<%= percentage_color(stats.foil_completion) %>;font-size:11px;"><%= stats.foil_completion %>%</div>
+              <td class="[background:linear-gradient(135deg,_#15151f_0%,_#151515_100%)] py-2.5 px-4 text-center">
+                <div class="text-[16px] font-semibold text-white"><%= stats.foil_owned %>/<%= stats.foil_total %></div>
+                <div class="text-[11px]" style="color:<%= percentage_color(stats.foil_completion) %>;"><%= stats.foil_completion %>%</div>
               </td>
-              <td style="background:#151515;padding:10px 16px;text-align:center;">
-                <div style="font-size:16px;font-weight:600;color:#fff;"><%= stats.images_downloaded %>/<%= stats.total %></div>
-                <div style="color:<%= percentage_color(stats.images_completion) %>;font-size:11px;"><%= stats.images_completion %>%</div>
+              <td class="bg-[#151515] py-2.5 px-4 text-center">
+                <div class="text-[16px] font-semibold text-white"><%= stats.images_downloaded %>/<%= stats.total %></div>
+                <div class="text-[11px]" style="color:<%= percentage_color(stats.images_completion) %>;"><%= stats.images_completion %>%</div>
               </td>
             </tr>
           <% end %>
           
           <!-- Combined Row -->
           <tr>
-            <td style="background:<%= @include_subsets ? '#1a2a1a' : '#1a1a1a' %>;padding:12px 16px;<%= @include_subsets ? 'border-left:2px solid #4a4;' : '' %>border-radius:0 0 0 6px;">
-              <div style="color:#fff;font-size:13px;font-weight:500;">Combined<%= ' *' if @include_subsets %></div>
+            <td class="py-3 px-4" style="background:<%= @include_subsets ? '#1a2a1a' : '#1a1a1a' %>;<%= @include_subsets ? 'border-left:2px solid #4a4;' : '' %>border-radius:0 0 0 6px;">
+              <div class="text-white text-[13px] font-medium">Combined<%= ' *' if @include_subsets %></div>
             </td>
-            <td style="background:<%= @include_subsets ? '#1a2a1a' : '#1a1a1a' %>;padding:12px 16px;text-align:center;">
-              <div style="font-size:18px;font-weight:600;color:#fff;"><%= @combined_stats.owned %>/<%= @combined_stats.total %></div>
-              <div style="color:<%= percentage_color(@combined_stats.completion) %>;font-size:12px;"><%= @combined_stats.completion %>%</div>
+            <td class="py-3 px-4 text-center" style="background:<%= @include_subsets ? '#1a2a1a' : '#1a1a1a' %>;">
+              <div class="text-[18px] font-semibold text-white"><%= @combined_stats.owned %>/<%= @combined_stats.total %></div>
+              <div class="text-[12px]" style="color:<%= percentage_color(@combined_stats.completion) %>;"><%= @combined_stats.completion %>%</div>
             </td>
-            <td style="background:<%= @include_subsets ? '#1a2a1a' : '#1a1a1a' %>;padding:12px 16px;text-align:center;">
-              <div style="font-size:18px;font-weight:600;color:#fff;"><%= @combined_stats.normal_owned %>/<%= @combined_stats.normal_total %></div>
-              <div style="color:<%= percentage_color(@combined_stats.normal_completion) %>;font-size:12px;"><%= @combined_stats.normal_completion %>%</div>
+            <td class="py-3 px-4 text-center" style="background:<%= @include_subsets ? '#1a2a1a' : '#1a1a1a' %>;">
+              <div class="text-[18px] font-semibold text-white"><%= @combined_stats.normal_owned %>/<%= @combined_stats.normal_total %></div>
+              <div class="text-[12px]" style="color:<%= percentage_color(@combined_stats.normal_completion) %>;"><%= @combined_stats.normal_completion %>%</div>
             </td>
-            <td style="background:linear-gradient(135deg, <%= @include_subsets ? '#1a2a2a' : '#1a1a2a' %> 0%, <%= @include_subsets ? '#1a2a1a' : '#1a1a1a' %> 100%);padding:12px 16px;text-align:center;">
-              <div style="font-size:18px;font-weight:600;color:#fff;"><%= @combined_stats.foil_owned %>/<%= @combined_stats.foil_total %></div>
-              <div style="color:<%= percentage_color(@combined_stats.foil_completion) %>;font-size:12px;"><%= @combined_stats.foil_completion %>%</div>
+            <td class="py-3 px-4 text-center" style="background:linear-gradient(135deg, <%= @include_subsets ? '#1a2a2a' : '#1a1a2a' %> 0%, <%= @include_subsets ? '#1a2a1a' : '#1a1a1a' %> 100%);">
+              <div class="text-[18px] font-semibold text-white"><%= @combined_stats.foil_owned %>/<%= @combined_stats.foil_total %></div>
+              <div class="text-[12px]" style="color:<%= percentage_color(@combined_stats.foil_completion) %>;"><%= @combined_stats.foil_completion %>%</div>
             </td>
-            <td style="background:<%= @include_subsets ? '#1a2a1a' : '#1a1a1a' %>;padding:12px 16px;text-align:center;border-radius:0 0 6px 0;">
-              <div style="font-size:18px;font-weight:600;color:#fff;"><%= @combined_stats.images_downloaded %>/<%= @combined_stats.total %></div>
-              <div style="color:<%= percentage_color(@combined_stats.images_completion) %>;font-size:12px;"><%= @combined_stats.images_completion %>%</div>
+            <td class="py-3 px-4 text-center rounded-br-md" style="background:<%= @include_subsets ? '#1a2a1a' : '#1a1a1a' %>;">
+              <div class="text-[18px] font-semibold text-white"><%= @combined_stats.images_downloaded %>/<%= @combined_stats.total %></div>
+              <div class="text-[12px]" style="color:<%= percentage_color(@combined_stats.images_completion) %>;"><%= @combined_stats.images_completion %>%</div>
             </td>
           </tr>
         </tbody>
       </table>
       <% if @include_subsets %>
-        <div style="color:#666;font-size:12px;margin-top:8px;">* Currently showing combined view</div>
+        <div class="text-[#666] text-[12px] mt-2">* Currently showing combined view</div>
       <% end %>
     </div>
   <% else %>
     <!-- Simple stats (no child sets) -->
-    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin:24px 0;">
-      <div style="background:#1a1a1a;padding:16px;border-radius:6px;">
-        <div style="color:#888;font-size:13px;">Cards</div>
-        <div style="font-size:24px;font-weight:600;color:#fff;"><%= @main_stats.owned %>/<%= @main_stats.total %></div>
-        <div style="color:<%= percentage_color(@main_stats.completion) %>;font-size:13px;margin-top:4px;"><%= @main_stats.completion %>%</div>
+    <div class="grid grid-cols-[repeat(5,1fr)] gap-4 my-6 mx-0">
+      <div class="bg-[#1a1a1a] p-4 rounded-md">
+        <div class="text-[#888] text-[13px]">Cards</div>
+        <div class="text-[24px] font-semibold text-white"><%= @main_stats.owned %>/<%= @main_stats.total %></div>
+        <div class="text-[13px] mt-1" style="color:<%= percentage_color(@main_stats.completion) %>;"><%= @main_stats.completion %>%</div>
       </div>
-      <div style="background:#1a1a1a;padding:16px;border-radius:6px;">
-        <div style="color:#888;font-size:13px;">Normal</div>
-        <div style="font-size:24px;font-weight:600;color:#fff;"><%= @main_stats.normal_owned %>/<%= @main_stats.normal_total %></div>
-        <div style="color:<%= percentage_color(@main_stats.normal_completion) %>;font-size:13px;margin-top:4px;"><%= @main_stats.normal_completion %>%</div>
+      <div class="bg-[#1a1a1a] p-4 rounded-md">
+        <div class="text-[#888] text-[13px]">Normal</div>
+        <div class="text-[24px] font-semibold text-white"><%= @main_stats.normal_owned %>/<%= @main_stats.normal_total %></div>
+        <div class="text-[13px] mt-1" style="color:<%= percentage_color(@main_stats.normal_completion) %>;"><%= @main_stats.normal_completion %>%</div>
       </div>
-      <div style="background:linear-gradient(135deg, #1a1a2a 0%, #1a1a1a 100%);padding:16px;border-radius:6px;">
-        <div style="color:#a8f;font-size:13px;">Foil</div>
-        <div style="font-size:24px;font-weight:600;color:#fff;"><%= @main_stats.foil_owned %>/<%= @main_stats.foil_total %></div>
-        <div style="color:<%= percentage_color(@main_stats.foil_completion) %>;font-size:13px;margin-top:4px;"><%= @main_stats.foil_completion %>%</div>
+      <div class="[background:linear-gradient(135deg,_#1a1a2a_0%,_#1a1a1a_100%)] p-4 rounded-md">
+        <div class="text-[#a8f] text-[13px]">Foil</div>
+        <div class="text-[24px] font-semibold text-white"><%= @main_stats.foil_owned %>/<%= @main_stats.foil_total %></div>
+        <div class="text-[13px] mt-1" style="color:<%= percentage_color(@main_stats.foil_completion) %>;"><%= @main_stats.foil_completion %>%</div>
       </div>
-      <div style="background:#1a1a1a;padding:16px;border-radius:6px;">
-        <div style="color:#888;font-size:13px;">Unique</div>
-        <div style="font-size:24px;font-weight:600;color:#fff;"><%= @main_stats.owned %></div>
-        <div style="color:#666;font-size:13px;margin-top:4px;">cards owned</div>
+      <div class="bg-[#1a1a1a] p-4 rounded-md">
+        <div class="text-[#888] text-[13px]">Unique</div>
+        <div class="text-[24px] font-semibold text-white"><%= @main_stats.owned %></div>
+        <div class="text-[#666] text-[13px] mt-1">cards owned</div>
       </div>
       <%= turbo_frame_tag "progress-#{@card_set.id}" do %>
         <%= render "card_sets/images_stats_card", card_set: @card_set, total_cards: @main_stats.total %>
@@ -191,8 +191,8 @@
   <% end %>
   
   <!-- View Toggle and Sort Controls -->
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px;">
-    <div style="display:flex;gap:8px;align-items:center;">
+  <div class="flex justify-between items-center gap-4 mb-6">
+    <div class="flex gap-2 items-center">
       <% view_tooltips = {
            "table" => "List view with card details, quantities, and page numbers",
            "grid" => "Visual grid showing card images with hover-to-edit",
@@ -200,33 +200,33 @@
          } %>
       <% ["table", "grid", "binder"].each do |view| %>
         <a href="<%= card_set_path(@card_set, view_type: view, include_subsets: (@view_type != "binder" && @include_subsets) || nil) %>"
-           style="padding:8px 16px;border-radius:4px;text-decoration:none;font-size:14px;<%= @view_type == view ? 'background:#29f;color:#fff;' : 'background:#333;color:#ccc;' %>"
+           class="py-2 px-4 rounded-sm no-underline text-[14px]" style="<%= @view_type == view ? 'background:#29f;color:#fff;' : 'background:#333;color:#ccc;' %>"
            title="<%= view_tooltips[view] %>">
           <%= view.capitalize %>
         </a>
       <% end %>
       
       <!-- Import CSV Button -->
-      <div style="margin-left:16px;" data-controller="csv-import">
+      <div class="ml-4" data-controller="csv-import">
         <button data-action="click->csv-import#toggle"
                 title="Import card quantities from a CSV file (tab or comma separated)"
-                style="background:#333;color:#ccc;border:none;padding:8px 16px;border-radius:4px;cursor:pointer;font-size:14px;">
+                class="bg-[#333] text-[#ccc] border-none py-2 px-4 rounded-sm cursor-pointer text-[14px]">
           Import CSV
         </button>
-        <div data-csv-import-target="panel" style="display:none;position:absolute;background:#1a1a1a;border:1px solid #444;border-radius:6px;padding:16px;margin-top:8px;z-index:100;min-width:300px;">
+        <div data-csv-import-target="panel" class="absolute bg-[#1a1a1a] border border-[#444] rounded-md p-4 mt-2 z-[100] min-w-[300px]" style="display:none;">
           <%= form_tag card_set_csv_import_path(@card_set), method: :post, multipart: true do %>
-            <div style="margin-bottom:12px;">
-              <label style="display:block;color:#888;font-size:12px;margin-bottom:6px;">Select CSV file from scanner app</label>
-              <%= file_field_tag :csv_file, accept: ".csv,.txt", style: "width:100%;background:#222;color:#eee;border:1px solid #444;padding:8px;border-radius:4px;font-size:13px;" %>
+            <div class="mb-3">
+              <label class="block text-[#888] text-[12px] mb-1.5">Select CSV file from scanner app</label>
+              <%= file_field_tag :csv_file, accept: ".csv,.txt", class: "w-full bg-[#222] text-[#eee] border border-[#444] p-2 rounded-sm text-[13px]" %>
             </div>
-            <div style="display:flex;gap:8px;">
-              <%= submit_tag "Import", style: "flex:1;background:#29f;color:#fff;border:none;padding:8px 16px;border-radius:4px;cursor:pointer;font-size:14px;" %>
+            <div class="flex gap-2">
+              <%= submit_tag "Import", class: "flex-1 bg-[#29f] text-white border-none py-2 px-4 rounded-sm cursor-pointer text-[14px]" %>
               <button type="button" data-action="click->csv-import#toggle" 
-                      style="background:#333;color:#ccc;border:none;padding:8px 16px;border-radius:4px;cursor:pointer;font-size:14px;">
+                      class="bg-[#333] text-[#ccc] border-none py-2 px-4 rounded-sm cursor-pointer text-[14px]">
                 Cancel
               </button>
             </div>
-            <p style="color:#666;font-size:11px;margin:12px 0 0 0;">
+            <p class="text-[#666] text-[11px] mt-3 mr-0 mb-0 ml-0">
               Supports tab or comma-separated CSV files. Cards are matched by collector number or name.
             </p>
           <% end %>
@@ -234,14 +234,14 @@
       </div>
     </div>
     
-    <div style="display:flex;gap:12px;align-items:center;">
+    <div class="flex gap-3 items-center">
       <% if @view_type == "binder" %>
         <!-- Binder: Search only (other controls in settings panel) -->
         <input type="text" 
                id="binder-search"
                placeholder="Search cards..."
                oninput="window.binderSearch(this.value)"
-               style="background:#222;color:#eee;border:1px solid #444;padding:8px 12px;border-radius:4px;width:180px;">
+               class="bg-[#222] text-[#eee] border border-[#444] py-2 px-3 rounded-sm w-45">
         <script>
           window.binderSearch = function(query) {
             query = query.toLowerCase().trim();
@@ -261,12 +261,12 @@
                data-action="input->card-sort#search"
                placeholder="Search (? * wildcards)..."
                title="Wildcards: ? = one char, * = any chars. Examples: 22? matches 220-229, 22* matches 22+, *dragon matches ends with dragon"
-               style="background:#222;color:#eee;border:1px solid #444;padding:8px 12px;border-radius:4px;width:180px;">
+               class="bg-[#222] text-[#eee] border border-[#444] py-2 px-3 rounded-sm w-45">
         
         <!-- Filter -->
-        <div style="display:flex;gap:8px;align-items:center;">
-          <span style="color:#888;font-size:13px;">Show:</span>
-          <select data-card-sort-target="filterField" data-action="change->card-sort#filter" style="background:#222;color:#eee;border:1px solid #444;padding:8px 12px;border-radius:4px;cursor:pointer;">
+        <div class="flex gap-2 items-center">
+          <span class="text-[#888] text-[13px]">Show:</span>
+          <select data-card-sort-target="filterField" data-action="change->card-sort#filter" class="bg-[#222] text-[#eee] border border-[#444] py-2 px-3 rounded-sm cursor-pointer">
             <option value="all">All Cards</option>
             <option value="owned">Owned</option>
             <option value="missing">Missing</option>
@@ -276,9 +276,9 @@
         </div>
         
         <!-- Sort -->
-        <div style="display:flex;gap:8px;align-items:center;">
-          <span style="color:#888;font-size:13px;">Sort by:</span>
-          <select data-card-sort-target="sortField" data-action="change->card-sort#sort" style="background:#222;color:#eee;border:1px solid #444;padding:8px 12px;border-radius:4px;cursor:pointer;">
+        <div class="flex gap-2 items-center">
+          <span class="text-[#888] text-[13px]">Sort by:</span>
+          <select data-card-sort-target="sortField" data-action="change->card-sort#sort" class="bg-[#222] text-[#eee] border border-[#444] py-2 px-3 rounded-sm cursor-pointer">
             <option value="number">Set/Number</option>
             <option value="name">Name</option>
             <option value="rarity">Rarity</option>
@@ -286,7 +286,7 @@
             <option value="mana">Mana Value</option>
             <option value="type">Type</option>
           </select>
-          <select data-card-sort-target="sortDirection" data-action="change->card-sort#sort" style="background:#222;color:#eee;border:1px solid #444;padding:8px 12px;border-radius:4px;cursor:pointer;">
+          <select data-card-sort-target="sortDirection" data-action="change->card-sort#sort" class="bg-[#222] text-[#eee] border border-[#444] py-2 px-3 rounded-sm cursor-pointer">
             <option value="asc">Asc</option>
             <option value="desc">Desc</option>
           </select>
@@ -296,8 +296,8 @@
           <!-- Include Related Sets Toggle -->
           <a href="<%= card_set_path(@card_set, view_type: @view_type, include_subsets: !@include_subsets || nil, group_by_set: @group_by_set || nil) %>"
              title="Include cards from related sets like tokens, promos, and commander decks"
-             style="display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:4px;text-decoration:none;font-size:13px;border-left:1px solid #444;padding-left:16px;margin-left:4px;<%= @include_subsets ? 'background:#4a3;color:#fff;' : 'background:#333;color:#888;' %>">
-            <span style="font-size:14px;"><%= @include_subsets ? '&#9745;' : '&#9744;' %></span>
+             class="flex items-center gap-1.5 py-2 px-3 rounded-sm no-underline text-[13px] border-l border-l-[#444] pl-4 ml-1" style="<%= @include_subsets ? 'background:#4a3;color:#fff;' : 'background:#333;color:#888;' %>">
+            <span class="text-[14px]"><%= @include_subsets ? '&#9745;' : '&#9744;' %></span>
             Include Related
           </a>
         <% end %>
@@ -306,8 +306,8 @@
           <!-- Group by Set Toggle (grid and table views with subsets) -->
           <a href="<%= card_set_path(@card_set, view_type: @view_type, include_subsets: @include_subsets || nil, group_by_set: !@group_by_set || nil) %>"
              title="Group cards by their set with section headers"
-             style="display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:4px;text-decoration:none;font-size:13px;<%= @group_by_set ? 'background:#369;color:#fff;' : 'background:#333;color:#888;' %>">
-            <span style="font-size:14px;"><%= @group_by_set ? '&#9745;' : '&#9744;' %></span>
+             class="flex items-center gap-1.5 py-2 px-3 rounded-sm no-underline text-[13px]" style="<%= @group_by_set ? 'background:#369;color:#fff;' : 'background:#333;color:#888;' %>">
+            <span class="text-[14px]"><%= @group_by_set ? '&#9745;' : '&#9744;' %></span>
             Group by Set
           </a>
         <% end %>
@@ -327,23 +327,23 @@
       <!-- Grouped by Set -->
       <% card_position = 0 %>
       <% @cards_by_set.each do |set, set_cards| %>
-        <div data-card-sort-target="setGroup" style="margin-bottom:24px;">
-          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
-            <h3 style="font-size:16px;font-weight:500;color:#fff;margin:0;"><%= set.name %></h3>
-            <span style="color:#666;font-size:13px;"><%= set.code.upcase %></span>
-            <span style="color:#888;font-size:13px;"><%= set_cards.count %> cards</span>
+        <div data-card-sort-target="setGroup" class="mb-6">
+          <div class="flex items-center gap-3 mb-3">
+            <h3 class="text-[16px] font-medium text-white m-0"><%= set.name %></h3>
+            <span class="text-[#666] text-[13px]"><%= set.code.upcase %></span>
+            <span class="text-[#888] text-[13px]"><%= set_cards.count %> cards</span>
           </div>
-          <div style="background:#1a1a1a;border-radius:6px;overflow:hidden;">
-            <table style="width:100%;">
+          <div class="bg-[#1a1a1a] rounded-md overflow-hidden">
+            <table class="w-full">
               <thead>
-                <tr style="border-bottom:1px solid #333;">
-                  <th style="padding:12px 16px;color:#888;font-weight:500;text-align:left;">Name</th>
-                  <th style="padding:12px 16px;color:#888;font-weight:500;text-align:left;">Type</th>
-                  <th style="padding:12px 16px;color:#888;font-weight:500;text-align:left;">Rarity</th>
-                  <th style="padding:12px 16px;color:#888;font-weight:500;text-align:center;">Page</th>
-                  <th style="padding:12px 16px;color:#888;font-weight:500;text-align:center;">Qty</th>
-                  <th style="padding:12px 16px;color:#888;font-weight:500;text-align:center;">Foil</th>
-                  <th style="padding:12px 16px;color:#888;font-weight:500;text-align:left;">Notes</th>
+                <tr class="border-b border-b-[#333]">
+                  <th class="py-3 px-4 text-[#888] font-medium text-left">Name</th>
+                  <th class="py-3 px-4 text-[#888] font-medium text-left">Type</th>
+                  <th class="py-3 px-4 text-[#888] font-medium text-left">Rarity</th>
+                  <th class="py-3 px-4 text-[#888] font-medium text-center">Page</th>
+                  <th class="py-3 px-4 text-[#888] font-medium text-center">Qty</th>
+                  <th class="py-3 px-4 text-[#888] font-medium text-center">Foil</th>
+                  <th class="py-3 px-4 text-[#888] font-medium text-left">Notes</th>
                 </tr>
               </thead>
               <tbody data-card-sort-target="container">
@@ -360,17 +360,17 @@
       <% end %>
     <% else %>
       <!-- Single Set -->
-      <div style="background:#1a1a1a;border-radius:6px;overflow:hidden;">
-        <table style="width:100%;">
+      <div class="bg-[#1a1a1a] rounded-md overflow-hidden">
+        <table class="w-full">
           <thead>
-            <tr style="border-bottom:1px solid #333;">
-              <th style="padding:12px 16px;color:#888;font-weight:500;text-align:left;">Name</th>
-              <th style="padding:12px 16px;color:#888;font-weight:500;text-align:left;">Type</th>
-              <th style="padding:12px 16px;color:#888;font-weight:500;text-align:left;">Rarity</th>
-              <th style="padding:12px 16px;color:#888;font-weight:500;text-align:center;">Page</th>
-              <th style="padding:12px 16px;color:#888;font-weight:500;text-align:center;">Qty</th>
-              <th style="padding:12px 16px;color:#888;font-weight:500;text-align:center;">Foil</th>
-              <th style="padding:12px 16px;color:#888;font-weight:500;text-align:left;">Notes</th>
+            <tr class="border-b border-b-[#333]">
+              <th class="py-3 px-4 text-[#888] font-medium text-left">Name</th>
+              <th class="py-3 px-4 text-[#888] font-medium text-left">Type</th>
+              <th class="py-3 px-4 text-[#888] font-medium text-left">Rarity</th>
+              <th class="py-3 px-4 text-[#888] font-medium text-center">Page</th>
+              <th class="py-3 px-4 text-[#888] font-medium text-center">Qty</th>
+              <th class="py-3 px-4 text-[#888] font-medium text-center">Foil</th>
+              <th class="py-3 px-4 text-[#888] font-medium text-left">Notes</th>
             </tr>
           </thead>
           <tbody data-card-sort-target="container">
@@ -389,13 +389,13 @@
     <% if @cards_by_set %>
       <!-- Grouped by Set -->
       <% @cards_by_set.each do |set, set_cards| %>
-        <div data-card-sort-target="setGroup" style="margin-bottom:24px;">
-          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
-            <h3 style="font-size:16px;font-weight:500;color:#fff;margin:0;"><%= set.name %></h3>
-            <span style="color:#666;font-size:13px;"><%= set.code.upcase %></span>
-            <span style="color:#888;font-size:13px;"><%= set_cards.count %> cards</span>
+        <div data-card-sort-target="setGroup" class="mb-6">
+          <div class="flex items-center gap-3 mb-3">
+            <h3 class="text-[16px] font-medium text-white m-0"><%= set.name %></h3>
+            <span class="text-[#666] text-[13px]"><%= set.code.upcase %></span>
+            <span class="text-[#888] text-[13px]"><%= set_cards.count %> cards</span>
           </div>
-          <div data-card-sort-target="container" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;">
+          <div data-card-sort-target="container" class="grid [grid-template-columns:repeat(auto-fill,minmax(200px,1fr))] gap-4">
             <% set_cards.each do |card| %>
               <%= render "card_sets/grid_card", card: card, card_set: set %>
             <% end %>
@@ -403,7 +403,7 @@
         </div>
       <% end %>
     <% else %>
-      <div data-card-sort-target="container" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;">
+      <div data-card-sort-target="container" class="grid [grid-template-columns:repeat(auto-fill,minmax(200px,1fr))] gap-4">
         <% @cards.each do |card| %>
           <%= render "card_sets/grid_card", card: card %>
         <% end %>
@@ -415,12 +415,12 @@
     <!-- Binder Configuration -->
     <div data-controller="binder-settings"
          data-binder-settings-url-value="<%= card_set_binder_settings_path(@card_set) %>"
-         style="margin-bottom:24px;">
+         class="mb-6">
 
       <!-- Info Bar with Settings -->
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;">
-        <div style="display:flex;align-items:center;gap:16px;">
-          <div style="color:#888;font-size:13px;">
+      <div class="flex justify-between items-center gap-4">
+        <div class="flex items-center gap-4">
+          <div class="text-[#888] text-[13px]">
             <%= @binder_layout.rows %>&times;<%= @binder_layout.columns %> layout &middot; <%= @binder_layout.cards_per_page %> cards/page &middot; <%= @binder_layout.pages.count %> pages
           </div>
           <% if @binder_layout.needs_placement_count > 0 %>
@@ -430,7 +430,7 @@
                   placement_count: @binder_layout.needs_placement_count,
                   turbo_confirm: "Clear all #{@binder_layout.needs_placement_count} placement markers? This marks all NEW cards as placed in your binder."
                 },
-                style: "background:#d4a017;color:#1a1a1a;border:1px solid #b8860b;padding:4px 10px;border-radius:4px;cursor:pointer;font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px;" do %>
+                class: "bg-[#d4a017] text-[#1a1a1a] border border-[#b8860b] py-1 px-2.5 rounded-sm cursor-pointer text-[12px] font-semibold flex items-center gap-1.5" do %>
               Clear All (<span data-count><%= @binder_layout.needs_placement_count %></span>)
             <% end %>
           <% end %>
@@ -439,43 +439,43 @@
         <!-- Settings Cog Button -->
         <button data-action="click->binder-settings#toggle" 
                 title="Binder Settings"
-                style="background:#333;color:#ccc;border:none;width:36px;height:36px;border-radius:4px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;">
+                class="bg-[#333] text-[#ccc] border-none w-9 h-9 rounded-sm cursor-pointer text-[18px] flex items-center justify-center">
           &#9881;
         </button>
       </div>
       
       <!-- Settings Panel (hidden by default) -->
       <div data-binder-settings-target="panel" 
-           style="display:none;background:#1a1a1a;border-radius:6px;padding:16px;margin-top:16px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-          <h4 style="color:#fff;font-size:14px;font-weight:500;margin:0;">Binder Settings</h4>
+           class="bg-[#1a1a1a] rounded-md p-4 mt-4" style="display:none;">
+        <div class="flex justify-between items-center mb-4">
+          <h4 class="text-white text-[14px] font-medium m-0">Binder Settings</h4>
           <button data-action="click->binder-settings#toggle" 
-                  style="background:transparent;border:none;color:#666;cursor:pointer;font-size:18px;line-height:1;">
+                  class="bg-transparent border-none text-[#666] cursor-pointer text-[18px] leading-none">
             &times;
           </button>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;">
-          <div style="display:flex;gap:8px;align-items:center;">
-            <span style="color:#888;font-size:13px;">Rows:</span>
-            <select data-binder-settings-target="rows" data-action="change->binder-settings#save" style="background:#222;color:#eee;border:1px solid #444;padding:6px 10px;border-radius:4px;cursor:pointer;">
+        <div class="flex flex-wrap gap-4 items-center">
+          <div class="flex gap-2 items-center">
+            <span class="text-[#888] text-[13px]">Rows:</span>
+            <select data-binder-settings-target="rows" data-action="change->binder-settings#save" class="bg-[#222] text-[#eee] border border-[#444] py-1.5 px-2.5 rounded-sm cursor-pointer">
               <% (1..6).each do |n| %>
                 <option value="<%= n %>" <%= n == @binder_layout.rows ? 'selected' : '' %>><%= n %></option>
               <% end %>
             </select>
           </div>
           
-          <div style="display:flex;gap:8px;align-items:center;">
-            <span style="color:#888;font-size:13px;">Columns:</span>
-            <select data-binder-settings-target="columns" data-action="change->binder-settings#save" style="background:#222;color:#eee;border:1px solid #444;padding:6px 10px;border-radius:4px;cursor:pointer;">
+          <div class="flex gap-2 items-center">
+            <span class="text-[#888] text-[13px]">Columns:</span>
+            <select data-binder-settings-target="columns" data-action="change->binder-settings#save" class="bg-[#222] text-[#eee] border border-[#444] py-1.5 px-2.5 rounded-sm cursor-pointer">
               <% (1..6).each do |n| %>
                 <option value="<%= n %>" <%= n == @binder_layout.columns ? 'selected' : '' %>><%= n %></option>
               <% end %>
             </select>
           </div>
           
-          <div style="display:flex;gap:8px;align-items:center;">
-            <span style="color:#888;font-size:13px;">Sort by:</span>
-            <select data-binder-settings-target="sortField" data-action="change->binder-settings#save" style="background:#222;color:#eee;border:1px solid #444;padding:6px 10px;border-radius:4px;cursor:pointer;">
+          <div class="flex gap-2 items-center">
+            <span class="text-[#888] text-[13px]">Sort by:</span>
+            <select data-binder-settings-target="sortField" data-action="change->binder-settings#save" class="bg-[#222] text-[#eee] border border-[#444] py-1.5 px-2.5 rounded-sm cursor-pointer">
               <option value="number" <%= @binder_layout.sort_field == "number" ? 'selected' : '' %>>Set/Number</option>
               <option value="name" <%= @binder_layout.sort_field == "name" ? 'selected' : '' %>>Name</option>
               <option value="rarity" <%= @binder_layout.sort_field == "rarity" ? 'selected' : '' %>>Rarity</option>
@@ -483,14 +483,14 @@
               <option value="mana" <%= @binder_layout.sort_field == "mana" ? 'selected' : '' %>>Mana Value</option>
               <option value="type" <%= @binder_layout.sort_field == "type" ? 'selected' : '' %>>Type</option>
             </select>
-            <select data-binder-settings-target="sortDirection" data-action="change->binder-settings#save" style="background:#222;color:#eee;border:1px solid #444;padding:6px 10px;border-radius:4px;cursor:pointer;">
+            <select data-binder-settings-target="sortDirection" data-action="change->binder-settings#save" class="bg-[#222] text-[#eee] border border-[#444] py-1.5 px-2.5 rounded-sm cursor-pointer">
               <option value="asc" <%= @binder_layout.sort_direction == "asc" ? 'selected' : '' %>>Asc</option>
               <option value="desc" <%= @binder_layout.sort_direction == "desc" ? 'selected' : '' %>>Desc</option>
             </select>
           </div>
           
-          <div style="display:flex;gap:8px;align-items:center;border-left:1px solid #444;padding-left:16px;">
-            <span style="color:#888;font-size:13px;">Pages/Binder:</span>
+          <div class="flex gap-2 items-center border-l border-l-[#444] pl-4">
+            <span class="text-[#888] text-[13px]">Pages/Binder:</span>
             <input type="number" 
                    data-binder-settings-target="pagesPerBinder" 
                    data-action="change->binder-settings#save"
@@ -498,23 +498,23 @@
                    placeholder="Unlimited"
                    min="1"
                    max="500"
-                   style="background:#222;color:#eee;border:1px solid #444;padding:6px 10px;border-radius:4px;width:90px;text-align:center;">
+                   class="bg-[#222] text-[#eee] border border-[#444] py-1.5 px-2.5 rounded-sm w-22.5 text-center">
           </div>
           
           <% if @child_sets.any? %>
-            <div style="display:flex;gap:8px;align-items:center;border-left:1px solid #444;padding-left:16px;">
-              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:#888;font-size:13px;">
+            <div class="flex gap-2 items-center border-l border-l-[#444] pl-4">
+              <label class="flex items-center gap-2 cursor-pointer text-[#888] text-[13px]">
                 <input type="checkbox" 
                        data-binder-settings-target="includeSubsets" 
                        data-action="change->binder-settings#save"
                        <%= @include_subsets ? 'checked' : '' %>
-                       style="width:16px;height:16px;cursor:pointer;">
+                       class="w-4 h-4 cursor-pointer">
                 Include Related Sets
               </label>
             </div>
           <% end %>
         </div>
-        <p style="color:#666;font-size:12px;margin:12px 0 0 0;">
+        <p class="text-[#666] text-[12px] mt-3 mr-0 mb-0 ml-0">
           Changes are saved automatically and will reload the page.
         </p>
       </div>
@@ -542,32 +542,32 @@
          data-binder-cards-per-page-value="<%= @binder_layout.cards_per_page %>"
          data-action="keydown->binder#keydown"
          tabindex="0"
-         style="outline:none;">
+         class="outline-none">
       
       <!-- Navigation -->
-      <div style="display:flex;justify-content:center;align-items:center;gap:16px;margin-bottom:20px;">
+      <div class="flex justify-center items-center gap-4 mb-5">
         <button data-binder-target="prevBtn" data-action="click->binder#previousSpread"
-                style="background:#333;color:#fff;border:none;padding:10px 20px;border-radius:4px;cursor:pointer;font-size:14px;">
+                class="bg-[#333] text-white border-none py-2.5 px-5 rounded-sm cursor-pointer text-[14px]">
           &larr; Previous
         </button>
-        <span data-binder-target="pageIndicator" style="color:#fff;font-size:16px;min-width:120px;text-align:center;">
+        <span data-binder-target="pageIndicator" class="text-white text-[16px] min-w-[120px] text-center">
           Cover
         </span>
         <button data-binder-target="nextBtn" data-action="click->binder#nextSpread"
-                style="background:#333;color:#fff;border:none;padding:10px 20px;border-radius:4px;cursor:pointer;font-size:14px;">
+                class="bg-[#333] text-white border-none py-2.5 px-5 rounded-sm cursor-pointer text-[14px]">
           Next &rarr;
         </button>
         <!-- Help Button -->
         <button onclick="document.getElementById('binder-help-modal').style.display='flex'"
-                style="background:#333;color:#888;border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px;font-weight:bold;margin-left:8px;"
+                class="bg-[#333] text-[#888] border-none w-8 h-8 rounded-[50%] cursor-pointer text-[16px] font-bold ml-2"
                 title="Show keyboard shortcuts and help">
           ?
         </button>
       </div>
 
       <!-- Keyboard Shortcuts Hint -->
-      <div style="text-align:center;margin-bottom:16px;">
-        <span style="color:#555;font-size:12px;">Use <kbd style="background:#333;padding:2px 6px;border-radius:3px;color:#888;font-family:monospace;">&larr;</kbd> <kbd style="background:#333;padding:2px 6px;border-radius:3px;color:#888;font-family:monospace;">&rarr;</kbd> arrow keys to navigate</span>
+      <div class="text-center mb-4">
+        <span class="text-[#555] text-[12px]">Use <kbd class="bg-[#333] py-0.5 px-1.5 rounded-[3px] text-[#888] [font-family:monospace]">&larr;</kbd> <kbd class="bg-[#333] py-0.5 px-1.5 rounded-[3px] text-[#888] [font-family:monospace]">&rarr;</kbd> arrow keys to navigate</span>
       </div>
       
       <!-- Page Navigation with Status -->
@@ -636,12 +636,12 @@
           end
         end
       %>
-      <div style="display:flex;justify-content:center;align-items:center;gap:6px;margin-bottom:16px;flex-wrap:wrap;max-width:100%;padding:0 20px;">
+      <div class="flex justify-center items-center gap-1.5 mb-4 flex-wrap max-w-full py-0 px-5">
         <!-- Cover button -->
         <button data-action="click->binder#goToSpread" 
                 data-spread-index="0"
                 data-binder-target="pageIndicatorDot"
-                style="background:#555;color:#fff;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-size:12px;font-weight:500;transition:all 0.2s;"
+                class="bg-[#555] text-white border-none py-1.5 px-3 rounded-sm cursor-pointer text-[12px] font-medium [transition:all_0.2s]"
                 title="Cover page">
           Cover
         </button>
@@ -673,12 +673,12 @@
             end
           %>
           <% if @binder_layout.pages_per_binder.present? && @binder_layout.pages_per_binder > 0 && stat[:page_num] > 1 && ((stat[:page_num] - 1) % @binder_layout.pages_per_binder) == 0 %>
-            <span style="color:#555;font-size:11px;padding:0 4px;">|</span>
+            <span class="text-[#555] text-[11px] py-0 px-1">|</span>
           <% end %>
           <button data-action="click->binder#goToSpread" 
                   data-spread-index="<%= spread_idx %>"
                   data-binder-target="pageIndicatorDot"
-                  style="background:<%= bg_color %>;color:<%= text_color %>;border:1px solid <%= border_color %>;min-width:32px;padding:6px 8px;border-radius:4px;cursor:pointer;font-size:11px;font-weight:600;transition:all 0.2s;"
+                  class="min-w-[32px] py-1.5 px-2 rounded-sm cursor-pointer text-[11px] font-semibold [transition:all_0.2s]" style="background:<%= bg_color %>;color:<%= text_color %>;border:1px solid <%= border_color %>;"
                   title="Page <%= stat[:page_num] %>: <%= stat[:owned] %>/<%= stat[:total] %> owned<%= stat[:complete] ? ' (Complete!)' : '' %><%= total_binders > 1 ? " (Binder #{stat[:binder]})" : '' %>">
             <%= stat[:page_num] %>
           </button>
@@ -686,41 +686,41 @@
       </div>
       
       <!-- Cover Spread (Page 0 - Stats + Page 1 - First cards) -->
-      <div data-binder-target="spread" data-spread-type="cover" style="display:flex;gap:8px;perspective:2000px;">
+      <div data-binder-target="spread" data-spread-type="cover" class="flex gap-2 [perspective:2000px]">
         <!-- Page 0: Inside Cover with Stats -->
-        <div style="flex:1;background:linear-gradient(135deg, #1a1a2a 0%, #1a1a1a 100%);border-radius:6px;padding:24px;min-height:400px;display:flex;flex-direction:column;justify-content:center;">
-          <div style="text-align:center;">
-            <h2 style="color:#fff;font-size:24px;font-weight:600;margin:0 0 8px 0;"><%= @card_set.name %></h2>
-            <div style="color:#666;font-size:14px;margin-bottom:24px;"><%= @card_set.code.upcase %></div>
+        <div class="flex-1 [background:linear-gradient(135deg,_#1a1a2a_0%,_#1a1a1a_100%)] rounded-md p-6 min-h-[400px] flex flex-col justify-center">
+          <div class="text-center">
+            <h2 class="text-white text-[24px] font-semibold mt-0 mr-0 mb-2 ml-0"><%= @card_set.name %></h2>
+            <div class="text-[#666] text-[14px] mb-6"><%= @card_set.code.upcase %></div>
             
             <!-- Collection Progress -->
-            <div style="background:#222;border-radius:8px;padding:20px;margin-bottom:20px;">
-              <div style="font-size:48px;font-weight:700;color:#4f8;margin-bottom:4px;"><%= completion_pct %>%</div>
-              <div style="color:#888;font-size:13px;">Collection Complete</div>
+            <div class="bg-[#222] rounded-lg p-5 mb-5">
+              <div class="text-[48px] font-bold text-[#4f8] mb-1"><%= completion_pct %>%</div>
+              <div class="text-[#888] text-[13px]">Collection Complete</div>
             </div>
             
             <!-- Stats Grid -->
-            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;text-align:center;">
-              <div style="background:#222;padding:16px;border-radius:6px;">
-                <div style="font-size:24px;font-weight:600;color:#fff;"><%= owned_any %></div>
-                <div style="color:#888;font-size:11px;">Unique Cards</div>
+            <div class="grid grid-cols-[repeat(2,1fr)] gap-3 text-center">
+              <div class="bg-[#222] p-4 rounded-md">
+                <div class="text-[24px] font-semibold text-white"><%= owned_any %></div>
+                <div class="text-[#888] text-[11px]">Unique Cards</div>
               </div>
-              <div style="background:#222;padding:16px;border-radius:6px;">
-                <div style="font-size:24px;font-weight:600;color:#888;"><%= total_cards_in_set %></div>
-                <div style="color:#888;font-size:11px;">Total in Set</div>
+              <div class="bg-[#222] p-4 rounded-md">
+                <div class="text-[24px] font-semibold text-[#888]"><%= total_cards_in_set %></div>
+                <div class="text-[#888] text-[11px]">Total in Set</div>
               </div>
-              <div style="background:#222;padding:16px;border-radius:6px;">
-                <div style="font-size:24px;font-weight:600;color:#6cf;"><%= total_regular %></div>
-                <div style="color:#888;font-size:11px;">Regular Copies</div>
+              <div class="bg-[#222] p-4 rounded-md">
+                <div class="text-[24px] font-semibold text-[#6cf]"><%= total_regular %></div>
+                <div class="text-[#888] text-[11px]">Regular Copies</div>
               </div>
-              <div style="background:#222;padding:16px;border-radius:6px;">
-                <div style="font-size:24px;font-weight:600;color:#c9f;"><%= total_foil %></div>
-                <div style="color:#888;font-size:11px;">Foil Copies</div>
+              <div class="bg-[#222] p-4 rounded-md">
+                <div class="text-[24px] font-semibold text-[#c9f]"><%= total_foil %></div>
+                <div class="text-[#888] text-[11px]">Foil Copies</div>
               </div>
             </div>
             
             <!-- Binder Info -->
-            <div style="margin-top:20px;color:#666;font-size:12px;">
+            <div class="mt-5 text-[#666] text-[12px]">
               <%= @binder_layout.rows %>&times;<%= @binder_layout.columns %> layout &middot; <%= total_binder_pages %> pages<%= total_binders > 1 ? " &middot; #{total_binders} binders" : '' %>
             </div>
           </div>
@@ -736,35 +736,35 @@
             page1_complete = page1_owned == page1_total && page1_total > 0
             page1_color = page1_complete ? '#4a4' : (page1_owned > 0 ? '#c90' : '#666')
           %>
-          <div style="flex:1;background:#1a1a1a;border-radius:6px;padding:16px;min-height:400px;display:flex;flex-direction:column;">
-            <div style="color:#666;font-size:12px;margin-bottom:12px;text-align:right;">
+          <div class="flex-1 bg-[#1a1a1a] rounded-md p-4 min-h-[400px] flex flex-col">
+            <div class="text-[#666] text-[12px] mb-3 text-right">
               Page 1<%= total_binders > 1 ? " (Binder 1)" : '' %>
             </div>
-            <div style="display:grid;grid-template-columns:repeat(<%= @binder_layout.columns %>,1fr);gap:8px;flex:1;">
+            <div class="grid gap-2 flex-1" style="grid-template-columns:repeat(<%= @binder_layout.columns %>,1fr);">
               <% first_page_cards.each_with_index do |card, card_index| %>
                 <%= render "card_sets/binder_card_flip", card: card, card_set: (@include_subsets ? card.card_set : @card_set), position: card_index + 1 %>
               <% end %>
               <% (@binder_layout.cards_per_page - first_page_cards.count).times do %>
-                <div style="aspect-ratio:5/7;background:#111;border-radius:4px;border:1px dashed #333;"></div>
+                <div class="aspect-[5/7] bg-[#111] rounded-sm border border-dashed border-[#333]"></div>
               <% end %>
             </div>
             <!-- Page Status Bar -->
-            <div style="margin-top:12px;padding-top:8px;border-top:1px solid #333;">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                <span style="color:<%= page1_color %>;font-size:11px;font-weight:600;">
+            <div class="mt-3 pt-2 border-t border-t-[#333]">
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-[11px] font-semibold" style="color:<%= page1_color %>;">
                   <%= page1_complete ? '&#10003; Complete' : "#{page1_owned}/#{page1_total} owned" %>
                 </span>
-                <span style="color:#888;font-size:11px;"><%= page1_pct %>%</span>
+                <span class="text-[#888] text-[11px]"><%= page1_pct %>%</span>
               </div>
-              <div style="height:4px;background:#333;border-radius:2px;overflow:hidden;">
-                <div style="height:100%;width:<%= page1_pct %>%;background:<%= page1_color %>;border-radius:2px;transition:width 0.3s;"></div>
+              <div class="h-1 bg-[#333] rounded-xs overflow-hidden">
+                <div class="h-full rounded-xs [transition:width_0.3s]" style="width:<%= page1_pct %>%;background:<%= page1_color %>;"></div>
               </div>
             </div>
           </div>
         <% else %>
-          <div style="flex:1;background:#1a1a1a;border-radius:6px;padding:16px;min-height:400px;display:flex;align-items:center;justify-content:center;">
-            <div style="color:#666;text-align:center;">
-              <div style="font-size:48px;margin-bottom:12px;">&#128235;</div>
+          <div class="flex-1 bg-[#1a1a1a] rounded-md p-4 min-h-[400px] flex items-center justify-center">
+            <div class="text-[#666] text-center">
+              <div class="text-[48px] mb-3">&#128235;</div>
               <div>No cards in this set yet</div>
             </div>
           </div>
@@ -773,7 +773,7 @@
       
       <!-- Remaining Spreads -->
       <% @binder_layout.spread_pages.each_with_index do |spread_pair, spread_index| %>
-        <div data-binder-target="spread" style="display:none;gap:8px;perspective:2000px;">
+        <div data-binder-target="spread" class="gap-2 [perspective:2000px]" style="display:none;">
           <% spread_pair.each_with_index do |page_data, page_in_spread| %>
             <% if page_data[:type] == :cards %>
               <%
@@ -787,47 +787,47 @@
                 pg_color = pg_complete ? '#4a4' : (pg_owned > 0 ? '#c90' : '#666')
               %>
               <!-- Page <%= page_num %> (<%= page_in_spread == 0 ? 'Left' : 'Right' %>) -->
-              <div style="flex:1;background:#1a1a1a;border-radius:6px;padding:16px;min-height:400px;display:flex;flex-direction:column;">
-                <div style="color:#666;font-size:12px;margin-bottom:12px;text-align:<%= page_in_spread == 0 ? 'left' : 'right' %>;">
+              <div class="flex-1 bg-[#1a1a1a] rounded-md p-4 min-h-[400px] flex flex-col">
+                <div class="text-[#666] text-[12px] mb-3" style="text-align:<%= page_in_spread == 0 ? 'left' : 'right' %>;">
                   Page <%= page_num %><%= total_binders > 1 ? " (Binder #{page_binder})" : '' %>
                 </div>
-                <div style="display:grid;grid-template-columns:repeat(<%= @binder_layout.columns %>,1fr);gap:8px;flex:1;">
+                <div class="grid gap-2 flex-1" style="grid-template-columns:repeat(<%= @binder_layout.columns %>,1fr);">
                   <% page_cards.each_with_index do |card, card_index| %>
                     <%= render "card_sets/binder_card_flip", card: card, card_set: (@include_subsets ? card.card_set : @card_set), position: card_index + 1 %>
                   <% end %>
                   <% (@binder_layout.cards_per_page - page_cards.count).times do %>
-                    <div style="aspect-ratio:5/7;background:#111;border-radius:4px;border:1px dashed #333;"></div>
+                    <div class="aspect-[5/7] bg-[#111] rounded-sm border border-dashed border-[#333]"></div>
                   <% end %>
                 </div>
                 <!-- Page Status Bar -->
-                <div style="margin-top:12px;padding-top:8px;border-top:1px solid #333;">
-                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                    <span style="color:<%= pg_color %>;font-size:11px;font-weight:600;">
+                <div class="mt-3 pt-2 border-t border-t-[#333]">
+                  <div class="flex justify-between items-center mb-1">
+                    <span class="text-[11px] font-semibold" style="color:<%= pg_color %>;">
                       <%= pg_complete ? '&#10003; Complete' : "#{pg_owned}/#{pg_total} owned" %>
                     </span>
-                    <span style="color:#888;font-size:11px;"><%= pg_pct %>%</span>
+                    <span class="text-[#888] text-[11px]"><%= pg_pct %>%</span>
                   </div>
-                  <div style="height:4px;background:#333;border-radius:2px;overflow:hidden;">
-                    <div style="height:100%;width:<%= pg_pct %>%;background:<%= pg_color %>;border-radius:2px;transition:width 0.3s;"></div>
+                  <div class="h-1 bg-[#333] rounded-xs overflow-hidden">
+                    <div class="h-full rounded-xs [transition:width_0.3s]" style="width:<%= pg_pct %>%;background:<%= pg_color %>;"></div>
                   </div>
                 </div>
               </div>
             <% elsif page_data[:type] == :binder_end %>
               <!-- Back Cover of Binder <%= page_data[:binder] %> -->
-              <div style="flex:1;background:linear-gradient(135deg, #2a1a1a 0%, #1a1a1a 100%);border-radius:6px;padding:24px;min-height:400px;display:flex;flex-direction:column;justify-content:center;">
-                <div style="text-align:center;">
-                  <div style="font-size:64px;margin-bottom:16px;opacity:0.3;">&#128218;</div>
-                  <div style="color:#666;font-size:16px;font-weight:500;">End of Binder <%= page_data[:binder] %></div>
-                  <div style="color:#444;font-size:12px;margin-top:8px;">Back Cover</div>
+              <div class="flex-1 [background:linear-gradient(135deg,_#2a1a1a_0%,_#1a1a1a_100%)] rounded-md p-6 min-h-[400px] flex flex-col justify-center">
+                <div class="text-center">
+                  <div class="text-[64px] mb-4 opacity-30">&#128218;</div>
+                  <div class="text-[#666] text-[16px] font-medium">End of Binder <%= page_data[:binder] %></div>
+                  <div class="text-[#444] text-[12px] mt-2">Back Cover</div>
                 </div>
               </div>
             <% elsif page_data[:type] == :binder_start %>
               <!-- Front Cover of Binder <%= page_data[:binder] %> -->
-              <div style="flex:1;background:linear-gradient(135deg, #1a2a1a 0%, #1a1a1a 100%);border-radius:6px;padding:24px;min-height:400px;display:flex;flex-direction:column;justify-content:center;">
-                <div style="text-align:center;">
-                  <div style="font-size:64px;margin-bottom:16px;opacity:0.3;">&#128214;</div>
-                  <div style="color:#666;font-size:16px;font-weight:500;">Binder <%= page_data[:binder] %></div>
-                  <div style="color:#444;font-size:12px;margin-top:8px;">Inside Front Cover</div>
+              <div class="flex-1 [background:linear-gradient(135deg,_#1a2a1a_0%,_#1a1a1a_100%)] rounded-md p-6 min-h-[400px] flex flex-col justify-center">
+                <div class="text-center">
+                  <div class="text-[64px] mb-4 opacity-30">&#128214;</div>
+                  <div class="text-[#666] text-[16px] font-medium">Binder <%= page_data[:binder] %></div>
+                  <div class="text-[#444] text-[12px] mt-2">Inside Front Cover</div>
                 </div>
               </div>
             <% end %>
@@ -835,23 +835,23 @@
           
           <% # Add empty right page if spread has only one page %>
           <% if spread_pair.count == 1 && spread_pair[0][:type] == :cards %>
-            <div style="flex:1;background:#1a1a1a;border-radius:6px;padding:16px;min-height:400px;display:flex;flex-direction:column;">
-              <div style="color:#666;font-size:12px;margin-bottom:12px;text-align:right;">
+            <div class="flex-1 bg-[#1a1a1a] rounded-md p-4 min-h-[400px] flex flex-col">
+              <div class="text-[#666] text-[12px] mb-3 text-right">
                 Empty
               </div>
-              <div style="display:grid;grid-template-columns:repeat(<%= @binder_layout.columns %>,1fr);gap:8px;flex:1;">
+              <div class="grid gap-2 flex-1" style="grid-template-columns:repeat(<%= @binder_layout.columns %>,1fr);">
                 <% @binder_layout.cards_per_page.times do %>
-                  <div style="aspect-ratio:5/7;background:#111;border-radius:4px;border:1px dashed #333;"></div>
+                  <div class="aspect-[5/7] bg-[#111] rounded-sm border border-dashed border-[#333]"></div>
                 <% end %>
               </div>
               <!-- Empty Page Status Bar -->
-              <div style="margin-top:12px;padding-top:8px;border-top:1px solid #333;">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                  <span style="color:#666;font-size:11px;font-weight:600;">Empty page</span>
-                  <span style="color:#888;font-size:11px;">-</span>
+              <div class="mt-3 pt-2 border-t border-t-[#333]">
+                <div class="flex justify-between items-center mb-1">
+                  <span class="text-[#666] text-[11px] font-semibold">Empty page</span>
+                  <span class="text-[#888] text-[11px]">-</span>
                 </div>
-                <div style="height:4px;background:#333;border-radius:2px;overflow:hidden;">
-                  <div style="height:100%;width:0%;background:#666;border-radius:2px;"></div>
+                <div class="h-1 bg-[#333] rounded-xs overflow-hidden">
+                  <div class="h-full w-[0%] bg-[#666] rounded-xs"></div>
                 </div>
               </div>
             </div>
@@ -864,72 +864,72 @@
     <!-- Help Modal -->
     <div id="binder-help-modal"
          onclick="if(event.target===this)this.style.display='none'"
-         style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:10000;align-items:center;justify-content:center;padding:20px;">
-      <div style="background:#1a1a1a;border:1px solid #333;border-radius:8px;max-width:600px;width:100%;max-height:90vh;overflow-y:auto;">
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid #333;">
-          <h3 style="margin:0;color:#fff;font-size:18px;">Binder View Help</h3>
+         class="fixed inset-0 bg-[rgba(0,0,0,0.85)] z-[10000] items-center justify-center p-5" style="display:none;">
+      <div class="bg-[#1a1a1a] border border-[#333] rounded-lg max-w-[600px] w-full max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-center py-4 px-5 border-b border-b-[#333]">
+          <h3 class="m-0 text-white text-[18px]">Binder View Help</h3>
           <button onclick="document.getElementById('binder-help-modal').style.display='none'"
-                  style="background:none;border:none;color:#888;font-size:24px;cursor:pointer;padding:0;line-height:1;">&times;</button>
+                  class="[background:none] border-none text-[#888] text-[24px] cursor-pointer p-0 leading-none">&times;</button>
         </div>
-        <div style="padding:20px;">
+        <div class="p-5">
           <!-- Keyboard Shortcuts -->
-          <div style="margin-bottom:24px;">
-            <h4 style="color:#4cf;font-size:14px;margin:0 0 12px 0;">Keyboard Shortcuts</h4>
-            <div style="display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:13px;">
-              <kbd style="background:#333;padding:4px 8px;border-radius:3px;color:#fff;font-family:monospace;">&larr;</kbd>
-              <span style="color:#ccc;">Previous spread (page pair)</span>
-              <kbd style="background:#333;padding:4px 8px;border-radius:3px;color:#fff;font-family:monospace;">&rarr;</kbd>
-              <span style="color:#ccc;">Next spread (page pair)</span>
+          <div class="mb-6">
+            <h4 class="text-[#4cf] text-[14px] mt-0 mr-0 mb-3 ml-0">Keyboard Shortcuts</h4>
+            <div class="grid [grid-template-columns:auto_1fr] [gap:8px_16px] text-[13px]">
+              <kbd class="bg-[#333] py-1 px-2 rounded-[3px] text-white [font-family:monospace]">&larr;</kbd>
+              <span class="text-[#ccc]">Previous spread (page pair)</span>
+              <kbd class="bg-[#333] py-1 px-2 rounded-[3px] text-white [font-family:monospace]">&rarr;</kbd>
+              <span class="text-[#ccc]">Next spread (page pair)</span>
             </div>
           </div>
 
           <!-- Card Controls -->
-          <div style="margin-bottom:24px;">
-            <h4 style="color:#4cf;font-size:14px;margin:0 0 12px 0;">Card Controls</h4>
-            <div style="font-size:13px;color:#ccc;line-height:1.8;">
-              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-                <span style="background:#333;padding:2px 6px;border-radius:3px;font-size:11px;">&#9881;</span>
+          <div class="mb-6">
+            <h4 class="text-[#4cf] text-[14px] mt-0 mr-0 mb-3 ml-0">Card Controls</h4>
+            <div class="text-[13px] text-[#ccc] leading-[1.8]">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="bg-[#333] py-0.5 px-1.5 rounded-[3px] text-[11px]">&#9881;</span>
                 <span><strong>Edit button</strong> - Click to open quantity editor for the card</span>
               </div>
-              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-                <span style="background:#333;padding:2px 6px;border-radius:3px;font-size:11px;">&#8644;</span>
+              <div class="flex items-center gap-2 mb-2">
+                <span class="bg-[#333] py-0.5 px-1.5 rounded-[3px] text-[11px]">&#8644;</span>
                 <span><strong>Flip button</strong> - For double-faced cards, flip between front and back</span>
               </div>
-              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-                <span style="background:#28a745;padding:2px 6px;border-radius:3px;font-size:11px;color:#fff;">&#x2193;</span>
+              <div class="flex items-center gap-2 mb-2">
+                <span class="bg-[#28a745] py-0.5 px-1.5 rounded-[3px] text-[11px] text-white">&#x2193;</span>
                 <span><strong>Download button</strong> - Download missing card image from Scryfall</span>
               </div>
-              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-                <span style="background:#d4a017;padding:2px 6px;border-radius:3px;font-size:10px;font-weight:bold;color:#1a1a1a;">NEW</span>
+              <div class="flex items-center gap-2 mb-2">
+                <span class="bg-[#d4a017] py-0.5 px-1.5 rounded-[3px] text-[10px] font-bold text-[#1a1a1a]">NEW</span>
                 <span><strong>Placement badge</strong> - Click to mark card as placed in your physical binder</span>
               </div>
-              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-                <span style="background:#1a3a1a;padding:2px 6px;border-radius:3px;font-size:11px;color:#4f8;">x2</span>
+              <div class="flex items-center gap-2 mb-2">
+                <span class="bg-[#1a3a1a] py-0.5 px-1.5 rounded-[3px] text-[11px] text-[#4f8]">x2</span>
                 <span><strong>Quantity badge</strong> - Shows how many regular copies you own</span>
               </div>
-              <div style="display:flex;align-items:center;gap:8px;">
-                <span style="background:linear-gradient(135deg, #2a2a3a 0%, #1a1a2a 100%);padding:2px 6px;border-radius:3px;font-size:11px;color:#c9f;">x1</span>
+              <div class="flex items-center gap-2">
+                <span class="[background:linear-gradient(135deg,_#2a2a3a_0%,_#1a1a2a_100%)] py-0.5 px-1.5 rounded-[3px] text-[11px] text-[#c9f]">x1</span>
                 <span><strong>Foil badge</strong> - Shows how many foil copies you own</span>
               </div>
             </div>
           </div>
 
           <!-- Page Indicators -->
-          <div style="margin-bottom:24px;">
-            <h4 style="color:#4cf;font-size:14px;margin:0 0 12px 0;">Page Navigation</h4>
-            <div style="font-size:13px;color:#ccc;line-height:1.8;">
-              <p style="margin:0 0 8px 0;">Click any page number button to jump directly to that page.</p>
-              <div style="display:flex;gap:12px;flex-wrap:wrap;">
-                <div style="display:flex;align-items:center;gap:6px;">
-                  <span style="background:#2a4a2a;border:1px solid #4a4;padding:4px 8px;border-radius:4px;font-size:11px;color:#6c6;">5</span>
+          <div class="mb-6">
+            <h4 class="text-[#4cf] text-[14px] mt-0 mr-0 mb-3 ml-0">Page Navigation</h4>
+            <div class="text-[13px] text-[#ccc] leading-[1.8]">
+              <p class="mt-0 mr-0 mb-2 ml-0">Click any page number button to jump directly to that page.</p>
+              <div class="flex gap-3 flex-wrap">
+                <div class="flex items-center gap-1.5">
+                  <span class="bg-[#2a4a2a] border border-[#4a4] py-1 px-2 rounded-sm text-[11px] text-[#6c6]">5</span>
                   <span>Complete page</span>
                 </div>
-                <div style="display:flex;align-items:center;gap:6px;">
-                  <span style="background:#4a3a1a;border:1px solid #c90;padding:4px 8px;border-radius:4px;font-size:11px;color:#eb0;">12</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="bg-[#4a3a1a] border border-[#c90] py-1 px-2 rounded-sm text-[11px] text-[#eb0]">12</span>
                   <span>Partial page</span>
                 </div>
-                <div style="display:flex;align-items:center;gap:6px;">
-                  <span style="background:#333;border:1px solid #555;padding:4px 8px;border-radius:4px;font-size:11px;color:#888;">23</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="bg-[#333] border border-[#555] py-1 px-2 rounded-sm text-[11px] text-[#888]">23</span>
                   <span>Empty page</span>
                 </div>
               </div>
@@ -937,11 +937,11 @@
           </div>
 
           <!-- Binder Settings -->
-          <div style="margin-bottom:24px;">
-            <h4 style="color:#4cf;font-size:14px;margin:0 0 12px 0;">Binder Settings</h4>
-            <div style="font-size:13px;color:#ccc;line-height:1.6;">
-              <p style="margin:0 0 8px 0;">Click the <span style="background:#333;padding:2px 6px;border-radius:3px;">&#9881;</span> gear icon above the binder to access settings:</p>
-              <ul style="margin:0;padding-left:20px;color:#999;">
+          <div class="mb-6">
+            <h4 class="text-[#4cf] text-[14px] mt-0 mr-0 mb-3 ml-0">Binder Settings</h4>
+            <div class="text-[13px] text-[#ccc] leading-[1.6]">
+              <p class="mt-0 mr-0 mb-2 ml-0">Click the <span class="bg-[#333] py-0.5 px-1.5 rounded-[3px]">&#9881;</span> gear icon above the binder to access settings:</p>
+              <ul class="m-0 pl-5 text-[#999]">
                 <li><strong>Rows/Columns</strong> - Match your physical binder layout</li>
                 <li><strong>Sort by</strong> - How cards are ordered (number, name, rarity, etc.)</li>
                 <li><strong>Pages/Binder</strong> - Set page count to simulate multiple binders</li>
@@ -952,9 +952,9 @@
 
           <!-- Card Appearance -->
           <div>
-            <h4 style="color:#4cf;font-size:14px;margin:0 0 12px 0;">Card Appearance</h4>
-            <div style="font-size:13px;color:#ccc;line-height:1.6;">
-              <ul style="margin:0;padding-left:20px;color:#999;">
+            <h4 class="text-[#4cf] text-[14px] mt-0 mr-0 mb-3 ml-0">Card Appearance</h4>
+            <div class="text-[13px] text-[#ccc] leading-[1.6]">
+              <ul class="m-0 pl-5 text-[#999]">
                 <li><strong>Bright cards</strong> - Cards you own</li>
                 <li><strong>Dimmed/grayscale cards</strong> - Cards you don't own (hover to see full image)</li>
                 <li><strong>Card number</strong> - Shown at bottom-left of each card</li>
