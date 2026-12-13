@@ -18,14 +18,9 @@
     back_image_url = ''
   end
 %>
-<% unless is_owned %>
-<style>
-  #<%= card_uid %>:hover .binder-card-front { opacity: 1 !important; }
-  #<%= card_uid %>:hover .binder-card-img { filter: none !important; }
-</style>
-<% end %>
 <div data-controller="binder-card"
      id="<%= card_uid %>"
+     class="<%= 'binder-card--unowned' unless is_owned %>"
      data-card-id="<%= card.id %>"
      data-binder-card-card-set-id-value="<%= card_set.id %>"
      data-binder-card-is-dfc-value="<%= is_dfc %>"
