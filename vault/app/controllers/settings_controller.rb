@@ -6,19 +6,8 @@ class SettingsController < ApplicationController
     @gist_id = Setting.showcase_gist_id
     @anthropic_api_key_configured = Setting.anthropic_api_key.present?
     @chat_model = Setting.chat_model
-    @available_models = fetch_available_models
+    @available_models = AnthropicModelsService.new.chat_models
   end
-
-  private
-
-  def fetch_available_models
-    AnthropicModelsService.new.chat_models
-  rescue StandardError => e
-    Rails.logger.error("Failed to fetch models: #{e.message}")
-    AnthropicModelsService::FALLBACK_MODELS
-  end
-
-  public
 
   def update
     github_token = params[:github_token]

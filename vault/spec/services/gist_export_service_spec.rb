@@ -171,7 +171,7 @@ RSpec.describe GistExportService do
     it "fails without raising when GitHub does not answer in time" do
       stub_request(:post, "https://api.github.com/gists").to_timeout
 
-      expect(described_class.new.export).to include(success: false, error: a_string_starting_with("Unexpected error"))
+      expect(described_class.new.export).to include(success: false, error: a_string_starting_with("Could not reach GitHub"))
     end
 
     it "shows an error that is not JSON as it came" do

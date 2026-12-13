@@ -28,6 +28,32 @@ RSpec.describe Setting, type: :model do
       expect(Setting.get("secret_key")).to eq("secret_value")
     end
 
+    context "when a stored encrypted value cannot be decrypted" do
+      before { Setting.set("secret_key", "secret_value", encrypted: true) }
+
+      def store(value) = Setting.find_by(key: "secret_key").update_columns(value: value)
+
+      it "returns nil for a value that is not Base64" do
+        store("not base64!")
+
+        expect(Setting.get("secret_key")).to be_nil
+      end
+
+      it "returns nil for a value too short to hold the nonce and tag" do
+        store(Base64.strict_encode64("short"))
+
+        expect(Setting.get("secret_key")).to be_nil
+      end
+
+      it "returns nil for a value that was changed after it was stored" do
+        bytes = Base64.strict_decode64(Setting.find_by(key: "secret_key").value)
+        bytes.setbyte(bytes.bytesize - 1, bytes.getbyte(bytes.bytesize - 1) ^ 1)
+        store(Base64.strict_encode64(bytes))
+
+        expect(Setting.get("secret_key")).to be_nil
+      end
+    end
+
     it "returns nil for non-existent key" do
       expect(Setting.get("nonexistent")).to be_nil
     end
