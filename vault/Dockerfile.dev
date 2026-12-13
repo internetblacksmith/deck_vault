@@ -1,4 +1,4 @@
-# Development Dockerfile for MTG Collector
+# Development Dockerfile for Deck Vault
 # Optimized for local development on any platform (Windows, Mac, Linux)
 
 ARG RUBY_VERSION=4.0.10

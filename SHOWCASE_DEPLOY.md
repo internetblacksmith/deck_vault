@@ -23,7 +23,7 @@ You have two options:
 
 ### Option A: Manual Export (Simple)
 
-1. In the Collector app, click **"Export Backup"** 
+1. In the Vault app, click **"Export Backup"** 
 2. Save the file as `collection.json`
 3. Copy it to `showcase/src/data/collection.json`
 
@@ -217,7 +217,7 @@ Works with: Apache, Nginx, Caddy, any static file server.
 
 ### If Using Netlify Drag & Drop
 
-1. Export new data from Collector (or publish to Gist)
+1. Export new data from Vault (or publish to Gist)
 2. If using manual export, replace `showcase/src/data/collection.json`
 3. Rebuild:
    ```bash
@@ -230,7 +230,7 @@ Works with: Apache, Nginx, Caddy, any static file server.
 
 ### If Using Manual Export (other platforms)
 
-1. Export new data from Collector
+1. Export new data from Vault
 2. Replace `showcase/src/data/collection.json`
 3. Rebuild and redeploy:
    ```bash
@@ -240,7 +240,7 @@ Works with: Apache, Nginx, Caddy, any static file server.
 
 ### If Using Gist + Auto-Deploy (Netlify/Vercel/etc with GitHub)
 
-1. Click **"Publish to Showcase"** in Collector
+1. Click **"Publish to Showcase"** in Vault
 2. Trigger a rebuild on your hosting platform:
    - **Netlify/Vercel**: Push any commit, or click "Trigger deploy" in dashboard
    - **GitHub Pages**: Push a commit or manually trigger the workflow

@@ -28,7 +28,7 @@ docker-compose up
 
 ## Overview
 
-### Collector (Rails App)
+### Vault (Rails App)
 
 The main collection management application. Track your cards, organize them in binders, import from CSV, and more.
 
@@ -108,7 +108,7 @@ docker-compose down
 
 ```
 ┌─────────────┐     export      ┌─────────────┐
-│  Collector  │ ──────────────> │  Showcase   │
+│    Vault    │ ──────────────> │  Showcase   │
 │  (Rails)    │                 │  (Static)   │
 └─────────────┘                 └─────────────┘
        │
@@ -129,7 +129,7 @@ docker-compose down
 | [DEPLOY.md](./DEPLOY.md) | Run the production build with Docker Compose |
 | [SHOWCASE_DEPLOY.md](./SHOWCASE_DEPLOY.md) | Deploy Showcase to Netlify, Vercel, GitHub Pages |
 | [SHOWCASE_PUBLISHING.md](./SHOWCASE_PUBLISHING.md) | Publish collection data via GitHub Gist |
-| [vault/README.md](./vault/README.md) | Full Collector documentation |
+| [vault/README.md](./vault/README.md) | Full Vault documentation |
 | [showcase/README.md](./showcase/README.md) | Showcase site documentation |
 
 ## Development
