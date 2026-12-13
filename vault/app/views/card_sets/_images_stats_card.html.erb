@@ -19,68 +19,68 @@
 
 <% if as_td %>
   <!-- Table cell mode for stats table -->
-  <td style="background:#1a1a1a;padding:12px 16px;text-align:center;">
-    <div style="font-size:18px;font-weight:600;color:#fff;"><%= actual_downloaded %>/<%= total_cards %></div>
+  <td class="bg-[#1a1a1a] py-3 px-4 text-center">
+    <div class="text-[18px] font-semibold text-white"><%= actual_downloaded %>/<%= total_cards %></div>
     <% if is_downloading %>
-      <div style="background:#333;height:3px;border-radius:2px;overflow:hidden;margin:4px 0;">
-        <div style="background:<%= pct_color %>;height:100%;width:<%= progress_percent %>%;transition:width 0.3s;"></div>
+      <div class="bg-[#333] h-[3px] rounded-xs overflow-hidden my-1 mx-0">
+        <div class="h-full [transition:width_0.3s]" style="background:<%= pct_color %>width:<%= progress_percent %>%;"></div>
       </div>
-      <div style="color:<%= pct_color %>;font-size:12px;"><%= progress_percent %>%</div>
+      <div class="text-[12px]" style="color:<%= pct_color %>"><%= progress_percent %>%</div>
     <% elsif missing_images > 0 %>
-      <div style="color:<%= pct_color %>;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px;">
+      <div class="text-[12px] flex items-center justify-center gap-1.5" style="color:<%= pct_color %>">
         <span><%= progress_percent %>%</span>
         <%= button_to "Retry", card_set_image_download_path(card_set), 
             method: :post,
             data: { turbo: false },
-            style: "background:transparent;color:#{pct_color};border:1px solid #{pct_color};padding:1px 6px;border-radius:3px;cursor:pointer;font-size:10px;" %>
+            class: "bg-transparent py-px px-1.5 rounded-[3px] cursor-pointer text-[10px]", style: "color:#{pct_color};border:1px solid #{pct_color};" %>
       </div>
     <% else %>
-      <div style="color:<%= pct_color %>;font-size:12px;"><%= progress_percent %>%</div>
+      <div class="text-[12px]" style="color:<%= pct_color %>"><%= progress_percent %>%</div>
     <% end %>
   </td>
 <% elsif compact %>
   <!-- Compact mode for grid layout -->
-  <div style="background:#1a1a1a;padding:12px 16px;text-align:center;">
-    <div style="font-size:18px;font-weight:600;color:#fff;"><%= actual_downloaded %>/<%= total_cards %></div>
+  <div class="bg-[#1a1a1a] py-3 px-4 text-center">
+    <div class="text-[18px] font-semibold text-white"><%= actual_downloaded %>/<%= total_cards %></div>
     <% if is_downloading %>
-      <div style="background:#333;height:3px;border-radius:2px;overflow:hidden;margin:4px 0;">
-        <div style="background:<%= pct_color %>;height:100%;width:<%= progress_percent %>%;transition:width 0.3s;"></div>
+      <div class="bg-[#333] h-[3px] rounded-xs overflow-hidden my-1 mx-0">
+        <div class="h-full [transition:width_0.3s]" style="background:<%= pct_color %>width:<%= progress_percent %>%;"></div>
       </div>
-      <div style="color:<%= pct_color %>;font-size:12px;"><%= progress_percent %>%</div>
+      <div class="text-[12px]" style="color:<%= pct_color %>"><%= progress_percent %>%</div>
     <% elsif missing_images > 0 %>
-      <div style="color:<%= pct_color %>;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px;">
+      <div class="text-[12px] flex items-center justify-center gap-1.5" style="color:<%= pct_color %>">
         <span><%= progress_percent %>%</span>
         <%= button_to "Retry", card_set_image_download_path(card_set), 
             method: :post,
             data: { turbo: false },
-            style: "background:transparent;color:#{pct_color};border:1px solid #{pct_color};padding:1px 6px;border-radius:3px;cursor:pointer;font-size:10px;" %>
+            class: "bg-transparent py-px px-1.5 rounded-[3px] cursor-pointer text-[10px]", style: "color:#{pct_color};border:1px solid #{pct_color};" %>
       </div>
     <% else %>
-      <div style="color:<%= pct_color %>;font-size:12px;"><%= progress_percent %>%</div>
+      <div class="text-[12px]" style="color:<%= pct_color %>"><%= progress_percent %>%</div>
     <% end %>
   </div>
 <% else %>
   <!-- Standard mode for standalone card -->
-  <div style="background:#1a1a1a;padding:16px;border-radius:6px;">
-    <div style="color:#888;font-size:13px;">Images</div>
-    <div style="font-size:24px;font-weight:600;color:#fff;">
+  <div class="bg-[#1a1a1a] p-4 rounded-md">
+    <div class="text-[#888] text-[13px]">Images</div>
+    <div class="text-[24px] font-semibold text-white">
       <%= actual_downloaded %>/<%= total_cards %>
     </div>
     <% if is_downloading %>
-      <div style="background:#333;height:4px;border-radius:2px;overflow:hidden;margin-top:4px;">
-        <div style="background:<%= pct_color %>;height:100%;width:<%= progress_percent %>%;transition:width 0.3s;"></div>
+      <div class="bg-[#333] h-1 rounded-xs overflow-hidden mt-1">
+        <div class="h-full [transition:width_0.3s]" style="background:<%= pct_color %>width:<%= progress_percent %>%;"></div>
       </div>
-      <div style="color:<%= pct_color %>;font-size:13px;margin-top:4px;"><%= progress_percent %>%</div>
+      <div class="text-[13px] mt-1" style="color:<%= pct_color %>"><%= progress_percent %>%</div>
     <% elsif missing_images > 0 %>
-      <div style="color:<%= pct_color %>;font-size:13px;margin-top:4px;display:flex;align-items:center;gap:8px;">
+      <div class="text-[13px] mt-1 flex items-center gap-2" style="color:<%= pct_color %>">
         <span><%= progress_percent %>%</span>
         <%= button_to "Retry", card_set_image_download_path(card_set), 
             method: :post,
             data: { turbo: false },
-            style: "background:transparent;color:#{pct_color};border:1px solid #{pct_color};padding:2px 8px;border-radius:3px;cursor:pointer;font-size:11px;" %>
+            class: "bg-transparent py-0.5 px-2 rounded-[3px] cursor-pointer text-[11px]", style: "color:#{pct_color};border:1px solid #{pct_color};" %>
       </div>
     <% else %>
-      <div style="color:<%= pct_color %>;font-size:13px;margin-top:4px;"><%= progress_percent %>%</div>
+      <div class="text-[13px] mt-1" style="color:<%= pct_color %>"><%= progress_percent %>%</div>
     <% end %>
   </div>
 <% end %>

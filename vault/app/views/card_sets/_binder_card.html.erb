@@ -7,23 +7,23 @@
 <%= turbo_frame_tag "binder-card-#{card.id}" do %>
   <div data-card-id="<%= card.id %>" 
        data-controller="card-update" 
-       style="position:relative;border-radius:4px;overflow:hidden;background:#222;<%= 'opacity:0.35;' unless is_owned %>"
+       class="relative rounded-sm overflow-hidden bg-[#222]" style="<%= 'opacity:0.35;' unless is_owned %>"
        title="<%= card.name %> (#<%= card.collector_number %>)<%= " - Regular: #{quantity}, Foil: #{foil_quantity}" if is_owned %>">
     <% if card.image_path.present? %>
-      <img src="/<%= card.image_path %>" alt="<%= card.name %>" style="width:100%;height:auto;display:block;<%= 'filter:grayscale(100%);' unless is_owned %>" onerror="this.src='/card_placeholder.webp'">
+      <img src="/<%= card.image_path %>" alt="<%= card.name %>" class="w-full h-auto block" style="<%= 'filter:grayscale(100%);' unless is_owned %>" onerror="this.src='/card_placeholder.webp'">
     <% else %>
-      <img src="/card_placeholder.webp" alt="<%= card.name %>" style="width:100%;height:auto;display:block;<%= 'filter:grayscale(100%);' unless is_owned %>">
+      <img src="/card_placeholder.webp" alt="<%= card.name %>" class="w-full h-auto block" style="<%= 'filter:grayscale(100%);' unless is_owned %>">
     <% end %>
     
     <% if is_owned %>
-      <div style="position:absolute;top:4px;right:4px;display:flex;gap:2px;">
+      <div class="absolute top-1 right-1 flex gap-0.5">
         <% if quantity > 0 %>
-          <div style="background:rgba(0,0,0,0.8);color:#4f8;padding:2px 6px;border-radius:3px;font-size:11px;font-weight:600;">
+          <div class="bg-[rgba(0,0,0,0.8)] text-[#4f8] py-0.5 px-1.5 rounded-[3px] text-[11px] font-semibold">
             x<%= quantity %>
           </div>
         <% end %>
         <% if foil_quantity > 0 %>
-          <div style="background:linear-gradient(135deg, rgba(80,60,120,0.9) 0%, rgba(40,30,80,0.9) 100%);color:#c9f;padding:2px 6px;border-radius:3px;font-size:11px;font-weight:600;">
+          <div class="[background:linear-gradient(135deg,_rgba(80,60,120,0.9)_0%,_rgba(40,30,80,0.9)_100%)] text-[#c9f] py-0.5 px-1.5 rounded-[3px] text-[11px] font-semibold">
             x<%= foil_quantity %>
           </div>
         <% end %>
@@ -31,7 +31,7 @@
     <% end %>
     
     <!-- Card number badge -->
-    <div style="position:absolute;bottom:4px;left:4px;background:rgba(0,0,0,0.8);color:<%= is_owned ? '#fff' : '#666' %>;padding:2px 6px;border-radius:3px;font-size:10px;">
+    <div class="absolute bottom-1 left-1 bg-[rgba(0,0,0,0.8)] py-0.5 px-1.5 rounded-[3px] text-[10px]" style="color:<%= is_owned ? '#fff' : '#666' %>">
       #<%= card.collector_number %>
     </div>
 
