@@ -29,7 +29,7 @@
     <% elsif missing_images > 0 %>
       <div style="color:<%= pct_color %>;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px;">
         <span><%= progress_percent %>%</span>
-        <%= button_to "Retry", retry_images_card_set_path(card_set), 
+        <%= button_to "Retry", card_set_image_download_path(card_set), 
             method: :post,
             data: { turbo: false },
             style: "background:transparent;color:#{pct_color};border:1px solid #{pct_color};padding:1px 6px;border-radius:3px;cursor:pointer;font-size:10px;" %>
@@ -50,7 +50,7 @@
     <% elsif missing_images > 0 %>
       <div style="color:<%= pct_color %>;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px;">
         <span><%= progress_percent %>%</span>
-        <%= button_to "Retry", retry_images_card_set_path(card_set), 
+        <%= button_to "Retry", card_set_image_download_path(card_set), 
             method: :post,
             data: { turbo: false },
             style: "background:transparent;color:#{pct_color};border:1px solid #{pct_color};padding:1px 6px;border-radius:3px;cursor:pointer;font-size:10px;" %>
@@ -74,7 +74,7 @@
     <% elsif missing_images > 0 %>
       <div style="color:<%= pct_color %>;font-size:13px;margin-top:4px;display:flex;align-items:center;gap:8px;">
         <span><%= progress_percent %>%</span>
-        <%= button_to "Retry", retry_images_card_set_path(card_set), 
+        <%= button_to "Retry", card_set_image_download_path(card_set), 
             method: :post,
             data: { turbo: false },
             style: "background:transparent;color:#{pct_color};border:1px solid #{pct_color};padding:2px 8px;border-radius:3px;cursor:pointer;font-size:11px;" %>

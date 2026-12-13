@@ -16,7 +16,7 @@
       </div>
       
       <!-- Refresh Button -->
-      <%= button_to refresh_cards_card_set_path(@card_set), 
+      <%= button_to card_set_refresh_path(@card_set), 
           method: :post,
           style: "background:#333;color:#ccc;border:none;padding:8px 14px;border-radius:4px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:6px;",
           title: "Refresh cards from Scryfall (adds new cards without losing collection data)",
@@ -214,7 +214,7 @@
           Import CSV
         </button>
         <div data-csv-import-target="panel" style="display:none;position:absolute;background:#1a1a1a;border:1px solid #444;border-radius:6px;padding:16px;margin-top:8px;z-index:100;min-width:300px;">
-          <%= form_tag import_csv_card_set_path(@card_set), method: :post, multipart: true do %>
+          <%= form_tag card_set_csv_import_path(@card_set), method: :post, multipart: true do %>
             <div style="margin-bottom:12px;">
               <label style="display:block;color:#888;font-size:12px;margin-bottom:6px;">Select CSV file from scanner app</label>
               <%= file_field_tag :csv_file, accept: ".csv,.txt", style: "width:100%;background:#222;color:#eee;border:1px solid #444;padding:8px;border-radius:4px;font-size:13px;" %>
@@ -414,7 +414,7 @@
   <% elsif @view_type == "binder" %>
     <!-- Binder Configuration -->
     <div data-controller="binder-settings"
-         data-binder-settings-url-value="<%= update_binder_settings_card_set_path(@card_set) %>"
+         data-binder-settings-url-value="<%= card_set_binder_settings_path(@card_set) %>"
          style="margin-bottom:24px;">
 
       <!-- Info Bar with Settings -->
@@ -424,8 +424,8 @@
             <%= @binder_layout.rows %>&times;<%= @binder_layout.columns %> layout &middot; <%= @binder_layout.cards_per_page %> cards/page &middot; <%= @binder_layout.pages.count %> pages
           </div>
           <% if @binder_layout.needs_placement_count > 0 %>
-            <%= button_to clear_placement_markers_card_set_path(@card_set),
-                method: :post,
+            <%= button_to card_set_placement_markers_path(@card_set),
+                method: :delete,
                 data: {
                   placement_count: @binder_layout.needs_placement_count,
                   turbo_confirm: "Clear all #{@binder_layout.needs_placement_count} placement markers? This marks all NEW cards as placed in your binder."
