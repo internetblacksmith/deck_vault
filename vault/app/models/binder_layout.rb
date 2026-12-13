@@ -1,0 +1,83 @@
+# frozen_string_literal: true
+
+# Arranges the cards of a set into the pages and two-page spreads of a
+# physical binder, using the set's binder settings.
+#
+# A page is a hash: { type: :cards, cards:, page_num:, binder: }. Page 1 sits
+# alone on the right of the cover spread; the pages after it are paired into
+# spreads. When the set has a pages-per-binder limit, a :binder_end and a
+# :binder_start marker are placed after the last page of each full binder, so
+# the next binder starts on a new spread.
+class BinderLayout
+  DEFAULT_ROWS = 3
+  DEFAULT_COLUMNS = 3
+
+  def initialize(card_set, cards, include_subsets: false)
+    @card_set = card_set
+    @cards = cards.to_a
+    @include_subsets = include_subsets
+  end
+
+  def rows = @card_set.binder_rows || DEFAULT_ROWS
+  def columns = @card_set.binder_columns || DEFAULT_COLUMNS
+  def cards_per_page = rows * columns
+  def sort_field = @card_set.binder_sort_field || "number"
+  def sort_direction = @card_set.binder_sort_direction || "asc"
+
+  # nil means one binder of any size
+  def pages_per_binder = @card_set.binder_pages_per_binder
+
+  def sorted_cards
+    @sorted_cards ||= begin
+      sorted = @cards.sort_by { |card| sort_key(card) }
+      sort_direction == "desc" ? sorted.reverse : sorted
+    end
+  end
+
+  # The cards of each page, in page order
+  def pages
+    @pages ||= sorted_cards.each_slice(cards_per_page).to_a
+  end
+
+  # Page 1, shown next to the cover; nil when there are no cards
+  def first_page
+    numbered_pages.first
+  end
+
+  # The pages after the first, two per spread
+  def spread_pages
+    @spread_pages ||= numbered_pages.drop(1).each_slice(2).to_a
+  end
+
+  # Spreads including the cover spread
+  def total_spreads = spread_pages.size + 1
+
+  def needs_placement_count
+    sorted_cards.count { |card| card.collection_card&.needs_placement? }
+  end
+
+  private
+
+  def limited? = pages_per_binder.present? && pages_per_binder.positive?
+
+  # With subsets, the main set comes first and each set stays together
+  def sort_key(card)
+    value = card.sort_value(sort_field)
+    return value unless @include_subsets
+
+    [ card.card_set_id == @card_set.id ? 0 : 1, card.card_set_id, value ]
+  end
+
+  def numbered_pages
+    @numbered_pages ||= pages.each_with_index.flat_map do |cards, index|
+      page_num = index + 1
+      binder = limited? ? (index / pages_per_binder) + 1 : 1
+      page = { type: :cards, cards: cards, page_num: page_num, binder: binder }
+
+      last_of_full_binder = limited? && (page_num % pages_per_binder).zero? && page_num < pages.size
+      next [ page ] unless last_of_full_binder
+
+      [ page, { type: :binder_end, binder: binder }, { type: :binder_start, binder: binder + 1 } ]
+    end
+  end
+end

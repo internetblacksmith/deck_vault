@@ -412,114 +412,6 @@
   </div>
 
   <% elsif @view_type == "binder" %>
-    <%
-      # Get binder settings with defaults
-      binder_rows = @card_set.binder_rows || 3
-      binder_columns = @card_set.binder_columns || 3
-      cards_per_page = binder_rows * binder_columns
-      sort_field = @card_set.binder_sort_field || "number"
-      sort_direction = @card_set.binder_sort_direction || "asc"
-      pages_per_binder = @card_set.binder_pages_per_binder # nil means unlimited
-      
-      # Sort cards based on binder settings
-      # Use pre-loaded cards array to ensure collection_card associations are available
-      # When including subsets, sort by set first to keep sets grouped together
-      sorted_cards = @cards_array.sort_by do |card|
-        base_sort = card.sort_value(sort_field)
-        # When including subsets, group by set first
-        if @include_subsets
-          [card.card_set_id == @card_set.id ? 0 : 1, card.card_set_id, base_sort]
-        else
-          base_sort
-        end
-      end
-      sorted_cards = sorted_cards.reverse if sort_direction == "desc"
-      
-      # Group cards into pages
-      binder_pages = sorted_cards.each_slice(cards_per_page).to_a
-      
-      # Build spreads with binder breaks
-      # A spread is [left_page, right_page] where each page is either:
-      # - An array of cards
-      # - :empty (placeholder for empty page at binder boundary)
-      # - :cover (the cover/stats page)
-      #
-      # Page numbering (1-indexed):
-      # - Page 1 is on cover spread (right side)
-      # - Pages 2-3 are on spread 1, Pages 4-5 on spread 2, etc.
-      #
-      # If pages_per_binder is set (e.g., 56):
-      # - Page 56 is the last page of binder 1, so spread with page 56 has empty right
-      # - Next spread has empty left and page 57 on right (first page of binder 2)
-      # - Then normal spreads continue: 58-59, 60-61, etc.
-      
-      all_spreads = []
-      
-      if pages_per_binder.present? && pages_per_binder > 0
-        # Build pages with binder breaks inserted
-        # Track which binder each page belongs to and insert breaks
-        page_number = 1
-        page_index = 0
-        pages_with_breaks = []
-        
-        while page_index < binder_pages.count
-          current_binder = ((page_number - 1) / pages_per_binder) + 1
-          position_in_binder = ((page_number - 1) % pages_per_binder) + 1
-          
-          # Add the actual page
-          pages_with_breaks << { type: :cards, cards: binder_pages[page_index], page_num: page_number, binder: current_binder }
-          page_index += 1
-          
-          # If this is the last page of a binder and there are more pages coming
-          if position_in_binder == pages_per_binder && page_index < binder_pages.count
-            # Check if this page would be on the left side of a spread (even page number)
-            # Page 1 is on right of cover, Page 2 is on left, Page 3 on right, etc.
-            # So even pages are on the left, odd on the right
-            if page_number.even?
-              # This page is on the left, add empty on right for back cover
-              pages_with_breaks << { type: :binder_end, binder: current_binder }
-              # Then add empty on left for next binder's front cover, next card page on right
-              pages_with_breaks << { type: :binder_start, binder: current_binder + 1 }
-            else
-              # This page is on the right, need empty left+right for binder transition
-              # The current spread already has this page on right
-              # Next spread: empty left (back cover), empty right (would need another spread)
-              # Actually: back cover on left of next spread, front cover on right
-              # Then: next spread has empty left (inside front cover) and first page of new binder
-              pages_with_breaks << { type: :binder_end, binder: current_binder }
-              pages_with_breaks << { type: :binder_start, binder: current_binder + 1 }
-            end
-          end
-          
-          page_number += 1
-        end
-        
-        # Now pair up pages into spreads
-        # Cover spread: stats (left) + page 1 (right)
-        # Then pair remaining pages
-        
-        # First page goes with cover
-        first_page = pages_with_breaks.shift if pages_with_breaks.any?
-        remaining_pages = pages_with_breaks
-        
-        # Pair remaining pages into spreads
-        spread_pages = remaining_pages.each_slice(2).to_a
-      else
-        # No binder breaks - simple pairing
-        first_page = binder_pages.any? ? { type: :cards, cards: binder_pages[0], page_num: 1, binder: 1 } : nil
-        remaining_pages = binder_pages[1..].to_a.map.with_index do |cards, idx|
-          { type: :cards, cards: cards, page_num: idx + 2, binder: 1 }
-        end
-        spread_pages = remaining_pages.each_slice(2).to_a
-      end
-      
-      total_spreads = spread_pages.count + 1 # +1 for cover spread
-    %>
-    
-    <%
-      # Count cards needing placement in this view
-      needs_placement_count = sorted_cards.count { |c| c.collection_card&.needs_placement? }
-    %>
     <!-- Binder Configuration -->
     <div data-controller="binder-settings"
          data-binder-settings-url-value="<%= update_binder_settings_card_set_path(@card_set) %>"
@@ -529,17 +421,17 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;">
         <div style="display:flex;align-items:center;gap:16px;">
           <div style="color:#888;font-size:13px;">
-            <%= binder_rows %>&times;<%= binder_columns %> layout &middot; <%= cards_per_page %> cards/page &middot; <%= binder_pages.count %> pages
+            <%= @binder_layout.rows %>&times;<%= @binder_layout.columns %> layout &middot; <%= @binder_layout.cards_per_page %> cards/page &middot; <%= @binder_layout.pages.count %> pages
           </div>
-          <% if needs_placement_count > 0 %>
+          <% if @binder_layout.needs_placement_count > 0 %>
             <%= button_to clear_placement_markers_card_set_path(@card_set),
                 method: :post,
                 data: {
-                  placement_count: needs_placement_count,
-                  turbo_confirm: "Clear all #{needs_placement_count} placement markers? This marks all NEW cards as placed in your binder."
+                  placement_count: @binder_layout.needs_placement_count,
+                  turbo_confirm: "Clear all #{@binder_layout.needs_placement_count} placement markers? This marks all NEW cards as placed in your binder."
                 },
                 style: "background:#d4a017;color:#1a1a1a;border:1px solid #b8860b;padding:4px 10px;border-radius:4px;cursor:pointer;font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px;" do %>
-              Clear All (<span data-count><%= needs_placement_count %></span>)
+              Clear All (<span data-count><%= @binder_layout.needs_placement_count %></span>)
             <% end %>
           <% end %>
         </div>
@@ -567,7 +459,7 @@
             <span style="color:#888;font-size:13px;">Rows:</span>
             <select data-binder-settings-target="rows" data-action="change->binder-settings#save" style="background:#222;color:#eee;border:1px solid #444;padding:6px 10px;border-radius:4px;cursor:pointer;">
               <% (1..6).each do |n| %>
-                <option value="<%= n %>" <%= n == binder_rows ? 'selected' : '' %>><%= n %></option>
+                <option value="<%= n %>" <%= n == @binder_layout.rows ? 'selected' : '' %>><%= n %></option>
               <% end %>
             </select>
           </div>
@@ -576,7 +468,7 @@
             <span style="color:#888;font-size:13px;">Columns:</span>
             <select data-binder-settings-target="columns" data-action="change->binder-settings#save" style="background:#222;color:#eee;border:1px solid #444;padding:6px 10px;border-radius:4px;cursor:pointer;">
               <% (1..6).each do |n| %>
-                <option value="<%= n %>" <%= n == binder_columns ? 'selected' : '' %>><%= n %></option>
+                <option value="<%= n %>" <%= n == @binder_layout.columns ? 'selected' : '' %>><%= n %></option>
               <% end %>
             </select>
           </div>
@@ -584,16 +476,16 @@
           <div style="display:flex;gap:8px;align-items:center;">
             <span style="color:#888;font-size:13px;">Sort by:</span>
             <select data-binder-settings-target="sortField" data-action="change->binder-settings#save" style="background:#222;color:#eee;border:1px solid #444;padding:6px 10px;border-radius:4px;cursor:pointer;">
-              <option value="number" <%= sort_field == "number" ? 'selected' : '' %>>Set/Number</option>
-              <option value="name" <%= sort_field == "name" ? 'selected' : '' %>>Name</option>
-              <option value="rarity" <%= sort_field == "rarity" ? 'selected' : '' %>>Rarity</option>
-              <option value="color" <%= sort_field == "color" ? 'selected' : '' %>>Color</option>
-              <option value="mana" <%= sort_field == "mana" ? 'selected' : '' %>>Mana Value</option>
-              <option value="type" <%= sort_field == "type" ? 'selected' : '' %>>Type</option>
+              <option value="number" <%= @binder_layout.sort_field == "number" ? 'selected' : '' %>>Set/Number</option>
+              <option value="name" <%= @binder_layout.sort_field == "name" ? 'selected' : '' %>>Name</option>
+              <option value="rarity" <%= @binder_layout.sort_field == "rarity" ? 'selected' : '' %>>Rarity</option>
+              <option value="color" <%= @binder_layout.sort_field == "color" ? 'selected' : '' %>>Color</option>
+              <option value="mana" <%= @binder_layout.sort_field == "mana" ? 'selected' : '' %>>Mana Value</option>
+              <option value="type" <%= @binder_layout.sort_field == "type" ? 'selected' : '' %>>Type</option>
             </select>
             <select data-binder-settings-target="sortDirection" data-action="change->binder-settings#save" style="background:#222;color:#eee;border:1px solid #444;padding:6px 10px;border-radius:4px;cursor:pointer;">
-              <option value="asc" <%= sort_direction == "asc" ? 'selected' : '' %>>Asc</option>
-              <option value="desc" <%= sort_direction == "desc" ? 'selected' : '' %>>Desc</option>
+              <option value="asc" <%= @binder_layout.sort_direction == "asc" ? 'selected' : '' %>>Asc</option>
+              <option value="desc" <%= @binder_layout.sort_direction == "desc" ? 'selected' : '' %>>Desc</option>
             </select>
           </div>
           
@@ -602,7 +494,7 @@
             <input type="number" 
                    data-binder-settings-target="pagesPerBinder" 
                    data-action="change->binder-settings#save"
-                   value="<%= pages_per_binder %>"
+                   value="<%= @binder_layout.pages_per_binder %>"
                    placeholder="Unlimited"
                    min="1"
                    max="500"
@@ -630,24 +522,24 @@
     
     <%
       # Calculate collection stats for cover page
-      total_cards_in_set = sorted_cards.count
-      owned_regular = sorted_cards.count(&:owned_regular?)
-      owned_foil = sorted_cards.count(&:owned_foil?)
-      owned_any = sorted_cards.count(&:owned?)
-      total_regular = sorted_cards.sum { |c| c.collection_card&.quantity.to_i }
-      total_foil = sorted_cards.sum { |c| c.collection_card&.foil_quantity.to_i }
+      total_cards_in_set = @binder_layout.sorted_cards.count
+      owned_regular = @binder_layout.sorted_cards.count(&:owned_regular?)
+      owned_foil = @binder_layout.sorted_cards.count(&:owned_foil?)
+      owned_any = @binder_layout.sorted_cards.count(&:owned?)
+      total_regular = @binder_layout.sorted_cards.sum { |c| c.collection_card&.quantity.to_i }
+      total_foil = @binder_layout.sorted_cards.sum { |c| c.collection_card&.foil_quantity.to_i }
       completion_pct = total_cards_in_set > 0 ? (owned_any.to_f / total_cards_in_set * 100).round(1) : 0
-      total_binder_pages = binder_pages.count
-      total_binders = pages_per_binder.present? && pages_per_binder > 0 ? ((total_binder_pages - 1) / pages_per_binder) + 1 : 1
+      total_binder_pages = @binder_layout.pages.count
+      total_binders = @binder_layout.pages_per_binder.present? && @binder_layout.pages_per_binder > 0 ? ((total_binder_pages - 1) / @binder_layout.pages_per_binder) + 1 : 1
       
       # Total spreads with cover already calculated above
-      total_spreads_with_cover = total_spreads
+      total_spreads_with_cover = @binder_layout.total_spreads
     %>
     
     <!-- Binder View -->
     <div data-controller="binder" 
          data-binder-total-spreads-value="<%= total_spreads_with_cover %>"
-         data-binder-cards-per-page-value="<%= cards_per_page %>"
+         data-binder-cards-per-page-value="<%= @binder_layout.cards_per_page %>"
          data-action="keydown->binder#keydown"
          tabindex="0"
          style="outline:none;">
@@ -681,10 +573,10 @@
       <!-- Page Navigation with Status -->
       <%
         # Calculate page stats for indicators
-        page_stats = binder_pages.map.with_index do |page_cards, idx|
+        page_stats = @binder_layout.pages.map.with_index do |page_cards, idx|
           cards_count = page_cards.count
           owned_count = page_cards.count(&:owned?)
-          binder_num = pages_per_binder.present? && pages_per_binder > 0 ? (idx / pages_per_binder) + 1 : 1
+          binder_num = @binder_layout.pages_per_binder.present? && @binder_layout.pages_per_binder > 0 ? (idx / @binder_layout.pages_per_binder) + 1 : 1
           {
             page_num: idx + 1,
             total: cards_count,
@@ -701,7 +593,7 @@
         page_to_spread = {}
         current_spread_idx = 0  # Start after cover
         
-        if pages_per_binder.present? && pages_per_binder > 0
+        if @binder_layout.pages_per_binder.present? && @binder_layout.pages_per_binder > 0
           # Page 1 is on cover spread (index 0)
           page_to_spread[1] = 0
           current_spread_idx = 1
@@ -709,11 +601,11 @@
           
           while page_num <= total_binder_pages
             # Which binder is this page in?
-            page_binder = ((page_num - 1) / pages_per_binder) + 1
-            position_in_binder = ((page_num - 1) % pages_per_binder) + 1
+            page_binder = ((page_num - 1) / @binder_layout.pages_per_binder) + 1
+            position_in_binder = ((page_num - 1) % @binder_layout.pages_per_binder) + 1
             
             # Is this page starting a new binder (position 1)?
-            prev_page_binder = page_num > 1 ? (((page_num - 2) / pages_per_binder) + 1) : 0
+            prev_page_binder = page_num > 1 ? (((page_num - 2) / @binder_layout.pages_per_binder) + 1) : 0
             
             if page_binder > prev_page_binder && page_num > 1
               # We crossed a binder boundary - add extra spreads for the transition
@@ -780,7 +672,7 @@
               text_color = '#888'
             end
           %>
-          <% if pages_per_binder.present? && pages_per_binder > 0 && stat[:page_num] > 1 && ((stat[:page_num] - 1) % pages_per_binder) == 0 %>
+          <% if @binder_layout.pages_per_binder.present? && @binder_layout.pages_per_binder > 0 && stat[:page_num] > 1 && ((stat[:page_num] - 1) % @binder_layout.pages_per_binder) == 0 %>
             <span style="color:#555;font-size:11px;padding:0 4px;">|</span>
           <% end %>
           <button data-action="click->binder#goToSpread" 
@@ -829,14 +721,14 @@
             
             <!-- Binder Info -->
             <div style="margin-top:20px;color:#666;font-size:12px;">
-              <%= binder_rows %>&times;<%= binder_columns %> layout &middot; <%= total_binder_pages %> pages<%= total_binders > 1 ? " &middot; #{total_binders} binders" : '' %>
+              <%= @binder_layout.rows %>&times;<%= @binder_layout.columns %> layout &middot; <%= total_binder_pages %> pages<%= total_binders > 1 ? " &middot; #{total_binders} binders" : '' %>
             </div>
           </div>
         </div>
         
         <!-- Page 1: First page of cards -->
-        <% if first_page %>
-          <% first_page_cards = first_page[:cards] %>
+        <% if @binder_layout.first_page %>
+          <% first_page_cards = @binder_layout.first_page[:cards] %>
           <%
             page1_total = first_page_cards.count
             page1_owned = first_page_cards.count(&:owned?)
@@ -848,11 +740,11 @@
             <div style="color:#666;font-size:12px;margin-bottom:12px;text-align:right;">
               Page 1<%= total_binders > 1 ? " (Binder 1)" : '' %>
             </div>
-            <div style="display:grid;grid-template-columns:repeat(<%= binder_columns %>,1fr);gap:8px;flex:1;">
+            <div style="display:grid;grid-template-columns:repeat(<%= @binder_layout.columns %>,1fr);gap:8px;flex:1;">
               <% first_page_cards.each_with_index do |card, card_index| %>
                 <%= render "card_sets/binder_card_flip", card: card, card_set: (@include_subsets ? card.card_set : @card_set), position: card_index + 1 %>
               <% end %>
-              <% (cards_per_page - first_page_cards.count).times do %>
+              <% (@binder_layout.cards_per_page - first_page_cards.count).times do %>
                 <div style="aspect-ratio:5/7;background:#111;border-radius:4px;border:1px dashed #333;"></div>
               <% end %>
             </div>
@@ -880,7 +772,7 @@
       </div>
       
       <!-- Remaining Spreads -->
-      <% spread_pages.each_with_index do |spread_pair, spread_index| %>
+      <% @binder_layout.spread_pages.each_with_index do |spread_pair, spread_index| %>
         <div data-binder-target="spread" style="display:none;gap:8px;perspective:2000px;">
           <% spread_pair.each_with_index do |page_data, page_in_spread| %>
             <% if page_data[:type] == :cards %>
@@ -899,11 +791,11 @@
                 <div style="color:#666;font-size:12px;margin-bottom:12px;text-align:<%= page_in_spread == 0 ? 'left' : 'right' %>;">
                   Page <%= page_num %><%= total_binders > 1 ? " (Binder #{page_binder})" : '' %>
                 </div>
-                <div style="display:grid;grid-template-columns:repeat(<%= binder_columns %>,1fr);gap:8px;flex:1;">
+                <div style="display:grid;grid-template-columns:repeat(<%= @binder_layout.columns %>,1fr);gap:8px;flex:1;">
                   <% page_cards.each_with_index do |card, card_index| %>
                     <%= render "card_sets/binder_card_flip", card: card, card_set: (@include_subsets ? card.card_set : @card_set), position: card_index + 1 %>
                   <% end %>
-                  <% (cards_per_page - page_cards.count).times do %>
+                  <% (@binder_layout.cards_per_page - page_cards.count).times do %>
                     <div style="aspect-ratio:5/7;background:#111;border-radius:4px;border:1px dashed #333;"></div>
                   <% end %>
                 </div>
@@ -947,8 +839,8 @@
               <div style="color:#666;font-size:12px;margin-bottom:12px;text-align:right;">
                 Empty
               </div>
-              <div style="display:grid;grid-template-columns:repeat(<%= binder_columns %>,1fr);gap:8px;flex:1;">
-                <% cards_per_page.times do %>
+              <div style="display:grid;grid-template-columns:repeat(<%= @binder_layout.columns %>,1fr);gap:8px;flex:1;">
+                <% @binder_layout.cards_per_page.times do %>
                   <div style="aspect-ratio:5/7;background:#111;border-radius:4px;border:1px dashed #333;"></div>
                 <% end %>
               </div>
