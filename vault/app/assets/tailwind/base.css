@@ -1,16 +1,16 @@
 /* Simple Dark Theme */
 html, body {
-  background: #111;
-  color: #eee;
+  background: var(--color-ash-950);
+  color: var(--color-ash-100);
 }
 
 a { color: #6cf; }
 a:hover { color: #9df; }
 
 input, select, textarea {
-  background: #222;
-  color: #eee;
-  border: 1px solid #444;
+  background: var(--color-ash-850);
+  color: var(--color-ash-100);
+  border: 1px solid var(--color-ash-700);
   border-radius: 4px;
   padding: 8px 12px;
 }
@@ -22,8 +22,8 @@ input:focus, select:focus, textarea:focus {
 }
 
 button, .btn {
-  background: #333;
-  color: #eee;
+  background: var(--color-ash-800);
+  color: var(--color-ash-100);
   border: none;
   border-radius: 4px;
   padding: 8px 16px;
@@ -36,7 +36,7 @@ button:hover, .btn:hover {
 }
 
 .btn-primary {
-  background: #29f;
+  background: var(--color-accent);
   color: #fff;
 }
 
@@ -48,14 +48,14 @@ table {
 th, td {
   padding: 12px;
   text-align: left;
-  border-bottom: 1px solid #333;
+  border-bottom: 1px solid var(--color-ash-800);
 }
 
 th {
-  color: #999;
+  color: var(--color-ash-350);
   font-weight: 500;
 }
 
 tr:hover {
-  background: #1a1a1a;
+  background: var(--color-ash-900);
 }

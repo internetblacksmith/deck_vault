@@ -1,27 +1,27 @@
 <div class="max-w-[360px] my-20 mx-auto">
   <h1 class="text-[24px] font-semibold mb-2 text-white">Sign in</h1>
-  <p class="text-[#888] mb-6">Welcome back to Deck Vault</p>
+  <p class="text-ash-400 mb-6">Welcome back to Deck Vault</p>
 
   <form action="<%= login_path %>" method="post">
     <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
 
     <div class="mb-4">
-      <label class="block text-[#aaa] text-[14px] mb-1.5">Username</label>
-      <input type="text" name="username" required autofocus class="w-full bg-[#222] text-[#eee] border border-[#444] py-2.5 px-3 rounded-sm">
+      <label class="block text-ash-300 text-[14px] mb-1.5">Username</label>
+      <input type="text" name="username" required autofocus class="w-full bg-ash-850 text-ash-100 border border-ash-700 py-2.5 px-3 rounded-sm">
     </div>
 
     <div class="mb-6">
-      <label class="block text-[#aaa] text-[14px] mb-1.5">Password</label>
-      <input type="password" name="password" required class="w-full bg-[#222] text-[#eee] border border-[#444] py-2.5 px-3 rounded-sm">
+      <label class="block text-ash-300 text-[14px] mb-1.5">Password</label>
+      <input type="password" name="password" required class="w-full bg-ash-850 text-ash-100 border border-ash-700 py-2.5 px-3 rounded-sm">
     </div>
 
-    <button type="submit" class="w-full bg-[#29f] text-white border-none p-3 rounded-sm font-medium cursor-pointer">
+    <button type="submit" class="w-full bg-accent text-white border-none p-3 rounded-sm font-medium cursor-pointer">
       Sign in
     </button>
   </form>
 
   <% if User.sign_up_open? %>
-    <p class="text-center mt-6 text-[#888]">
+    <p class="text-center mt-6 text-ash-400">
       No account? <a href="<%= sign_up_path %>" class="text-[#6cf]">Sign up</a>
     </p>
   <% end %>

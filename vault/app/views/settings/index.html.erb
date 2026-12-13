@@ -2,9 +2,9 @@
   <h1 class="text-[24px] font-semibold mb-6">Settings</h1>
 
   <!-- GitHub Token Section -->
-  <div class="bg-[#1a1a1a] rounded-lg p-5 mb-6">
+  <div class="bg-ash-900 rounded-lg p-5 mb-6">
     <h2 class="text-[18px] font-medium mb-3">Showcase Publishing</h2>
-    <p class="text-[#888] text-[14px] mb-4">
+    <p class="text-ash-400 text-[14px] mb-4">
       Connect your GitHub account to publish your collection to a Gist, which the Showcase site can display.
     </p>
 
@@ -17,16 +17,16 @@
 
     <%= form_tag settings_path, method: :patch do %>
       <div class="mb-4">
-        <label class="block text-[#aaa] text-[14px] mb-1.5">
+        <label class="block text-ash-300 text-[14px] mb-1.5">
           GitHub Personal Access Token
         </label>
         <input 
           type="password" 
           name="github_token" 
           placeholder="<%= @github_token_configured ? '********' : 'ghp_xxxx...' %>"
-          class="w-full bg-[#222] text-[#eee] border border-[#444] py-2.5 px-3 rounded-sm"
+          class="w-full bg-ash-850 text-ash-100 border border-ash-700 py-2.5 px-3 rounded-sm"
         >
-        <p class="text-[#666] text-[12px] mt-1.5">
+        <p class="text-ash-500 text-[12px] mt-1.5">
           Create a token at 
           <a href="https://github.com/settings/tokens/new?scopes=gist" target="_blank" class="text-[#6cf]">
             github.com/settings/tokens
@@ -35,12 +35,12 @@
         </p>
       </div>
 
-      <button type="submit" class="bg-[#29f] text-white border-none py-2.5 px-5 rounded-sm cursor-pointer font-medium">
+      <button type="submit" class="bg-accent text-white border-none py-2.5 px-5 rounded-sm cursor-pointer font-medium">
         Save Token
       </button>
 
       <% if @github_token_configured %>
-        <button type="submit" name="github_token" value="" class="bg-[#333] text-[#888] border-none py-2.5 px-5 rounded-sm cursor-pointer ml-2">
+        <button type="submit" name="github_token" value="" class="bg-ash-800 text-ash-400 border-none py-2.5 px-5 rounded-sm cursor-pointer ml-2">
           Remove Token
         </button>
       <% end %>
@@ -49,39 +49,39 @@
 
   <!-- Gist ID Section -->
   <% if @gist_id.present? %>
-    <div class="bg-[#1a1a1a] rounded-lg p-5 mb-6">
+    <div class="bg-ash-900 rounded-lg p-5 mb-6">
       <h2 class="text-[18px] font-medium mb-3">Published Gist</h2>
       
       <div class="mb-4">
-        <label class="block text-[#aaa] text-[14px] mb-1.5">Gist ID</label>
-        <code class="block bg-[#222] py-2.5 px-3 rounded-sm text-[13px] break-all">
+        <label class="block text-ash-300 text-[14px] mb-1.5">Gist ID</label>
+        <code class="block bg-ash-850 py-2.5 px-3 rounded-sm text-[13px] break-all">
           <%= @gist_id %>
         </code>
       </div>
 
       <div class="mb-4">
-        <label class="block text-[#aaa] text-[14px] mb-1.5">Raw URL (for Showcase)</label>
-        <code class="block bg-[#222] py-2.5 px-3 rounded-sm text-[13px] break-all">
+        <label class="block text-ash-300 text-[14px] mb-1.5">Raw URL (for Showcase)</label>
+        <code class="block bg-ash-850 py-2.5 px-3 rounded-sm text-[13px] break-all">
           https://gist.githubusercontent.com/raw/<%= @gist_id %>/deck_vault_collection.json
         </code>
       </div>
 
       <div class="flex gap-2">
-        <a href="https://gist.github.com/<%= @gist_id %>" target="_blank" class="bg-[#333] text-[#eee] py-2.5 px-5 rounded-sm no-underline text-[14px]">
+        <a href="https://gist.github.com/<%= @gist_id %>" target="_blank" class="bg-ash-800 text-ash-100 py-2.5 px-5 rounded-sm no-underline text-[14px]">
           View on GitHub
         </a>
         
         <%= button_to "Clear Gist ID", clear_gist_id_settings_path, method: :delete, 
-            class: "bg-[#333] text-[#888] border-none py-2.5 px-5 rounded-sm cursor-pointer text-[14px]",
+            class: "bg-ash-800 text-ash-400 border-none py-2.5 px-5 rounded-sm cursor-pointer text-[14px]",
             data: { confirm: "This will create a new Gist on next publish. Continue?" } %>
       </div>
     </div>
   <% end %>
 
   <!-- Chat Configuration Section -->
-  <div class="bg-[#1a1a1a] rounded-lg p-5 mb-6">
+  <div class="bg-ash-900 rounded-lg p-5 mb-6">
     <h2 class="text-[18px] font-medium mb-3">Chat Assistant (Claude AI)</h2>
-    <p class="text-[#888] text-[14px] mb-4">
+    <p class="text-ash-400 text-[14px] mb-4">
       Configure the AI chat assistant that helps you manage your collection using natural language.
     </p>
 
@@ -94,16 +94,16 @@
 
     <%= form_tag settings_path, method: :patch do %>
       <div class="mb-4">
-        <label class="block text-[#aaa] text-[14px] mb-1.5">
+        <label class="block text-ash-300 text-[14px] mb-1.5">
           Anthropic API Key
         </label>
         <input 
           type="password" 
           name="anthropic_api_key" 
           placeholder="<%= @anthropic_api_key_configured ? '********' : 'sk-ant-...' %>"
-          class="w-full bg-[#222] text-[#eee] border border-[#444] py-2.5 px-3 rounded-sm"
+          class="w-full bg-ash-850 text-ash-100 border border-ash-700 py-2.5 px-3 rounded-sm"
         >
-        <p class="text-[#666] text-[12px] mt-1.5">
+        <p class="text-ash-500 text-[12px] mt-1.5">
           Get your API key from 
           <a href="https://console.anthropic.com/settings/keys" target="_blank" class="text-[#6cf]">
             console.anthropic.com
@@ -112,12 +112,12 @@
       </div>
 
       <div class="mb-4">
-        <label class="block text-[#aaa] text-[14px] mb-1.5">
+        <label class="block text-ash-300 text-[14px] mb-1.5">
           Chat Model
         </label>
         <select 
           name="chat_model"
-          class="w-full bg-[#222] text-[#eee] border border-[#444] py-2.5 px-3 rounded-sm"
+          class="w-full bg-ash-850 text-ash-100 border border-ash-700 py-2.5 px-3 rounded-sm"
         >
           <% @available_models.each do |model| %>
             <option value="<%= model[:id] %>" <%= 'selected' if @chat_model == model[:id] %>>
@@ -125,7 +125,7 @@
             </option>
           <% end %>
         </select>
-        <p class="text-[#666] text-[12px] mt-1.5">
+        <p class="text-ash-500 text-[12px] mt-1.5">
           Choose the Claude model for chat. Models are fetched from Anthropic API.
           <% unless @anthropic_api_key_configured %>
             <br><span class="text-[#f97316]">Add your API key to see all available models.</span>
@@ -133,12 +133,12 @@
         </p>
       </div>
 
-      <button type="submit" class="bg-[#29f] text-white border-none py-2.5 px-5 rounded-sm cursor-pointer font-medium">
+      <button type="submit" class="bg-accent text-white border-none py-2.5 px-5 rounded-sm cursor-pointer font-medium">
         Save Chat Settings
       </button>
 
       <% if @anthropic_api_key_configured %>
-        <button type="submit" name="anthropic_api_key" value="" class="bg-[#333] text-[#888] border-none py-2.5 px-5 rounded-sm cursor-pointer ml-2">
+        <button type="submit" name="anthropic_api_key" value="" class="bg-ash-800 text-ash-400 border-none py-2.5 px-5 rounded-sm cursor-pointer ml-2">
           Remove API Key
         </button>
       <% end %>
@@ -146,9 +146,9 @@
   </div>
 
   <!-- Help Section -->
-  <div class="bg-[#1a1a1a] rounded-lg p-5">
+  <div class="bg-ash-900 rounded-lg p-5">
     <h2 class="text-[18px] font-medium mb-3">How to Publish</h2>
-    <ol class="text-[#888] text-[14px] pl-5 leading-[1.8]">
+    <ol class="text-ash-400 text-[14px] pl-5 leading-[1.8]">
       <li>Add your GitHub token above</li>
       <li>Go to your collection and click <strong>"Publish to Showcase"</strong></li>
       <li>Copy the Raw URL to your Showcase site configuration</li>

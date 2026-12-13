@@ -1,5 +1,26 @@
 @import "tailwindcss";
 
+/* The app's colours by name. ash is the grey scale, darkest at 950; the
+   numbers leave room between steps. Use these names, not hex values. */
+@theme {
+  --color-ash-950: #111;
+  --color-ash-925: #151515;
+  --color-ash-900: #1a1a1a;
+  --color-ash-850: #222;
+  --color-ash-825: #252525;
+  --color-ash-800: #333;
+  --color-ash-700: #444;
+  --color-ash-600: #555;
+  --color-ash-500: #666;
+  --color-ash-450: #777;
+  --color-ash-400: #888;
+  --color-ash-350: #999;
+  --color-ash-300: #aaa;
+  --color-ash-200: #ccc;
+  --color-ash-100: #eee;
+  --color-accent: #29f;
+}
+
 /*
  * The app's own rules go in the components layer, so a Tailwind utility
  * class on an element overrides them. They share one layer because their
