@@ -81,19 +81,14 @@ Or run in background:
 docker-compose up -d redis
 ```
 
-5. Start the development server:
+5. Start the app. `bin/dev` runs the Rails server, the stylesheet watcher and the Sidekiq worker together:
 ```bash
-bin/rails server
+bin/dev
 ```
 
-6. In another terminal, start Sidekiq worker:
-```bash
-bundle exec sidekiq -c 5 -v
-```
+6. Open your browser and navigate to `http://localhost:3000`
 
-7. Open your browser and navigate to `http://localhost:3000`
-
-8. On first access, you'll be prompted to create an account:
+7. On first access, you'll be prompted to create an account:
    - Sign up with a username and password
    - Sign up is only open while no account exists. To add more accounts, set `ALLOW_SIGN_UP=true` in `.env` and restart
    - After creation, you'll be logged in automatically
@@ -101,22 +96,14 @@ bundle exec sidekiq -c 5 -v
 
 ## Development Setup
 
-For development, you need three terminals running:
+For development, start Redis and then the app:
 
-**Terminal 1: Redis (Docker Compose)**
 ```bash
-docker-compose up redis
+docker compose up -d redis   # or, from the repo root: make vault-redis
+bin/dev                       # Rails server, stylesheet watcher and Sidekiq worker
 ```
 
-**Terminal 2: Rails Server**
-```bash
-bin/rails server
-```
-
-**Terminal 3: Sidekiq Worker**
-```bash
-bundle exec sidekiq -c 5 -v
-```
+To run the processes by hand instead, use one terminal each for `bin/rails server`, `bin/rails tailwindcss:watch` and `bundle exec sidekiq -c 5 -v`. Without the watcher (or one `bin/rails tailwindcss:build`) the pages have no stylesheet.
 
 ### Docker Compose Benefits
 - No need to install Redis locally
@@ -281,12 +268,12 @@ Add to `~/.config/claude/claude_desktop_config.json`:
 Import your collection from Delver Lens:
 
 1. Export your collection from Delver Lens as CSV
-2. In the app, click "Import/Export" 
-3. Choose "Import Delver CSV"
-4. Select your mode:
+2. On the set list page, click "Import Delver"
+3. Choose your CSV file and a mode:
    - **Add to collection**: Merges with existing quantities
    - **Replace collection**: Clears existing and imports fresh
-5. Upload your CSV file
+4. Click "Preview Import" to check what will change
+5. Click "Confirm Import"
 
 The import will automatically download any missing sets from Scryfall.
 

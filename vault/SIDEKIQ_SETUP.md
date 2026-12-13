@@ -110,6 +110,8 @@ docker-compose up -d redis
 bin/rails server
 ```
 
+The stylesheet is not in git. Run `bin/rails tailwindcss:build` once first, or keep `bin/rails tailwindcss:watch` running in another terminal. `bin/dev` starts the server, the watcher and the worker together and is the simpler way.
+
 ### Terminal 3: Sidekiq Worker
 ```bash
 bundle exec sidekiq -c 5 -v
@@ -362,7 +364,8 @@ production:
 # Clear Redis
 redis-cli FLUSHDB
 
-# Reset database
+# Reset database. THIS DELETES YOUR COLLECTION: export a backup from the app
+# or copy storage/development.sqlite3 first
 bin/rails db:drop db:create db:migrate
 
 # Start fresh

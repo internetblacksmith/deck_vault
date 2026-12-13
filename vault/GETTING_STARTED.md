@@ -193,8 +193,9 @@ lsof -ti:3000 | xargs kill -9
 
 ### Database Errors
 
-Reset the database:
+Reset the database. **This deletes your collection.** Export a backup from the app first, or copy the database file:
 ```bash
+cp storage/development.sqlite3 storage/development.sqlite3.backup
 bin/rails db:drop db:create db:migrate
 ```
 

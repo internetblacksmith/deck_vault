@@ -607,7 +607,7 @@ RSpec.describe 'Card Sets', type: :request do
     end
   end
 
-  describe 'POST /card_sets/:id/retry_images' do
+  describe 'POST /card_sets/:card_set_id/image_download' do
     let(:card_set) { create(:card_set, download_status: :completed) }
 
     context 'when all images are downloaded' do
@@ -793,7 +793,7 @@ RSpec.describe 'Card Sets', type: :request do
     end
   end
 
-  describe 'POST /card_sets/:id/clear_placement_markers' do
+  describe 'DELETE /card_sets/:card_set_id/placement_markers' do
     let(:card_set) { create(:card_set) }
     let!(:card1) { create(:card, card_set: card_set) }
     let!(:card2) { create(:card, card_set: card_set) }
@@ -878,7 +878,7 @@ RSpec.describe 'Card Sets', type: :request do
     end
   end
 
-  describe 'GET /card_sets/export_collection' do
+  describe 'GET /collection/backup' do
     context 'with collection cards' do
       let!(:card_set) { create(:card_set) }
       let!(:card1) { create(:card, card_set: card_set) }
@@ -1065,7 +1065,7 @@ RSpec.describe 'Card Sets', type: :request do
     end
   end
 
-  describe 'GET /card_sets/export_showcase' do
+  describe 'GET /collection/showcase' do
     context 'with collection cards' do
       let!(:card_set) { create(:card_set, code: 'TST', name: 'Test Set') }
       let!(:card1) { create(:card, card_set: card_set, name: 'Card One', rarity: 'rare') }
@@ -1135,7 +1135,7 @@ RSpec.describe 'Card Sets', type: :request do
     end
   end
 
-  describe 'GET /card_sets/export_duplicates' do
+  describe 'GET /collection/duplicates' do
     context 'with duplicate cards' do
       let!(:card_set) { create(:card_set, code: 'DUP', name: 'Duplicate Set') }
       let!(:card1) { create(:card, card_set: card_set, name: 'Has Duplicates') }
@@ -1658,7 +1658,7 @@ RSpec.describe 'Card Sets', type: :request do
     end
   end
 
-  describe 'POST /card_sets/:id/refresh_cards' do
+  describe 'POST /card_sets/:card_set_id/refresh' do
     let(:card_set) { create(:card_set, code: 'TST') }
 
     context 'when refresh succeeds' do
@@ -2014,7 +2014,7 @@ RSpec.describe 'Card Sets', type: :request do
     end
   end
 
-  describe 'POST /card_sets/:id/import_csv' do
+  describe 'POST /card_sets/:card_set_id/csv_import' do
     let(:card_set) { create(:card_set, name: 'Import Test Set', code: 'ITS') }
     let!(:card1) { create(:card, card_set: card_set, name: 'Import Card 1', collector_number: '1') }
     let!(:card2) { create(:card, card_set: card_set, name: 'Import Card 2', collector_number: '2') }
