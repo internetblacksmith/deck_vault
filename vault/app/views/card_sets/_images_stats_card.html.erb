@@ -1,18 +1,6 @@
-<% 
-  # Calculate total_cards if not passed (e.g., from broadcasts_to)
-  total_cards = local_assigns[:total_cards] || card_set.cards.count
-  missing_images = card_set.cards.where(image_path: nil).count
-  actual_downloaded = card_set.cards.where.not(image_path: nil).count
-  all_done = missing_images == 0
-  has_active_jobs = begin
-    require 'sidekiq/api'
-    Sidekiq::Queue.new.size > 0
-  rescue
-    false
-  end
-  is_downloading = card_set.downloading? && has_active_jobs
-  progress_percent = total_cards > 0 ? (actual_downloaded.to_f / total_cards * 100).round(1) : 0
-  pct_color = percentage_color(progress_percent)
+<%
+  progress = ImageDownloadProgress.new(card_set, total: local_assigns[:total_cards])
+  pct_color = percentage_color(progress.percent)
   compact = local_assigns[:compact] || false
   as_td = local_assigns[:as_td] || false
 %>
@@ -20,43 +8,43 @@
 <% if as_td %>
   <!-- Table cell mode for stats table -->
   <td class="bg-[#1a1a1a] py-3 px-4 text-center">
-    <div class="text-[18px] font-semibold text-white"><%= actual_downloaded %>/<%= total_cards %></div>
-    <% if is_downloading %>
+    <div class="text-[18px] font-semibold text-white"><%= progress.downloaded %>/<%= progress.total %></div>
+    <% if progress.downloading? %>
       <div class="bg-[#333] h-[3px] rounded-xs overflow-hidden my-1 mx-0">
-        <div class="h-full [transition:width_0.3s]" style="background:<%= pct_color %>;width:<%= progress_percent %>%;"></div>
+        <div class="h-full [transition:width_0.3s]" style="background:<%= pct_color %>;width:<%= progress.percent %>%;"></div>
       </div>
-      <div class="text-[12px]" style="color:<%= pct_color %>"><%= progress_percent %>%</div>
-    <% elsif missing_images > 0 %>
+      <div class="text-[12px]" style="color:<%= pct_color %>"><%= progress.percent %>%</div>
+    <% elsif progress.missing.positive? %>
       <div class="text-[12px] flex items-center justify-center gap-1.5" style="color:<%= pct_color %>">
-        <span><%= progress_percent %>%</span>
+        <span><%= progress.percent %>%</span>
         <%= button_to "Retry", card_set_image_download_path(card_set), 
             method: :post,
             data: { turbo: false },
             class: "bg-transparent py-px px-1.5 rounded-[3px] cursor-pointer text-[10px]", style: "color:#{pct_color};border:1px solid #{pct_color};" %>
       </div>
     <% else %>
-      <div class="text-[12px]" style="color:<%= pct_color %>"><%= progress_percent %>%</div>
+      <div class="text-[12px]" style="color:<%= pct_color %>"><%= progress.percent %>%</div>
     <% end %>
   </td>
 <% elsif compact %>
   <!-- Compact mode for grid layout -->
   <div class="bg-[#1a1a1a] py-3 px-4 text-center">
-    <div class="text-[18px] font-semibold text-white"><%= actual_downloaded %>/<%= total_cards %></div>
-    <% if is_downloading %>
+    <div class="text-[18px] font-semibold text-white"><%= progress.downloaded %>/<%= progress.total %></div>
+    <% if progress.downloading? %>
       <div class="bg-[#333] h-[3px] rounded-xs overflow-hidden my-1 mx-0">
-        <div class="h-full [transition:width_0.3s]" style="background:<%= pct_color %>;width:<%= progress_percent %>%;"></div>
+        <div class="h-full [transition:width_0.3s]" style="background:<%= pct_color %>;width:<%= progress.percent %>%;"></div>
       </div>
-      <div class="text-[12px]" style="color:<%= pct_color %>"><%= progress_percent %>%</div>
-    <% elsif missing_images > 0 %>
+      <div class="text-[12px]" style="color:<%= pct_color %>"><%= progress.percent %>%</div>
+    <% elsif progress.missing.positive? %>
       <div class="text-[12px] flex items-center justify-center gap-1.5" style="color:<%= pct_color %>">
-        <span><%= progress_percent %>%</span>
+        <span><%= progress.percent %>%</span>
         <%= button_to "Retry", card_set_image_download_path(card_set), 
             method: :post,
             data: { turbo: false },
             class: "bg-transparent py-px px-1.5 rounded-[3px] cursor-pointer text-[10px]", style: "color:#{pct_color};border:1px solid #{pct_color};" %>
       </div>
     <% else %>
-      <div class="text-[12px]" style="color:<%= pct_color %>"><%= progress_percent %>%</div>
+      <div class="text-[12px]" style="color:<%= pct_color %>"><%= progress.percent %>%</div>
     <% end %>
   </div>
 <% else %>
@@ -64,23 +52,23 @@
   <div class="bg-[#1a1a1a] p-4 rounded-md">
     <div class="text-[#888] text-[13px]">Images</div>
     <div class="text-[24px] font-semibold text-white">
-      <%= actual_downloaded %>/<%= total_cards %>
+      <%= progress.downloaded %>/<%= progress.total %>
     </div>
-    <% if is_downloading %>
+    <% if progress.downloading? %>
       <div class="bg-[#333] h-1 rounded-xs overflow-hidden mt-1">
-        <div class="h-full [transition:width_0.3s]" style="background:<%= pct_color %>;width:<%= progress_percent %>%;"></div>
+        <div class="h-full [transition:width_0.3s]" style="background:<%= pct_color %>;width:<%= progress.percent %>%;"></div>
       </div>
-      <div class="text-[13px] mt-1" style="color:<%= pct_color %>"><%= progress_percent %>%</div>
-    <% elsif missing_images > 0 %>
+      <div class="text-[13px] mt-1" style="color:<%= pct_color %>"><%= progress.percent %>%</div>
+    <% elsif progress.missing.positive? %>
       <div class="text-[13px] mt-1 flex items-center gap-2" style="color:<%= pct_color %>">
-        <span><%= progress_percent %>%</span>
+        <span><%= progress.percent %>%</span>
         <%= button_to "Retry", card_set_image_download_path(card_set), 
             method: :post,
             data: { turbo: false },
             class: "bg-transparent py-0.5 px-2 rounded-[3px] cursor-pointer text-[11px]", style: "color:#{pct_color};border:1px solid #{pct_color};" %>
       </div>
     <% else %>
-      <div class="text-[13px] mt-1" style="color:<%= pct_color %>"><%= progress_percent %>%</div>
+      <div class="text-[13px] mt-1" style="color:<%= pct_color %>"><%= progress.percent %>%</div>
     <% end %>
   </div>
 <% end %>
