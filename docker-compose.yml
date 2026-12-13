@@ -61,7 +61,7 @@ services:
 
   # Redis for Sidekiq job queue and caching
   redis:
-    image: redis:7-alpine
+    image: redis:8.12.2-alpine
     container_name: deck_vault_redis
     ports:
       - "6379:6379"
