@@ -106,7 +106,7 @@ export default class extends Controller {
             <strong>Missing Sets (${data.missing_sets.length})</strong>
             <p>These sets will be downloaded from Scryfall during import:</p>
             <div class="preview-tags">
-              ${data.missing_sets.map(s => `<span class="preview-tag preview-tag--warning">${s}</span>`).join("")}
+              ${data.missing_sets.map(s => `<span class="preview-tag preview-tag--warning">${this.escapeHtml(s)}</span>`).join("")}
             </div>
           </div>`
     }
@@ -117,7 +117,7 @@ export default class extends Controller {
           <div class="preview-found-sets">
             <strong>Found Sets (${data.found_sets.length})</strong>
             <div class="preview-tags">
-              ${data.found_sets.map(s => `<span class="preview-tag preview-tag--success">${s}</span>`).join("")}
+              ${data.found_sets.map(s => `<span class="preview-tag preview-tag--success">${this.escapeHtml(s)}</span>`).join("")}
             </div>
           </div>`
     }
@@ -130,7 +130,7 @@ export default class extends Controller {
       html += `
             <div class="preview-set-group">
               <div class="preview-set-header">
-                <span class="preview-set-name">${setData.set_name} (${setCode})</span>
+                <span class="preview-set-name">${this.escapeHtml(setData.set_name)} (${this.escapeHtml(setCode)})</span>
                 <span class="preview-set-count">${setData.total_cards} cards</span>
                 ${isMissing ? '<span class="preview-badge preview-badge--download">WILL DOWNLOAD</span>' : ''}
               </div>
