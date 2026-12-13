@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module ApplicationCable
   # Only logged-in users may open a websocket. The session cookie is read the
   # same way web requests read it, so logging out also ends cable access.

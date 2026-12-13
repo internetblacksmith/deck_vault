@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class CardImageChannel < ApplicationCable::Channel
   def subscribed
     card_id = params[:card_id]

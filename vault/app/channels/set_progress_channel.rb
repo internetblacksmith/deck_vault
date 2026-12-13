@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class SetProgressChannel < ApplicationCable::Channel
   def subscribed
     card_set_id = params[:card_set_id]

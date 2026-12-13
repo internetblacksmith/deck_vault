@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class CollectionCard < ApplicationRecord
   belongs_to :card, touch: true
 

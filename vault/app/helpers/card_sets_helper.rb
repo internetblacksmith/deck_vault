@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module CardSetsHelper
   def rarity_class(rarity)
     case rarity&.downcase

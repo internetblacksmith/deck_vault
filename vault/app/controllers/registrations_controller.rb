@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class RegistrationsController < ApplicationController
   skip_before_action :authenticate_user, only: [ :new, :create ]
   before_action :require_open_sign_up, only: [ :new, :create ]
