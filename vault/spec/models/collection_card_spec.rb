@@ -491,4 +491,14 @@ RSpec.describe CollectionCard, type: :model do
       expect(described_class.set_copies(card, regular: 1.5).errors[:quantity]).to be_present
     end
   end
+
+  describe 'database constraints' do
+    it 'refuses a second entry for the same card even when validation is skipped' do
+      card = create(:card)
+      create(:collection_card, card: card)
+
+      expect { build(:collection_card, card: card).save(validate: false) }
+        .to raise_error(ActiveRecord::RecordNotUnique)
+    end
+  end
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_211500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_160000) do
   create_table "card_sets", force: :cascade do |t|
     t.integer "binder_columns", default: 3
     t.integer "binder_pages_per_binder"
@@ -29,6 +29,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_211500) do
     t.string "scryfall_uri"
     t.string "set_type"
     t.datetime "updated_at", null: false
+    t.index ["code"], name: "index_card_sets_on_code", unique: true
   end
 
   create_table "cards", id: :string, force: :cascade do |t|
@@ -59,7 +60,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_211500) do
     t.integer "page_number"
     t.integer "quantity"
     t.datetime "updated_at", null: false
-    t.index ["card_id"], name: "index_collection_cards_on_card_id"
+    t.index ["card_id"], name: "index_collection_cards_on_card_id", unique: true
     t.index ["needs_placement_at"], name: "index_collection_cards_on_needs_placement_at"
     t.index ["quantity", "foil_quantity"], name: "index_collection_cards_on_quantities"
   end
