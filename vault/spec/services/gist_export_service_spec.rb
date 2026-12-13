@@ -195,6 +195,32 @@ RSpec.describe GistExportService do
         )
     end
 
+    def published_data
+      published = nil
+      expect(WebMock).to(have_requested(:post, "https://api.github.com/gists").with do |request|
+        published = JSON.parse(JSON.parse(request.body).dig("files", "deck_vault_collection.json", "content"))
+      end)
+      published
+    end
+
+    it "publishes the back image of a double-faced card" do
+      card1.update!(back_image_uris: { normal: "https://example.com/back.jpg" }.to_json)
+
+      service.export
+
+      back_images = published_data["cards"].to_h { |card| [ card["name"], card["back_image_url"] ] }
+      expect(back_images).to eq("Card A" => "https://example.com/back.jpg", "Card B" => nil)
+    end
+
+    it "leaves out a set with no owned cards" do
+      create(:card, card_set: create(:card_set, :completed, code: "emp", name: "Empty"))
+
+      service.export
+
+      expect(published_data["sets"].map { |set| set["code"] }).to eq([ "fdn" ])
+      expect(published_data.dig("stats", "sets_collected")).to eq(1)
+    end
+
     it "exports data in Showcase-compatible format" do
       service.export
 

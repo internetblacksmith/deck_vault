@@ -22,7 +22,7 @@ class GistExportService
   def export
     validate_configuration!
 
-    collection_data = build_collection_data
+    collection_data = CollectionExport.showcase
 
     if @gist_id.present?
       update_gist(collection_data)
@@ -49,95 +49,6 @@ class GistExportService
 
   def validate_configuration!
     raise ConfigurationError, "GITHUB_TOKEN not configured" if @github_token.blank?
-  end
-
-  def build_collection_data
-    sets = CardSet.where(download_status: :completed).includes(cards: :collection_card)
-
-    # Build flat card array (matching Showcase format)
-    all_owned_cards = []
-    sets_data = []
-
-    sets.each do |set|
-      set_data, owned_cards = build_set_data(set)
-      sets_data << set_data
-      all_owned_cards.concat(owned_cards)
-    end
-
-    {
-      version: 2,
-      export_type: "showcase",
-      exported_at: Time.current.iso8601,
-      stats: build_stats(sets, all_owned_cards),
-      sets: sets_data,
-      cards: all_owned_cards
-    }
-  end
-
-  def build_stats(sets, owned_cards)
-    total_foils = owned_cards.sum { |c| c[:foil_quantity] }
-    total_cards = owned_cards.sum { |c| c[:quantity] + c[:foil_quantity] }
-
-    {
-      total_unique: owned_cards.count,
-      total_cards: total_cards,
-      total_foils: total_foils,
-      sets_collected: sets.count
-    }
-  end
-
-  def build_set_data(set)
-    cards = set.cards.includes(:collection_card).order(:collector_number)
-    owned_cards = cards.select(&:owned?)
-    owned_cards_data = owned_cards.map { |card| build_card_data(card, set) }
-
-    completion_pct = cards.any? ? (owned_cards.count.to_f / cards.count * 100).round(1) : 0.0
-
-    set_data = {
-      code: set.code,
-      name: set.name,
-      released_at: set.released_at&.to_s,
-      card_count: cards.count,
-      owned_count: owned_cards.count,
-      completion_percentage: completion_pct
-    }
-
-    [ set_data, owned_cards_data ]
-  end
-
-  def build_card_data(card, set)
-    collection = card.collection_card
-    image_uris = begin
-      JSON.parse(card.image_uris || "{}")
-    rescue StandardError
-      {}
-    end
-    card_faces = begin
-      JSON.parse(card.card_faces || "[]")
-    rescue StandardError
-      []
-    end
-
-    # Get back image from card faces if available
-    back_image = card_faces.length > 1 ? card_faces[1].dig("image_uris", "normal") : nil
-
-    {
-      id: card.id,
-      name: card.name,
-      set_code: set.code,
-      set_name: set.name,
-      collector_number: card.collector_number,
-      rarity: card.rarity,
-      type_line: card.type_line,
-      mana_cost: card.mana_cost,
-      image_url: image_uris["normal"] || image_uris["large"],
-      image_url_small: image_uris["small"],
-      back_image_url: back_image,
-      is_foil_available: card.foil == true || card.foil.nil?,
-      is_nonfoil_available: card.nonfoil == true || card.nonfoil.nil?,
-      quantity: collection&.quantity.to_i,
-      foil_quantity: collection&.foil_quantity.to_i
-    }
   end
 
   def create_gist(data)
