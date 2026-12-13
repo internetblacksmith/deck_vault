@@ -1,21 +1,21 @@
 # Publishing Your Collection to Showcase
 
-This guide explains how to publish your MTG collection from the Collector app to the Showcase static site using GitHub Gist as a bridge.
+This guide explains how to publish your MTG collection from the Vault app to the Showcase static site using GitHub Gist as a bridge.
 
 ## How It Works
 
 ```
 ┌─────────────┐     publish      ┌─────────────┐     fetch       ┌─────────────┐
-│  Collector  │ ──────────────> │ GitHub Gist │ <────────────── │  Showcase   │
+│    Vault    │ ──────────────> │ GitHub Gist │ <────────────── │  Showcase   │
 │  (local)    │                 │  (cloud)    │   (build time)  │  (deployed) │
 └─────────────┘                 └─────────────┘                 └─────────────┘
 ```
 
-1. **Collector** runs locally on your machine
+1. **Vault** runs locally on your machine
 2. Click "Publish to Showcase" to upload your collection data to a **GitHub Gist**
 3. **Showcase** fetches the data from the Gist when it builds/deploys
 
-This allows the Showcase site (hosted on Netlify, Vercel, GitHub Pages, etc.) to display your collection without needing direct access to your local Collector app.
+This allows the Showcase site (hosted on Netlify, Vercel, GitHub Pages, etc.) to display your collection without needing direct access to your local Vault app.
 
 ## Setup (One-Time)
 
@@ -27,7 +27,7 @@ This allows the Showcase site (hosted on Netlify, Vercel, GitHub Pages, etc.) to
 4. Click "Generate token"
 5. **Copy the token** (starts with `ghp_...`) - you won't see it again!
 
-### Step 2: Add Token to Collector
+### Step 2: Add Token to Vault
 
 Add to your `vault/.env` file:
 
@@ -42,7 +42,7 @@ docker-compose down && docker-compose up -d
 
 ### Step 3: First Publish
 
-1. Open Collector at http://localhost:3000
+1. Open Vault at http://localhost:3000
 2. On the main page, click **"Publish to Showcase"**
 3. You'll see a success message with your new Gist ID
 4. Copy the Gist ID and add it to your `.env`:
@@ -70,7 +70,7 @@ Add `PUBLIC_GIST_URL` as an environment variable in your hosting dashboard.
 
 After the initial setup, publishing is simple:
 
-1. Make changes to your collection in Collector
+1. Make changes to your collection in Vault
 2. Click **"Publish to Showcase"**
 3. Wait for Showcase to rebuild (automatic if using Netlify/Vercel with auto-deploy)
 
@@ -130,7 +130,7 @@ Example structure:
 
 If you prefer not to use GitHub Gist, you can manually export:
 
-1. Click **"Export Backup"** in Collector
+1. Click **"Export Backup"** in Vault
 2. Copy the downloaded JSON to `showcase/src/data/collection.json`
 3. Build and deploy Showcase
 

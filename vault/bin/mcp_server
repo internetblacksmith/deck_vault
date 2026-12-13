@@ -1,7 +1,7 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# MCP Server for MTG Collector
+# MCP Server for Deck Vault
 # This script runs as a standalone process and communicates via stdio
 # Usage: bin/mcp_server
 #
@@ -9,7 +9,7 @@
 # {
 #   "mcpServers": {
 #     "deck-vault": {
-#       "command": "/path/to/collector/bin/mcp_server",
+#       "command": "/path/to/vault/bin/mcp_server",
 #       "args": []
 #     }
 #   }

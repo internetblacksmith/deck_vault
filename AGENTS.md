@@ -59,7 +59,7 @@ The `vault/storage/card_images/` directory contains downloaded card images. Whil
 
 ---
 
-## Collector (Rails App)
+## Vault (Rails App)
 
 **Location:** `vault/`
 
@@ -521,7 +521,7 @@ npm run build      # Build for production
 
 ## Debugging
 
-### Collector
+### Vault
 - Use Rails logger: `Rails.logger.info("message")`
 - Check development log: `tail -f vault/log/development.log`
 - Use `rails console` for debugging (from vault/)
