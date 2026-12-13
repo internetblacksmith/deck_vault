@@ -244,6 +244,15 @@ RSpec.describe GistExportService do
       expect(back_images).to eq("Card A" => "https://example.com/back.jpg", "Card B" => nil)
     end
 
+    it "publishes a card whose stored image data cannot be read" do
+      card1.update!(image_uris: "{ broken", back_image_uris: "[\"a\"]")
+
+      expect(service.export).to include(success: true)
+
+      card = published_data["cards"].find { |data| data["name"] == "Card A" }
+      expect(card).to include("image_url" => nil, "back_image_url" => nil, "quantity" => 1)
+    end
+
     it "leaves out a set with no owned cards" do
       create(:card, card_set: create(:card_set, :completed, code: "emp", name: "Empty"))
 

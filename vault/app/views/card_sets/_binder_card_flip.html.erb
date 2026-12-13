@@ -11,7 +11,7 @@
     if card.back_image_path.present?
       back_image_url = "/#{card.back_image_path}"
     else
-      back_uris = JSON.parse(card.back_image_uris || '{}') rescue {}
+      back_uris = card.back_face_image_uris
       back_image_url = back_uris['normal'] || back_uris['large'] || back_uris['small'] || ''
     end
   else

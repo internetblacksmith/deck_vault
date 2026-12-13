@@ -469,4 +469,28 @@ RSpec.describe Card, type: :model do
       expect(card).not_to be_owned_regular
     end
   end
+
+  describe "stored image addresses" do
+    it "reads the front and back addresses by size" do
+      card = build(:card, image_uris: { normal: "front" }.to_json, back_image_uris: { normal: "back" }.to_json)
+
+      expect(card.front_image_uris).to eq("normal" => "front")
+      expect(card.back_face_image_uris).to eq("normal" => "back")
+    end
+
+    it "is empty when nothing is stored" do
+      card = build(:card, image_uris: nil, back_image_uris: "")
+
+      expect(card.front_image_uris).to eq({})
+      expect(card.back_face_image_uris).to eq({})
+    end
+
+    it "is empty when the stored value is not JSON or not an object" do
+      card = build(:card, image_uris: "{ broken", back_image_uris: "[\"a\", \"b\"]")
+
+      expect(card.front_image_uris).to eq({})
+      expect(card.back_face_image_uris).to eq({})
+      expect(card.to_image_hash[:image_uris]).to eq({})
+    end
+  end
 end

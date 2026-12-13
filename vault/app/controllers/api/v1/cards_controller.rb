@@ -85,7 +85,7 @@ module Api
 
       def format_card_full(card)
         collection = card.collection_card
-        image_uris = JSON.parse(card.image_uris || "{}")
+        image_uris = card.front_image_uris
 
         {
           id: card.id,

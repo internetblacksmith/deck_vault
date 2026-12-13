@@ -38,11 +38,16 @@ class Card < ApplicationRecord
     back_image_uris.present?
   end
 
+  # Scryfall's image addresses by size ("small", "normal", "large"...), stored
+  # as JSON. Empty when there are none or the stored value cannot be read.
+  def front_image_uris = parse_image_uris(image_uris)
+  def back_face_image_uris = parse_image_uris(back_image_uris)
+
   def to_image_hash
     {
       id: id,
       name: name,
-      image_uris: JSON.parse(image_uris || "{}")
+      image_uris: front_image_uris
     }
   end
 
@@ -52,11 +57,18 @@ class Card < ApplicationRecord
     {
       id: id,
       name: name,
-      image_uris: JSON.parse(back_image_uris || "{}")
+      image_uris: back_face_image_uris
     }
   end
 
   private
+
+  def parse_image_uris(json)
+    parsed = JSON.parse(json.presence || "{}")
+    parsed.is_a?(Hash) ? parsed : {}
+  rescue JSON::ParserError
+    {}
+  end
 
   def delete_image_file
     return if image_path.blank?
