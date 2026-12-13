@@ -21,61 +21,13 @@ class Collection::BackupsController < Collection::BaseController
       return
     end
 
-    total_imported = 0
-    total_skipped = 0
-    all_errors = []
+    restore = CollectionRestore.new
+    files.each { |file| restore.add(file.original_filename, file.read) }
 
-    files.each do |file|
-      result = import_json_file(file)
-      total_imported += result[:imported]
-      total_skipped += result[:skipped]
-      all_errors.concat(result[:errors])
-    end
-
-    render_restore_result(total_imported, total_skipped, all_errors)
+    render_restore_result(restore.imported, restore.skipped, restore.errors)
   end
 
   private
-
-  def import_json_file(file)
-    result = { imported: 0, skipped: 0, errors: [] }
-
-    begin
-      backup_data = JSON.parse(file.read)
-      collection = backup_data["collection"]
-
-      unless collection.is_a?(Array)
-        result[:errors] << "#{file.original_filename}: Invalid backup file format"
-        return result
-      end
-
-      collection.each do |item|
-        card_id = item["card_id"]
-        quantity = item["quantity"].to_i
-        foil_quantity = item["foil_quantity"].to_i
-
-        # Must preload card_set to avoid strict loading violation when touch: true triggers
-        card = Card.includes(:card_set).find_by(id: card_id)
-        unless card
-          result[:skipped] += 1
-          next
-        end
-
-        if CollectionCard.set_copies(card, regular: quantity, foil: foil_quantity).errors.none?
-          result[:imported] += 1
-        else
-          result[:skipped] += 1
-        end
-      end
-    rescue JSON::ParserError
-      result[:errors] << "#{file.original_filename}: Invalid JSON file"
-    rescue StandardError => e
-      Rails.logger.error("Collection import error: #{e.message}")
-      result[:errors] << "#{file.original_filename}: #{e.message}"
-    end
-
-    result
-  end
 
   def render_restore_result(total_imported, total_skipped, all_errors)
     if total_imported > 0
