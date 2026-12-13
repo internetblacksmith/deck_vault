@@ -100,8 +100,10 @@ By default, Gists are created as **secret** (unlisted). They're still accessible
 The published data includes:
 
 - **Stats**: Total cards owned, foils, sets collected
-- **Sets**: List of sets with completion percentages
-- **Cards**: All owned cards with quantities, images URLs, and metadata
+- **Sets**: Sets with at least one owned card, with completion percentages (sets you own nothing from are left out)
+- **Cards**: All owned cards with quantities, front and back image URLs, and metadata
+
+This is the same data as the "download showcase" file, so a published Gist and a manual export hold the same content.
 
 Example structure:
 ```json

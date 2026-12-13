@@ -169,7 +169,7 @@ pkill -f "puma|sidekiq|tailwindcss"
 #### File Organization
 - **Models:** `vault/app/models/` - Keep business logic and validations here
 - **Controllers:** `vault/app/controllers/` - Handle HTTP requests, keep logic thin. One controller per resource with the standard actions only (`index`, `show`, `create`, `update`, `destroy`): a new operation is a new resource, not a custom action. Resources of one set live under `card_sets/` (for example `CardSets::RefreshesController#create`), whole-collection imports and exports under `collection/`
-- **Views:** display values only. Counting, sorting and layout belong in models, including plain Ruby ones such as `CollectionStats`, `BinderLayout` and `CollectionExport`. Sort keys for cards are in `Card::Sortable`; change owned quantities through `CollectionCard.add_copies` and `CollectionCard.set_copies`
+- **Views:** display values only. Counting, sorting and layout belong in models, including plain Ruby ones such as `CollectionStats`, `BinderLayout` (cover statistics, page progress, page buttons), `CollectionExport`, `CollectionRestore` (backup restore) and `ImageDownloadProgress`. Sort keys for cards are in `Card::Sortable`; change owned quantities through `CollectionCard.add_copies` and `CollectionCard.set_copies`
 - **Services:** `vault/app/services/` - External API calls and complex operations
 - **Jobs:** `vault/app/jobs/` - Background jobs using Sidekiq
 - **Helpers:** `vault/app/helpers/` - View helpers only
@@ -227,8 +227,8 @@ end
 #### Error Handling
 ```ruby
 # Rescue the errors you expect, by name. For calls to an outside service
-# that is the list of request errors, e.g. ScryfallService::REQUEST_ERRORS
-rescue *REQUEST_ERRORS => e
+# that is NetworkErrors::ALL (ScryfallService::REQUEST_ERRORS is the same list)
+rescue *NetworkErrors::ALL => e
   Rails.logger.error("Error message: #{e.message}")
   []  # Return sensible default
 
@@ -251,13 +251,13 @@ rescue ActiveRecord::RecordNotFound
   ```ruby
   validates :code, :name, presence: true
   validates :code, uniqueness: true
-  validates :quantity, numericality: { greater_than_or_equal_to: 0 }
+  validates :quantity, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: MAX_COPIES }
   ```
 - Use enums for status fields: `enum :download_status, { pending: "pending", ... }`
 
 #### API Integration
 - Wrap external API calls in service classes: `ScryfallService`
-- Rescue request errors by name and log them: `rescue *REQUEST_ERRORS => e`
+- Rescue request errors by name and log them: `rescue *NetworkErrors::ALL => e`
 - Return empty collections on failure: `return [] unless response.success?`
 - Use `.freeze` for API URLs: `BASE_URL = "https://...".freeze`
 
@@ -405,7 +405,7 @@ bundle exec cucumber features/delver_import.feature
 
 #### Background Jobs
 - Queue from the service or the controller: `DownloadCardImagesJob.perform_later(card_id)`
-- Progress tracking: update `card_set.images_downloaded` and `download_status`
+- Progress tracking: update `card_set.images_downloaded` and `download_status`; the set page reads its figures from `ImageDownloadProgress`
 - Ensure idempotence: check `image_path.present?` before downloading
 
 #### Database Queries
