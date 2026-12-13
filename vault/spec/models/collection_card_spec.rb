@@ -472,4 +472,23 @@ RSpec.describe CollectionCard, type: :model do
       expect(record.errors[:quantity]).to be_present
     end
   end
+
+  describe "quantity limits" do
+    let(:card) { create(:card) }
+
+    it "accepts the largest number of copies" do
+      expect(described_class.set_copies(card, regular: described_class::MAX_COPIES).errors).to be_empty
+    end
+
+    it "rejects a number beyond what the column can hold instead of raising" do
+      record = described_class.set_copies(card, regular: 3_000_000_000, foil: 2**40)
+
+      expect(record).not_to be_persisted
+      expect(record.errors.attribute_names).to contain_exactly(:quantity, :foil_quantity)
+    end
+
+    it "rejects a fraction of a copy" do
+      expect(described_class.set_copies(card, regular: 1.5).errors[:quantity]).to be_present
+    end
+  end
 end
