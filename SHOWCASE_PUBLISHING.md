@@ -29,7 +29,7 @@ This allows the Showcase site (hosted on Netlify, Vercel, GitHub Pages, etc.) to
 
 ### Step 2: Add Token to Vault
 
-Add to your `vault/.env` file:
+Save it on the Settings page of Vault, or add it to your `vault/.env` file:
 
 ```env
 GITHUB_TOKEN=ghp_your_token_here
@@ -45,14 +45,8 @@ docker-compose down && docker-compose up -d
 1. Open Vault at http://localhost:3000
 2. On the main page, click **"Publish to Showcase"**
 3. You'll see a success message with your new Gist ID
-4. Copy the Gist ID and add it to your `.env`:
 
-```env
-GITHUB_TOKEN=ghp_your_token_here
-SHOWCASE_GIST_ID=abc123def456...
-```
-
-This saves the Gist ID so future publishes update the same Gist instead of creating new ones.
+Vault saves the Gist ID itself, so later publishes update the same Gist. The ID and the Gist's raw URL are shown on the Settings page. Set `SHOWCASE_GIST_ID` in `.env` only to point Vault at a Gist that already exists.
 
 ### Step 4: Configure Showcase
 

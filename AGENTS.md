@@ -48,6 +48,8 @@ These commands are safe and preserve existing data:
 - `bundle exec rspec` - Uses separate test database
 - `bundle exec cucumber` - Uses separate test database
 
+The built stylesheet is not in git. On a fresh clone run `bin/setup --skip-server` (or `bin/rails tailwindcss:build`) once before running tests directly; `make vault-test` and `make vault-cucumber` build it for you.
+
 ### Before Any Destructive Database Operation
 1. **STOP** and warn the user about potential data loss
 2. Ask if they have a backup (they can export via UI or copy the .sqlite3 file)
@@ -167,7 +169,7 @@ pkill -f "puma|sidekiq|tailwindcss"
 #### File Organization
 - **Models:** `vault/app/models/` - Keep business logic and validations here
 - **Controllers:** `vault/app/controllers/` - Handle HTTP requests, keep logic thin. One controller per resource with the standard actions only (`index`, `show`, `create`, `update`, `destroy`): a new operation is a new resource, not a custom action. Resources of one set live under `card_sets/` (for example `CardSets::RefreshesController#create`), whole-collection imports and exports under `collection/`
-- **Views:** display values only. Counting, sorting and layout belong in models, including plain Ruby ones such as `CollectionStats`, `BinderLayout` and `CollectionExport`
+- **Views:** display values only. Counting, sorting and layout belong in models, including plain Ruby ones such as `CollectionStats`, `BinderLayout` and `CollectionExport`. Sort keys for cards are in `Card::Sortable`; change owned quantities through `CollectionCard.add_copies` and `CollectionCard.set_copies`
 - **Services:** `vault/app/services/` - External API calls and complex operations
 - **Jobs:** `vault/app/jobs/` - Background jobs using Sidekiq
 - **Helpers:** `vault/app/helpers/` - View helpers only
@@ -205,6 +207,7 @@ end
 - Use descriptive variable names instead: `images_count` not `count`
 
 #### Formatting
+- **Frozen strings:** every Ruby file under `app/`, `lib/` and `config/initializers/` starts with `# frozen_string_literal: true` (RuboCop enforces it; `bin/rubocop -A` adds it)
 - **Indentation:** 2 spaces (never tabs)
 - **Line length:** Prefer <100 chars, max 120
 - **Arrays/Hashes:** Use bracket notation for single-line, proper formatting for multi-line:
@@ -223,10 +226,15 @@ end
 
 #### Error Handling
 ```ruby
-# Always use rescue with StandardError (never rescue Exception)
-rescue StandardError => e
+# Rescue the errors you expect, by name. For calls to an outside service
+# that is the list of request errors, e.g. ScryfallService::REQUEST_ERRORS
+rescue *REQUEST_ERRORS => e
   Rails.logger.error("Error message: #{e.message}")
   []  # Return sensible default
+
+# rescue StandardError only to log and re-raise, or at an outer boundary such
+# as a job or a controller action. Never rescue Exception. A broad rescue
+# around app code hides bugs as "the service failed"
 
 # Use raise only for re-raising or critical errors
 raise if e.critical?
@@ -249,7 +257,7 @@ rescue ActiveRecord::RecordNotFound
 
 #### API Integration
 - Wrap external API calls in service classes: `ScryfallService`
-- Always rescue errors and log them: `rescue StandardError => e`
+- Rescue request errors by name and log them: `rescue *REQUEST_ERRORS => e`
 - Return empty collections on failure: `return [] unless response.success?`
 - Use `.freeze` for API URLs: `BASE_URL = "https://...".freeze`
 
@@ -264,6 +272,10 @@ rescue ActiveRecord::RecordNotFound
   ```
 
 #### Views
+- Style with Tailwind utility classes. The app's own CSS lives in `vault/app/assets/tailwind/`: `application.css` imports `base`, `layout`, `card_sets_index`, `chat` and `binder` into the `components` layer, so a utility class overrides them
+- Use an inline `style` only for a value computed from data (a colour, a width), and for `display:none` on a panel that JavaScript opens (the controllers read `element.style.display`)
+- No `<style>` elements in views, except the mailer layout
+- Escape every outside value that JavaScript writes into HTML (`escapeHtml` in `set_filter_controller.js`)
 - Use data attributes for JavaScript: `data-card-id="<%= card.id %>"`
 - Prefer conditional operators: `@status == 'active' ? 'green' : 'red'`
 - Auto-escape variables (Rails default is safe)
@@ -389,10 +401,10 @@ bundle exec cucumber features/delver_import.feature
 - Use `ScryfallService` for all API calls
 - Always handle pagination: `has_more` flag
 - Download images asynchronously: queue `DownloadCardImagesJob`
-- Cache responses with timestamp checks
+- Skip images that are already on disk
 
 #### Background Jobs
-- Queue in controller: `DownloadCardImagesJob.perform_later(card_id)`
+- Queue from the service or the controller: `DownloadCardImagesJob.perform_later(card_id)`
 - Progress tracking: update `card_set.images_downloaded` and `download_status`
 - Ensure idempotence: check `image_path.present?` before downloading
 
