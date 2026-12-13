@@ -188,7 +188,7 @@ Defines Redis service for local development:
 
 ```yaml
 redis:
-  image: redis:7-alpine
+  image: redis:8.12.2-alpine
   ports:
     - "6379:6379"
   volumes:
