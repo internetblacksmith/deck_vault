@@ -14,7 +14,7 @@ class RegistrationsController < ApplicationController
       start_session_for(@user)
       redirect_to root_path, notice: "Account created successfully"
     else
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     end
   end
 
@@ -33,7 +33,7 @@ class RegistrationsController < ApplicationController
 
     @user = User.new(username: user_params[:username])
     @user.errors.add(:base, "Sign-up token is not correct")
-    render :new, status: :unprocessable_entity
+    render :new, status: :unprocessable_content
   end
 
   def user_params

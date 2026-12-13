@@ -7,13 +7,13 @@ class Collection::DelverCsvPreviewsController < Collection::BaseController
     files ||= params[:csv_file] ? [ params[:csv_file] ] : []
 
     if files.empty?
-      render json: { success: false, error: "Please select at least one CSV file" }, status: :unprocessable_entity
+      render json: { success: false, error: "Please select at least one CSV file" }, status: :unprocessable_content
       return
     end
 
     validation = validate_uploads(files, allowed_extensions: [ ".csv" ])
     unless validation[:valid]
-      render json: { success: false, errors: validation[:errors] }, status: :unprocessable_entity
+      render json: { success: false, errors: validation[:errors] }, status: :unprocessable_content
       return
     end
 
@@ -45,7 +45,7 @@ class Collection::DelverCsvPreviewsController < Collection::BaseController
     end
 
     if all_cards.empty? && all_errors.any?
-      render json: { success: false, errors: all_errors }, status: :unprocessable_entity
+      render json: { success: false, errors: all_errors }, status: :unprocessable_content
       return
     end
 

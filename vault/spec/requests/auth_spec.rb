@@ -171,7 +171,7 @@ RSpec.describe 'Authentication', type: :request do
         }.not_to change(User, :count)
       end
 
-      it 'returns unprocessable_entity status' do
+      it 'returns unprocessable content status' do
         post sign_up_path, params: invalid_params
         expect(response).to have_http_status(422)
       end
@@ -442,14 +442,14 @@ RSpec.describe 'Authentication', type: :request do
 
       it 'refuses a wrong token' do
         expect { post sign_up_path, params: params.merge(sign_up_token: 'guess') }.not_to change(User, :count)
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include('Sign-up token is not correct')
         expect(session[:user_id]).to be_nil
       end
 
       it 'refuses a missing token' do
         expect { post sign_up_path, params: params }.not_to change(User, :count)
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
       end
 
       it 'does not show the token in the page after a wrong attempt' do
