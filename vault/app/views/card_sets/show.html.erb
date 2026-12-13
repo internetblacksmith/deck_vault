@@ -35,19 +35,19 @@
     # Main set stats (use preloaded data from controller - no extra queries!)
     main_set_cards = @main_set_cards
     main_total = main_set_cards.count
-    main_owned = main_set_cards.count { |c| (c.collection_card&.quantity.to_i > 0) || (c.collection_card&.foil_quantity.to_i > 0) }
+    main_owned = main_set_cards.count(&:owned?)
     main_completion = main_total > 0 ? (main_owned.to_f / main_total * 100).round(1) : 0
 
     # Normal cards stats (cards that can be nonfoil)
     normal_cards = main_set_cards.select { |c| c.nonfoil? }
     normal_total = normal_cards.count
-    normal_owned = normal_cards.count { |c| c.collection_card&.quantity.to_i > 0 }
+    normal_owned = normal_cards.count(&:owned_regular?)
     normal_completion = normal_total > 0 ? (normal_owned.to_f / normal_total * 100).round(1) : 0
 
     # Foil cards stats (cards that can be foil)
     foil_cards = main_set_cards.select { |c| c.foil? }
     foil_total = foil_cards.count
-    foil_owned = foil_cards.count { |c| c.collection_card&.foil_quantity.to_i > 0 }
+    foil_owned = foil_cards.count(&:owned_foil?)
     foil_completion = foil_total > 0 ? (foil_owned.to_f / foil_total * 100).round(1) : 0
 
     # Main set images stats
@@ -60,19 +60,19 @@
       related_cards = @child_sets_with_cards.flat_map { |h| h[:cards] }
 
       related_total_cards = related_cards.count
-      related_owned_cards = related_cards.count { |c| (c.collection_card&.quantity.to_i > 0) || (c.collection_card&.foil_quantity.to_i > 0) }
+      related_owned_cards = related_cards.count(&:owned?)
       related_completion = related_total_cards > 0 ? (related_owned_cards.to_f / related_total_cards * 100).round(1) : 0
 
       # Related Normal stats
       related_normal_cards = related_cards.select { |c| c.nonfoil? }
       related_normal_total = related_normal_cards.count
-      related_normal_owned = related_normal_cards.count { |c| c.collection_card&.quantity.to_i > 0 }
+      related_normal_owned = related_normal_cards.count(&:owned_regular?)
       related_normal_completion = related_normal_total > 0 ? (related_normal_owned.to_f / related_normal_total * 100).round(1) : 0
 
       # Related Foil stats
       related_foil_cards = related_cards.select { |c| c.foil? }
       related_foil_total = related_foil_cards.count
-      related_foil_owned = related_foil_cards.count { |c| c.collection_card&.foil_quantity.to_i > 0 }
+      related_foil_owned = related_foil_cards.count(&:owned_foil?)
       related_foil_completion = related_foil_total > 0 ? (related_foil_owned.to_f / related_foil_total * 100).round(1) : 0
 
       # Related Images stats
@@ -103,17 +103,17 @@
         cs = h[:card_set]
         cs_cards = h[:cards]
         cs_total = cs_cards.count
-        cs_owned = cs_cards.count { |c| (c.collection_card&.quantity.to_i > 0) || (c.collection_card&.foil_quantity.to_i > 0) }
+        cs_owned = cs_cards.count(&:owned?)
         cs_completion = cs_total > 0 ? (cs_owned.to_f / cs_total * 100).round(1) : 0
 
         cs_normal = cs_cards.select { |c| c.nonfoil? }
         cs_normal_total = cs_normal.count
-        cs_normal_owned = cs_normal.count { |c| c.collection_card&.quantity.to_i > 0 }
+        cs_normal_owned = cs_normal.count(&:owned_regular?)
         cs_normal_completion = cs_normal_total > 0 ? (cs_normal_owned.to_f / cs_normal_total * 100).round(1) : 0
 
         cs_foil = cs_cards.select { |c| c.foil? }
         cs_foil_total = cs_foil.count
-        cs_foil_owned = cs_foil.count { |c| c.collection_card&.foil_quantity.to_i > 0 }
+        cs_foil_owned = cs_foil.count(&:owned_foil?)
         cs_foil_completion = cs_foil_total > 0 ? (cs_foil_owned.to_f / cs_foil_total * 100).round(1) : 0
 
         cs_images = cs_cards.count { |c| c.image_path.present? }
@@ -131,7 +131,7 @@
     
     # Page stats (what's shown in the current view - respects include_subsets)
     page_total = @cards_array.count
-    page_owned = @cards_array.count { |c| (c.collection_card&.quantity.to_i > 0) || (c.collection_card&.foil_quantity.to_i > 0) }
+    page_owned = @cards_array.count(&:owned?)
     page_completion = page_total > 0 ? (page_owned.to_f / page_total * 100).round(1) : 0
   %>
   
@@ -747,9 +747,9 @@
     <%
       # Calculate collection stats for cover page
       total_cards_in_set = sorted_cards.count
-      owned_regular = sorted_cards.count { |c| c.collection_card&.quantity.to_i > 0 }
-      owned_foil = sorted_cards.count { |c| c.collection_card&.foil_quantity.to_i > 0 }
-      owned_any = sorted_cards.count { |c| (c.collection_card&.quantity.to_i > 0) || (c.collection_card&.foil_quantity.to_i > 0) }
+      owned_regular = sorted_cards.count(&:owned_regular?)
+      owned_foil = sorted_cards.count(&:owned_foil?)
+      owned_any = sorted_cards.count(&:owned?)
       total_regular = sorted_cards.sum { |c| c.collection_card&.quantity.to_i }
       total_foil = sorted_cards.sum { |c| c.collection_card&.foil_quantity.to_i }
       completion_pct = total_cards_in_set > 0 ? (owned_any.to_f / total_cards_in_set * 100).round(1) : 0
@@ -799,7 +799,7 @@
         # Calculate page stats for indicators
         page_stats = binder_pages.map.with_index do |page_cards, idx|
           cards_count = page_cards.count
-          owned_count = page_cards.count { |c| (c.collection_card&.quantity.to_i > 0) || (c.collection_card&.foil_quantity.to_i > 0) }
+          owned_count = page_cards.count(&:owned?)
           binder_num = pages_per_binder.present? && pages_per_binder > 0 ? (idx / pages_per_binder) + 1 : 1
           {
             page_num: idx + 1,
@@ -955,7 +955,7 @@
           <% first_page_cards = first_page[:cards] %>
           <%
             page1_total = first_page_cards.count
-            page1_owned = first_page_cards.count { |c| (c.collection_card&.quantity.to_i > 0) || (c.collection_card&.foil_quantity.to_i > 0) }
+            page1_owned = first_page_cards.count(&:owned?)
             page1_pct = page1_total > 0 ? (page1_owned.to_f / page1_total * 100).round(0) : 0
             page1_complete = page1_owned == page1_total && page1_total > 0
             page1_color = page1_complete ? '#4a4' : (page1_owned > 0 ? '#c90' : '#666')
@@ -1005,7 +1005,7 @@
                 page_num = page_data[:page_num]
                 page_binder = page_data[:binder]
                 pg_total = page_cards.count
-                pg_owned = page_cards.count { |c| (c.collection_card&.quantity.to_i > 0) || (c.collection_card&.foil_quantity.to_i > 0) }
+                pg_owned = page_cards.count(&:owned?)
                 pg_pct = pg_total > 0 ? (pg_owned.to_f / pg_total * 100).round(0) : 0
                 pg_complete = pg_owned == pg_total && pg_total > 0
                 pg_color = pg_complete ? '#4a4' : (pg_owned > 0 ? '#c90' : '#666')

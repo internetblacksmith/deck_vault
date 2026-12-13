@@ -88,7 +88,7 @@ class GistExportService
 
   def build_set_data(set)
     cards = set.cards.includes(:collection_card).order(:collector_number)
-    owned_cards = cards.select { |c| c.collection_card&.quantity.to_i > 0 || c.collection_card&.foil_quantity.to_i > 0 }
+    owned_cards = cards.select(&:owned?)
     owned_cards_data = owned_cards.map { |card| build_card_data(card, set) }
 
     completion_pct = cards.any? ? (owned_cards.count.to_f / cards.count * 100).round(1) : 0.0

@@ -28,7 +28,7 @@ class CollectionExportsController < ApplicationController
     sets = CardSet.includes(cards: :collection_card).order(:name)
 
     sets_data = sets.map do |card_set|
-      owned_cards = card_set.cards.select { |c| c.collection_card&.quantity.to_i > 0 || c.collection_card&.foil_quantity.to_i > 0 }
+      owned_cards = card_set.cards.select(&:owned?)
       {
         code: card_set.code,
         name: card_set.name,
