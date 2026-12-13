@@ -36,6 +36,16 @@ RSpec.describe CollectionRestore do
     expect(CollectionCard.count).to eq(0)
   end
 
+  it "skips a quantity too large to be a number and restores the rest" do
+    other = create(:card)
+    json = %({"collection":[{"card_id":"#{card.id}","quantity":1e400},{"card_id":"#{other.id}","quantity":2}]})
+
+    restore.add("backup.json", json)
+
+    expect(restore).to have_attributes(imported: 1, skipped: 1, errors: [])
+    expect(CollectionCard.find_by(card: other).quantity).to eq(2)
+  end
+
   it "adds up several files" do
     other = create(:card)
 
