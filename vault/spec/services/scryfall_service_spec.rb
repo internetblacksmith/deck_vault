@@ -826,4 +826,39 @@ RSpec.describe ScryfallService do
       end
     end
   end
+
+  describe '.refresh_card_images' do
+    let(:card) { create(:card, image_uris: { normal: 'https://example.com/old.jpg' }.to_json) }
+    let(:card_url) { "https://api.scryfall.com/cards/#{card.scryfall_id}" }
+
+    it 'stores the image addresses Scryfall returns' do
+      stub_request(:get, card_url).to_return(
+        status: 200,
+        body: { image_uris: { normal: 'https://example.com/new.jpg' } }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+
+      expect(described_class.refresh_card_images(card)).to be(true)
+      expect(JSON.parse(card.reload.image_uris)).to eq('normal' => 'https://example.com/new.jpg')
+    end
+
+    it 'returns false and keeps the addresses when Scryfall answers with an error' do
+      stub_request(:get, card_url).to_return(status: 404)
+
+      expect(described_class.refresh_card_images(card)).to be(false)
+      expect(JSON.parse(card.reload.image_uris)).to eq('normal' => 'https://example.com/old.jpg')
+    end
+
+    it 'returns false when the request times out' do
+      stub_request(:get, card_url).to_timeout
+
+      expect(described_class.refresh_card_images(card)).to be(false)
+    end
+
+    it 'returns false when the connection breaks off' do
+      stub_request(:get, card_url).to_raise(Net::HTTPBadResponse)
+
+      expect(described_class.refresh_card_images(card)).to be(false)
+    end
+  end
 end
