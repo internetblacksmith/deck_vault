@@ -501,6 +501,10 @@ RSpec.describe 'Card Sets', type: :request do
   end
 
   describe 'POST /card_sets' do
+    before do
+      allow(ScryfallService).to receive(:fetch_child_sets).and_return([])
+    end
+
     context 'with valid set code' do
       before do
         allow(ScryfallService).to receive(:download_set).and_return(create(:card_set))
