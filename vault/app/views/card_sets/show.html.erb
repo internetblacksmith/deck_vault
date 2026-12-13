@@ -721,7 +721,7 @@
             
             <!-- Binder Info -->
             <div class="mt-5 text-[#666] text-[12px]">
-              <%= @binder_layout.rows %>&times;<%= @binder_layout.columns %> layout &middot; <%= total_binder_pages %> pages<%= total_binders > 1 ? " &middot; #{total_binders} binders" : '' %>
+              <%= @binder_layout.rows %>&times;<%= @binder_layout.columns %> layout &middot; <%= total_binder_pages %> pages<% if total_binders > 1 %> &middot; <%= total_binders %> binders<% end %>
             </div>
           </div>
         </div>
