@@ -3,9 +3,13 @@
 class CollectionCard < ApplicationRecord
   belongs_to :card, touch: true
 
+  # More copies of one card than anyone owns, and well inside the column's range
+  MAX_COPIES = 100_000
+
   validates :card_id, presence: true, uniqueness: true
-  validates :quantity, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
-  validates :foil_quantity, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
+  validates :quantity, :foil_quantity,
+            numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: MAX_COPIES },
+            allow_nil: true
   validates :page_number, numericality: { greater_than: 0, less_than_or_equal_to: 200 }, allow_nil: true
 
   # Scope for cards that need physical placement in binder
