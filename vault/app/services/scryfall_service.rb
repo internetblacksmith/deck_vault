@@ -15,8 +15,12 @@ class ScryfallService
   # Anything else is a bug in this app and is not hidden.
   REQUEST_ERRORS = [
     HTTParty::Error, JSON::ParserError, SocketError, Timeout::Error, SystemCallError,
-    OpenSSL::SSL::SSLError, EOFError
+    OpenSSL::SSL::SSLError, IOError, Net::ProtocolError, Net::HTTPBadResponse,
+    Net::HTTPHeaderSyntaxError, Zlib::Error, URI::InvalidURIError
   ].freeze
+
+  # Seconds to wait for a single card lookup made during a web request
+  CARD_LOOKUP_TIMEOUT = 10
 
   # Rate limit delay between API requests (Scryfall recommends 50-100ms)
   RATE_LIMIT_DELAY = 0.1 # 100ms = 10 requests/second max
@@ -142,7 +146,7 @@ class ScryfallService
   # addresses, front and back. Addresses the card already has are kept when
   # Scryfall does not return one. Returns false when the request fails.
   def self.refresh_card_images(card)
-    response = HTTParty.get("#{BASE_URL}/cards/#{card.scryfall_id}", headers: HEADERS)
+    response = HTTParty.get("#{BASE_URL}/cards/#{card.scryfall_id}", headers: HEADERS, timeout: CARD_LOOKUP_TIMEOUT)
     return false unless response.success?
 
     front_uris, back_uris = extract_image_uris(response.parsed_response)
@@ -150,6 +154,9 @@ class ScryfallService
       image_uris: front_uris.present? ? front_uris.to_json : card.image_uris,
       back_image_uris: back_uris.present? ? back_uris.to_json : card.back_image_uris
     )
+  rescue *REQUEST_ERRORS => e
+    Rails.logger.warn("Could not refresh image addresses for card #{card.id}: #{e.message}")
+    false
   end
 
   # Download card image and return local path
