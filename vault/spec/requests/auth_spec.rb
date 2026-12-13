@@ -18,6 +18,16 @@ RSpec.describe 'Authentication', type: :request do
     end
   end
 
+  describe 'page assets' do
+    # A plain /assets/tailwind.css link is not served in production, where
+    # only fingerprinted files exist
+    it 'links the stylesheet by its fingerprinted path' do
+      get login_path
+
+      expect(response.body).to match(%r{<link rel="stylesheet" href="/assets/tailwind-[0-9a-f]+\.css"})
+    end
+  end
+
   describe 'POST /login' do
     let(:user) { create(:user, username: 'testuser', password: 'password123', password_confirmation: 'password123') }
 
