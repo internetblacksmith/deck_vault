@@ -16,7 +16,7 @@
   <div class="binder-progress--<%= progress.status %> mt-3 pt-2 border-t border-t-[#333]">
     <div class="flex justify-between items-center mb-1">
       <span class="binder-progress-label text-[11px] font-semibold">
-        <%= progress.complete? ? '&#10003; Complete' : "#{progress.owned}/#{progress.total} owned" %>
+        <%= progress.complete? ? "✓ Complete" : "#{progress.owned}/#{progress.total} owned" %>
       </span>
       <span class="text-[#888] text-[11px]"><%= progress.percent %>%</span>
     </div>
