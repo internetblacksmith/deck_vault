@@ -336,6 +336,21 @@ RSpec.describe ScryfallService do
       allow(DownloadCardImagesJob).to receive(:perform_later)
     end
 
+    context 'when Scryfall does not return the set details' do
+      before do
+        stub_request(:get, 'https://api.scryfall.com/sets/tst').to_return(status: 503, body: '')
+      end
+
+      it 'returns nil and saves no set' do
+        expect(described_class.download_set('tst')).to be_nil
+        expect(CardSet.where(code: 'tst')).to be_empty
+      end
+
+      it 'queues no image downloads' do
+        expect { described_class.download_set('tst') }.not_to have_enqueued_job(DownloadCardImagesJob)
+      end
+    end
+
     it 'creates card set in database' do
       expect {
         described_class.download_set('tst')
@@ -396,11 +411,9 @@ RSpec.describe ScryfallService do
           .to_return(status: 200, body: { data: [], has_more: false }.to_json, headers: { 'Content-Type' => 'application/json' })
       end
 
-      it 'still creates set with nil values for missing data' do
-        result = described_class.download_single_set('bad')
-        expect(result).to be_a(CardSet)
-        expect(result.code).to eq('bad')
-        expect(result.name).to be_nil # No set details available
+      it 'returns nil instead of a set that was never saved' do
+        expect(described_class.download_single_set('bad')).to be_nil
+        expect(CardSet.where(code: 'bad')).to be_empty
       end
     end
 

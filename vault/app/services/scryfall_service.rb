@@ -218,15 +218,8 @@ class ScryfallService
 
   # Download a single set without children
   def self.download_single_set(set_code)
-    card_set = CardSet.find_or_create_by(code: set_code) do |set|
-      set_data = fetch_set_details(set_code)
-      set.name = set_data["name"]
-      set.released_at = set_data["released_at"]
-      set.card_count = set_data["card_count"]
-      set.scryfall_uri = set_data["scryfall_uri"]
-      set.set_type = set_data["set_type"]
-      set.parent_set_code = set_data["parent_set_code"]
-    end
+    card_set = CardSet.find_by(code: set_code) || create_set(set_code)
+    return nil unless card_set
 
     # Fetch and save cards for this set
     cards_data = fetch_cards_for_set(set_code)
@@ -244,6 +237,19 @@ class ScryfallService
   rescue *REQUEST_ERRORS => e
     Rails.logger.error("Error downloading single set #{set_code}: #{e.message}")
     nil
+  end
+
+  # Saves the set Scryfall describes under this code. Nil when Scryfall does
+  # not return it or it cannot be saved.
+  def self.create_set(set_code)
+    set_data = fetch_set_details(set_code)
+    return nil if set_data.blank?
+
+    card_set = CardSet.new(
+      code: set_code,
+      **set_data.slice("name", "released_at", "card_count", "scryfall_uri", "set_type", "parent_set_code")
+    )
+    card_set if card_set.save
   end
 
   # Fetch all child set codes for a given parent set code
