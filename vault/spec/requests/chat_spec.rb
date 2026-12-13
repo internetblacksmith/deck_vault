@@ -117,6 +117,37 @@ RSpec.describe "Chat" do
         ])
       end
 
+      it "keeps only the most recent history entries, starting at a user message" do
+        long = Array.new(ChatController::MAX_HISTORY_ENTRIES + 3) do |i|
+          { role: i.even? ? "user" : "assistant", content: "entry #{i}" }
+        end
+
+        chat("Next question", long)
+
+        expect(mock_service).to have_received(:chat) do |messages|
+          expect(messages.length).to eq(ChatController::MAX_HISTORY_ENTRIES)
+          expect(messages.first).to eq(role: "user", content: "entry 4")
+          expect(messages.last).to eq(role: "user", content: "Next question")
+        end
+      end
+
+      it "cuts a history entry that is too long" do
+        chat("Next question", [ { role: "user", content: "a" * (ChatController::MAX_HISTORY_ENTRY_LENGTH + 10) } ])
+
+        expect(mock_service).to have_received(:chat) do |messages|
+          expect(messages.first[:content].length).to eq(ChatController::MAX_HISTORY_ENTRY_LENGTH)
+        end
+      end
+
+      it "refuses a message that is too long without calling the API" do
+        chat("a" * (ChatController::MAX_MESSAGE_LENGTH + 1), [ { role: "user", content: "Earlier" } ])
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["response"]).to include("too long")
+        expect(response.parsed_body["history"]).to eq([ { "role" => "user", "content" => "Earlier" } ])
+        expect(mock_service).not_to have_received(:chat)
+      end
+
       it "ignores a history that is not valid JSON" do
         post "/chat", params: { message: "Hello", history: "{not json" }, as: :json
 
