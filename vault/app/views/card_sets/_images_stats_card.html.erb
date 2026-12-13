@@ -23,7 +23,7 @@
     <div class="text-[18px] font-semibold text-white"><%= actual_downloaded %>/<%= total_cards %></div>
     <% if is_downloading %>
       <div class="bg-[#333] h-[3px] rounded-xs overflow-hidden my-1 mx-0">
-        <div class="h-full [transition:width_0.3s]" style="background:<%= pct_color %>width:<%= progress_percent %>%;"></div>
+        <div class="h-full [transition:width_0.3s]" style="background:<%= pct_color %>;width:<%= progress_percent %>%;"></div>
       </div>
       <div class="text-[12px]" style="color:<%= pct_color %>"><%= progress_percent %>%</div>
     <% elsif missing_images > 0 %>
@@ -44,7 +44,7 @@
     <div class="text-[18px] font-semibold text-white"><%= actual_downloaded %>/<%= total_cards %></div>
     <% if is_downloading %>
       <div class="bg-[#333] h-[3px] rounded-xs overflow-hidden my-1 mx-0">
-        <div class="h-full [transition:width_0.3s]" style="background:<%= pct_color %>width:<%= progress_percent %>%;"></div>
+        <div class="h-full [transition:width_0.3s]" style="background:<%= pct_color %>;width:<%= progress_percent %>%;"></div>
       </div>
       <div class="text-[12px]" style="color:<%= pct_color %>"><%= progress_percent %>%</div>
     <% elsif missing_images > 0 %>
@@ -68,7 +68,7 @@
     </div>
     <% if is_downloading %>
       <div class="bg-[#333] h-1 rounded-xs overflow-hidden mt-1">
-        <div class="h-full [transition:width_0.3s]" style="background:<%= pct_color %>width:<%= progress_percent %>%;"></div>
+        <div class="h-full [transition:width_0.3s]" style="background:<%= pct_color %>;width:<%= progress_percent %>%;"></div>
       </div>
       <div class="text-[13px] mt-1" style="color:<%= pct_color %>"><%= progress_percent %>%</div>
     <% elsif missing_images > 0 %>
