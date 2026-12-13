@@ -634,4 +634,36 @@ RSpec.describe DelverCsvImportService do
       end
     end
   end
+
+  describe '.import_files' do
+    let!(:other_card) { create(:card, card_set: card_set, name: 'Other Card', collector_number: '2') }
+
+    def row(target, quantity, foil: '')
+      { name: target.name, edition_code: 'TST', collector_number: target.collector_number, quantity: quantity, foil: foil, scryfall_id: target.id }
+    end
+
+    it 'adds up the results of every file' do
+      batch = described_class.import_files([ create_csv([ row(card, '2x') ]), create_csv([ row(other_card, '1x', foil: 'Foil') ]) ])
+
+      expect(batch).to have_attributes(imported: 2, foils_imported: 1, skipped: 0, errors: [], cards_affected: 3)
+      expect(batch).to be_anything_done
+    end
+
+    it 'keeps the errors of a file that could not be imported and carries on' do
+      batch = described_class.import_files([ "Name\n\"Unclosed", create_csv([ row(card, '1x') ]) ])
+
+      expect(batch.imported).to eq(1)
+      expect(batch.errors).not_to be_empty
+    end
+
+    it 'reads text that is not valid UTF-8 without raising' do
+      batch = described_class.import_files([ create_csv([ row(card, '1x') ]).b + "\xFF".b ])
+
+      expect(batch.imported).to eq(1)
+    end
+
+    it 'reports nothing done for no files' do
+      expect(described_class.import_files([])).not_to be_anything_done
+    end
+  end
 end

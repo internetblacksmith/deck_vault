@@ -20,6 +20,26 @@ class DelverCsvPreviewService
 
   CardPreview = Struct.new(:name, :set_code, :set_name, :collector_number, :quantity, :foil, :found, keyword_init: true)
 
+  # The previews of several files together
+  Batch = Struct.new(:cards, :errors, :found_sets, :missing_sets, keyword_init: true)
+
+  # Previews several CSV files, given as a hash of file name to text.
+  # Errors carry the name of the file they came from.
+  def self.preview_files(contents_by_name)
+    batch = Batch.new(cards: [], errors: [], found_sets: {}, missing_sets: Set.new)
+
+    contents_by_name.each do |name, content|
+      result = new(content.dup.force_encoding("UTF-8").scrub).preview
+      next batch.errors.concat(result.errors.map { |error| "#{name}: #{error}" }) unless result.success?
+
+      batch.cards.concat(result.cards)
+      batch.found_sets.merge!(result.found_sets)
+      batch.missing_sets.merge(result.missing_sets)
+    end
+
+    batch
+  end
+
   def initialize(csv_content)
     @csv_content = csv_content
     @errors = []

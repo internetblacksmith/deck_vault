@@ -676,4 +676,26 @@ RSpec.describe DelverCsvPreviewService do
       end
     end
   end
+
+  describe '.preview_files' do
+    def row(quantity)
+      { name: 'Test Card', edition_code: 'TST', collector_number: '1', quantity: quantity, foil: '', scryfall_id: card.id }
+    end
+
+    it 'collects the cards of every file' do
+      batch = described_class.preview_files('a.csv' => create_csv([ row('2x') ]), 'b.csv' => create_csv([ row('1x') ]))
+
+      expect(batch.cards.map(&:quantity)).to eq([ 2, 1 ])
+      expect(batch.errors).to be_empty
+      expect(batch.found_sets.values).to include('Test Set')
+    end
+
+    it 'names the file an error came from' do
+      batch = described_class.preview_files('broken.csv' => "Name\n\"Unclosed")
+
+      expect(batch.cards).to be_empty
+      expect(batch.errors).to all(start_with('broken.csv: '))
+      expect(batch.errors).not_to be_empty
+    end
+  end
 end

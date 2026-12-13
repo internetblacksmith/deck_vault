@@ -17,39 +17,14 @@ class Collection::DelverCsvPreviewsController < Collection::BaseController
       return
     end
 
-    all_cards = []
-    all_errors = []
-    found_sets = {}
-    missing_sets = Set.new
+    batch = DelverCsvPreviewService.preview_files(files.to_h { |file| [ file.original_filename, file.read ] })
 
-    files.each do |file|
-      unless file.original_filename.end_with?(".csv")
-        all_errors << "#{file.original_filename}: Please upload CSV files only"
-        next
-      end
-
-      begin
-        csv_content = file.read.force_encoding("UTF-8")
-        result = DelverCsvPreviewService.new(csv_content).preview
-
-        if result.success?
-          all_cards.concat(result.cards)
-          found_sets.merge!(result.found_sets)
-          missing_sets.merge(result.missing_sets)
-        else
-          all_errors.concat(result.errors.map { |e| "#{file.original_filename}: #{e}" })
-        end
-      rescue StandardError => e
-        all_errors << "#{file.original_filename}: #{e.message}"
-      end
-    end
-
-    if all_cards.empty? && all_errors.any?
-      render json: { success: false, errors: all_errors }, status: :unprocessable_content
+    if batch.cards.empty? && batch.errors.any?
+      render json: { success: false, errors: batch.errors }, status: :unprocessable_content
       return
     end
 
-    render_preview_json(all_cards, found_sets, missing_sets, all_errors)
+    render_preview_json(batch.cards, batch.found_sets, batch.missing_sets, batch.errors)
   end
 
   private
