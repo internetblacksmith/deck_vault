@@ -47,12 +47,12 @@ export default class extends Controller {
     
     return `
       <div class="set-item" 
-           data-name="${set.name.toLowerCase()}" 
-           data-code="${set.code.toLowerCase()}"
-           data-date="${set.released_at || ''}"
-           data-cards="${totalCards}"
+           data-name="${this.escapeHtml(set.name.toLowerCase())}" 
+           data-code="${this.escapeHtml(set.code.toLowerCase())}"
+           data-date="${this.escapeHtml(set.released_at || '')}"
+           data-cards="${this.escapeHtml(totalCards)}"
            data-downloaded="${set.downloaded}"
-           data-type="${setType}"
+           data-type="${this.escapeHtml(setType)}"
            ${hasChildren ? 'data-controller="collapsible"' : ''}>
         <div class="set-item-row">
           <div class="set-item-left">
@@ -64,10 +64,10 @@ export default class extends Controller {
             <div class="set-item-info">
               <div class="set-item-name">${this.escapeHtml(set.name)}</div>
               <div class="set-item-meta">
-                ${set.code.toUpperCase()} &middot; ${totalCards} cards
-                ${setType ? `<span class="set-item-type">&middot; ${this.formatSetType(setType)}</span>` : ''}
+                ${this.escapeHtml(set.code.toUpperCase())} &middot; ${this.escapeHtml(totalCards)} cards
+                ${setType ? `<span class="set-item-type">&middot; ${this.escapeHtml(this.formatSetType(setType))}</span>` : ''}
                 ${hasChildren ? `<span class="set-item-related">(+${set.children.length} related)</span>` : ''}
-                ${set.released_at ? `<span class="set-item-date">${set.released_at}</span>` : ''}
+                ${set.released_at ? `<span class="set-item-date">${this.escapeHtml(set.released_at)}</span>` : ''}
               </div>
             </div>
           </div>
@@ -89,7 +89,7 @@ export default class extends Controller {
           data-action="click->set-filter#deleteSet"
           data-set-id="${set.downloaded_id}"
           data-set-name="${this.escapeHtml(set.name)}"
-          data-set-code="${set.code}"
+          data-set-code="${this.escapeHtml(set.code)}"
           class="action-link action-link--delete">
           Delete
         </button>
@@ -98,7 +98,7 @@ export default class extends Controller {
       return `
         <form action="/card_sets" method="post">
           <input type="hidden" name="authenticity_token" value="${this.csrfToken()}">
-          <input type="hidden" name="set_code" value="${set.code}">
+          <input type="hidden" name="set_code" value="${this.escapeHtml(set.code)}">
           <button type="submit" class="download-btn">Download</button>
         </form>
       `
@@ -110,7 +110,7 @@ export default class extends Controller {
       <div class="child-item">
         <div class="child-item-info">
           <div class="child-item-name">${this.escapeHtml(child.name)}</div>
-          <div class="child-item-meta">${child.code.toUpperCase()} &middot; ${child.card_count} cards</div>
+          <div class="child-item-meta">${this.escapeHtml(child.code.toUpperCase())} &middot; ${this.escapeHtml(child.card_count)} cards</div>
         </div>
         <div class="child-item-actions">
           ${this.renderChildActions(child)}
@@ -134,7 +134,7 @@ export default class extends Controller {
           data-action="click->set-filter#deleteSet"
           data-set-id="${child.downloaded_id}"
           data-set-name="${this.escapeHtml(child.name)}"
-          data-set-code="${child.code}"
+          data-set-code="${this.escapeHtml(child.code)}"
           class="action-link action-link--delete action-link--small">
           Delete
         </button>
@@ -143,7 +143,7 @@ export default class extends Controller {
       return `
         <form action="/card_sets" method="post">
           <input type="hidden" name="authenticity_token" value="${this.csrfToken()}">
-          <input type="hidden" name="set_code" value="${child.code}">
+          <input type="hidden" name="set_code" value="${this.escapeHtml(child.code)}">
           <button type="submit" class="download-btn download-btn--small">Download</button>
         </form>
       `
@@ -158,10 +158,10 @@ export default class extends Controller {
     return document.querySelector('meta[name="csrf-token"]')?.content || ""
   }
 
-  escapeHtml(text) {
-    const div = document.createElement('div')
-    div.textContent = text
-    return div.innerHTML
+  // Makes a value safe to put in HTML text or inside a quoted attribute
+  escapeHtml(value) {
+    const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }
+    return String(value ?? "").replace(/[&<>"']/g, (character) => entities[character])
   }
 
   filterByStatus(event) {
