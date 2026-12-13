@@ -656,6 +656,13 @@ RSpec.describe 'Card Sets', type: :request do
         }.to have_enqueued_job(DownloadCardImagesJob).exactly(2).times
       end
 
+      it 'stores the image addresses Scryfall returns' do
+        post card_set_image_download_path(card_set)
+
+        stored = card_set.cards.where(image_path: nil).map { |card| JSON.parse(card.image_uris) }
+        expect(stored).to all(eq('normal' => 'https://example.com/image.jpg'))
+      end
+
       it 'sets download_status to downloading' do
         post card_set_image_download_path(card_set)
         expect(card_set.reload.download_status).to eq('downloading')
@@ -1721,7 +1728,7 @@ RSpec.describe 'Card Sets', type: :request do
       before do
         # Mock Scryfall API response
         allow(HTTParty).to receive(:get)
-          .with("https://api.scryfall.com/cards/#{card.id}")
+          .with("https://api.scryfall.com/cards/#{card.id}", anything)
           .and_return(double(success?: true, parsed_response: { 'image_uris' => { 'normal' => 'https://example.com/test.jpg' } }))
       end
 
@@ -1790,7 +1797,7 @@ RSpec.describe 'Card Sets', type: :request do
       before do
         # Mock Scryfall API response for DFC
         allow(HTTParty).to receive(:get)
-          .with("https://api.scryfall.com/cards/#{dfc_card.id}")
+          .with("https://api.scryfall.com/cards/#{dfc_card.id}", anything)
           .and_return(double(
             success?: true,
             parsed_response: {
@@ -1823,7 +1830,7 @@ RSpec.describe 'Card Sets', type: :request do
 
       before do
         allow(HTTParty).to receive(:get)
-          .with("https://api.scryfall.com/cards/#{card_no_image.id}")
+          .with("https://api.scryfall.com/cards/#{card_no_image.id}", anything)
           .and_return(double(success?: false))
       end
 
@@ -1848,7 +1855,7 @@ RSpec.describe 'Card Sets', type: :request do
 
       before do
         allow(HTTParty).to receive(:get)
-          .with("https://api.scryfall.com/cards/#{card_no_image.id}")
+          .with("https://api.scryfall.com/cards/#{card_no_image.id}", anything)
           .and_return(double(success?: true, parsed_response: {}))
       end
 
