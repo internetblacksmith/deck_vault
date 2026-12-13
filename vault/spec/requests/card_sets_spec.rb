@@ -867,20 +867,20 @@ RSpec.describe 'Card Sets', type: :request do
       let!(:collection_card2) { create(:collection_card, card: card2, quantity: 0, foil_quantity: 3) }
 
       it 'returns JSON file' do
-        get export_collection_path
+        get collection_backup_path
         expect(response).to be_successful
         expect(response.content_type).to include('application/json')
       end
 
       it 'includes collection data' do
-        get export_collection_path
+        get collection_backup_path
         json = JSON.parse(response.body)
         expect(json['version']).to eq(1)
         expect(json['collection'].size).to eq(2)
       end
 
       it 'includes card_id, quantity, and foil_quantity' do
-        get export_collection_path
+        get collection_backup_path
         json = JSON.parse(response.body)
         card_data = json['collection'].find { |c| c['card_id'] == card1.id }
         expect(card_data['quantity']).to eq(2)
@@ -888,7 +888,7 @@ RSpec.describe 'Card Sets', type: :request do
       end
 
       it 'sets attachment disposition' do
-        get export_collection_path
+        get collection_backup_path
         expect(response.headers['Content-Disposition']).to include('attachment')
         expect(response.headers['Content-Disposition']).to include('.json')
       end
@@ -896,7 +896,7 @@ RSpec.describe 'Card Sets', type: :request do
 
     context 'with no collection cards' do
       it 'returns empty collection' do
-        get export_collection_path
+        get collection_backup_path
         json = JSON.parse(response.body)
         expect(json['collection']).to eq([])
         expect(json['total_cards']).to eq(0)
@@ -909,7 +909,7 @@ RSpec.describe 'Card Sets', type: :request do
       let!(:collection_card) { create(:collection_card, card: card, quantity: 0, foil_quantity: 0) }
 
       it 'excludes cards with zero quantities' do
-        get export_collection_path
+        get collection_backup_path
         json = JSON.parse(response.body)
         expect(json['collection']).to eq([])
       end
@@ -1056,20 +1056,20 @@ RSpec.describe 'Card Sets', type: :request do
       # card3 has no collection_card (not owned)
 
       it 'returns JSON file' do
-        get export_showcase_path
+        get collection_showcase_path
         expect(response).to be_successful
         expect(response.content_type).to include('application/json')
       end
 
       it 'includes version 2 and export_type' do
-        get export_showcase_path
+        get collection_showcase_path
         json = JSON.parse(response.body)
         expect(json['version']).to eq(2)
         expect(json['export_type']).to eq('showcase')
       end
 
       it 'includes stats' do
-        get export_showcase_path
+        get collection_showcase_path
         json = JSON.parse(response.body)
         expect(json['stats']['total_unique']).to eq(2)
         expect(json['stats']['total_cards']).to eq(4) # 2+1 regular + 1 foil
@@ -1078,7 +1078,7 @@ RSpec.describe 'Card Sets', type: :request do
       end
 
       it 'includes set info with completion stats' do
-        get export_showcase_path
+        get collection_showcase_path
         json = JSON.parse(response.body)
         set_data = json['sets'].find { |s| s['code'] == 'TST' }
         expect(set_data['name']).to eq('Test Set')
@@ -1088,7 +1088,7 @@ RSpec.describe 'Card Sets', type: :request do
       end
 
       it 'includes full card details' do
-        get export_showcase_path
+        get collection_showcase_path
         json = JSON.parse(response.body)
         card_data = json['cards'].find { |c| c['id'] == card1.id }
         expect(card_data['name']).to eq('Card One')
@@ -1099,7 +1099,7 @@ RSpec.describe 'Card Sets', type: :request do
       end
 
       it 'only includes owned cards' do
-        get export_showcase_path
+        get collection_showcase_path
         json = JSON.parse(response.body)
         card_ids = json['cards'].map { |c| c['id'] }
         expect(card_ids).to include(card1.id)
@@ -1108,7 +1108,7 @@ RSpec.describe 'Card Sets', type: :request do
       end
 
       it 'sets attachment disposition' do
-        get export_showcase_path
+        get collection_showcase_path
         expect(response.headers['Content-Disposition']).to include('attachment')
         expect(response.headers['Content-Disposition']).to include('mtg_showcase_')
       end
@@ -1126,20 +1126,20 @@ RSpec.describe 'Card Sets', type: :request do
       let!(:collection_card3) { create(:collection_card, card: card3, quantity: 0, foil_quantity: 4) }
 
       it 'returns JSON file' do
-        get export_duplicates_path
+        get collection_duplicates_path
         expect(response).to be_successful
         expect(response.content_type).to include('application/json')
       end
 
       it 'includes version 1 and export_type' do
-        get export_duplicates_path
+        get collection_duplicates_path
         json = JSON.parse(response.body)
         expect(json['version']).to eq(1)
         expect(json['export_type']).to eq('duplicates')
       end
 
       it 'includes stats' do
-        get export_duplicates_path
+        get collection_duplicates_path
         json = JSON.parse(response.body)
         expect(json['stats']['unique_cards_with_duplicates']).to eq(2) # card1 and card3
         expect(json['stats']['total_duplicate_cards']).to eq(5) # 2 from card1 + 3 from card3
@@ -1147,7 +1147,7 @@ RSpec.describe 'Card Sets', type: :request do
       end
 
       it 'calculates duplicate quantities correctly (keeps 1)' do
-        get export_duplicates_path
+        get collection_duplicates_path
         json = JSON.parse(response.body)
         card_data = json['cards'].find { |c| c['id'] == card1.id }
         expect(card_data['quantity']).to eq(3)
@@ -1155,7 +1155,7 @@ RSpec.describe 'Card Sets', type: :request do
       end
 
       it 'excludes cards with no duplicates' do
-        get export_duplicates_path
+        get collection_duplicates_path
         json = JSON.parse(response.body)
         card_ids = json['cards'].map { |c| c['id'] }
         expect(card_ids).to include(card1.id)
@@ -1164,7 +1164,7 @@ RSpec.describe 'Card Sets', type: :request do
       end
 
       it 'sets attachment disposition' do
-        get export_duplicates_path
+        get collection_duplicates_path
         expect(response.headers['Content-Disposition']).to include('attachment')
         expect(response.headers['Content-Disposition']).to include('mtg_duplicates_')
       end
@@ -1172,7 +1172,7 @@ RSpec.describe 'Card Sets', type: :request do
 
     context 'with no duplicates' do
       it 'returns empty cards array' do
-        get export_duplicates_path
+        get collection_duplicates_path
         json = JSON.parse(response.body)
         expect(json['cards']).to eq([])
         expect(json['stats']['unique_cards_with_duplicates']).to eq(0)
@@ -1862,14 +1862,14 @@ RSpec.describe 'Card Sets', type: :request do
     end
   end
 
-  describe 'POST /card_sets/publish_to_gist' do
+  describe 'POST /collection/showcase' do
     context 'without GitHub token configured' do
       before do
         allow(Setting).to receive(:github_token).and_return(nil)
       end
 
       it 'returns error for JSON format' do
-        post publish_to_gist_path, as: :json
+        post collection_showcase_path, as: :json
         expect(response).to have_http_status(422)
         json = JSON.parse(response.body)
         expect(json['success']).to be false
@@ -1877,7 +1877,7 @@ RSpec.describe 'Card Sets', type: :request do
       end
 
       it 'redirects with error for HTML format' do
-        post publish_to_gist_path
+        post collection_showcase_path
         expect(response).to redirect_to(card_sets_path)
         expect(flash[:alert]).to include('GITHUB_TOKEN not configured')
       end
@@ -1913,7 +1913,7 @@ RSpec.describe 'Card Sets', type: :request do
         end
 
         it 'returns success for JSON format' do
-          post publish_to_gist_path, as: :json
+          post collection_showcase_path, as: :json
 
           expect(response).to be_successful
           json = JSON.parse(response.body)
@@ -1923,7 +1923,7 @@ RSpec.describe 'Card Sets', type: :request do
         end
 
         it 'redirects with success for HTML format' do
-          post publish_to_gist_path
+          post collection_showcase_path
 
           expect(response).to redirect_to(card_sets_path)
           expect(flash[:notice]).to include('successfully')
@@ -1931,7 +1931,7 @@ RSpec.describe 'Card Sets', type: :request do
 
         it 'saves gist ID for future updates' do
           expect(Setting).to receive(:showcase_gist_id=).with('new-gist-id-123')
-          post publish_to_gist_path, as: :json
+          post collection_showcase_path, as: :json
         end
       end
 
@@ -1956,7 +1956,7 @@ RSpec.describe 'Card Sets', type: :request do
         end
 
         it 'updates the existing gist' do
-          post publish_to_gist_path, as: :json
+          post collection_showcase_path, as: :json
 
           expect(response).to be_successful
           json = JSON.parse(response.body)
@@ -1976,7 +1976,7 @@ RSpec.describe 'Card Sets', type: :request do
         end
 
         it 'returns error for JSON format' do
-          post publish_to_gist_path, as: :json
+          post collection_showcase_path, as: :json
 
           expect(response).to have_http_status(422)
           json = JSON.parse(response.body)
@@ -1985,7 +1985,7 @@ RSpec.describe 'Card Sets', type: :request do
         end
 
         it 'redirects with error for HTML format' do
-          post publish_to_gist_path
+          post collection_showcase_path
 
           expect(response).to redirect_to(card_sets_path)
           expect(flash[:alert]).to include('GitHub API error')

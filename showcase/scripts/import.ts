@@ -3,7 +3,7 @@
  * 
  * Usage:
  *   npm run import -- --input path/to/collection.json
- *   npm run import -- --url http://localhost:3000/card_sets/export_showcase
+ *   npm run import -- --url http://localhost:3000/collection/showcase
  */
 
 import * as fs from 'fs';
@@ -172,7 +172,7 @@ async function main() {
   if (!inputFile && !inputUrl) {
     console.log('Usage:');
     console.log('  npm run import -- --input path/to/collection.json');
-    console.log('  npm run import -- --url http://localhost:3000/card_sets/export_showcase');
+    console.log('  npm run import -- --url http://localhost:3000/collection/showcase');
     console.log('  npm run import -- --input collection.json --skip-images');
     process.exit(1);
   }
