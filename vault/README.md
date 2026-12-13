@@ -195,30 +195,15 @@ When you download a set, the app automatically:
 
 ## Database Schema
 
-### CardSet
-- `code`: Set code (e.g., "tla" for Avatar: The Last Airbender)
-- `name`: Full set name
-- `released_at`: Release date
-- `card_count`: Total cards in set
-- `scryfall_uri`: Link to Scryfall
+The current schema is in [`db/schema.rb`](./db/schema.rb). The main tables:
 
-### Card
-- `card_set_id`: Reference to CardSet
-- `name`: Card name
-- `mana_cost`: Mana cost (e.g., "{2}{U}{R}")
-- `type_line`: Card type and subtype
-- `oracle_text`: Card abilities/text
-- `rarity`: Card rarity (common, uncommon, rare, mythic)
-- `scryfall_id`: Unique Scryfall identifier
-- `image_uris`: JSON field with remote card image URLs (for fallback)
-- `image_path`: Local path to downloaded card image (e.g., `card_images/[scryfall-id].jpg`)
-- `collector_number`: Card number within set
-
-### CollectionCard
-- `card_id`: Reference to Card
-- `quantity`: Number of copies owned
-- `page_number`: Binder page location
-- `notes`: Custom notes
+| Table              | Holds                                                                                   |
+|--------------------|-----------------------------------------------------------------------------------------|
+| `card_sets`        | One row per set: code, name, release date, download status, binder layout               |
+| `cards`            | One row per card: Scryfall data, front and back image paths, foil and non-foil flags    |
+| `collection_cards` | What you own of a card: regular and foil quantities, binder page, notes                 |
+| `users`            | Accounts: username, password digest, session token                                      |
+| `settings`         | Values saved on the Settings page, such as API keys (encrypted)                         |
 
 ## Chat Assistant
 
@@ -314,7 +299,7 @@ The import will automatically download any missing sets from Scryfall.
 
 ## Testing
 
-This project has comprehensive test coverage with automated tests covering models, requests, services, and features.
+Automated tests cover models, requests, services, channels, MCP tools and browser features.
 
 ### Run All Tests
 ```bash
@@ -346,17 +331,9 @@ bundle exec rspec spec/mcp
 bundle exec cucumber features/binder_view.feature
 bundle exec cucumber features/card_search.feature
 bundle exec cucumber features/delver_import.feature
-
-# With coverage report
-COVERAGE=true bundle exec rspec
 ```
 
-### Test Coverage
-- **Models**: User, CardSet, Card, CollectionCard
-- **Requests**: Authentication, CardSets, Chat, API v1 (Stats, Sets, Cards)
-- **Services**: ChatService, ScryfallService
-- **MCP Tools**: All 7 collection management tools
-- **Features**: Binder view, card search, Delver import
+Specs are in `spec/` and Cucumber features in `features/`.
 
 ## Development
 
@@ -376,7 +353,7 @@ bin/bundler-audit
 ### Rails 8.1 Modern Stack
 - **Frontend**: Hotwire (Turbo 2.0 + Stimulus 1.3) for fast, responsive UI without SPAs
 - **Real-time**: ActionCable with Turbo Streams for live progress updates
-- **Caching**: Fragment caching with HTTP cache headers (24h for completed sets, 0s for downloading)
+- **Caching**: Card images are served with a one-year `Cache-Control` header
 - **Background Jobs**: Sidekiq for asynchronous image downloads
 - **Database**: SQLite3 for simplicity and offline capability
 - **Authentication**: bcrypt for secure password hashing
@@ -385,7 +362,10 @@ bin/bundler-audit
 - Custom auth implementation (no Devise needed for this simple case)
 - Sessions stored in encrypted Rails session cookie
 - Password hashing with bcrypt
-- Email validation with RFC standard regex
+- Username validation (3-30 characters, unique)
+- Login attempts are limited per client address by `LoginThrottle`: 5 attempts, then a 15-minute lockout (counters in Redis in production)
+- Logging out ends every session of the user, including open websocket connections
+- Sign-up closes once an account exists and can require a token (`DECK_VAULT_SIGN_UP_TOKEN`)
 - Protected routes with `authenticate_user` before_action
 - Automatic redirect to login for unauthenticated access
 
@@ -399,7 +379,6 @@ Scryfall API integration for card data:
 ### Code Quality
 - Automated tests (RSpec with FactoryBot, plus Cucumber features)
 - shoulda-matchers for model testing
-- 100% test coverage for critical paths
 - RuboCop Omakase Rails style guide compliance
 
 ## License

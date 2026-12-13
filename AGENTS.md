@@ -97,9 +97,6 @@ bundle exec rspec spec/requests/auth_spec.rb     # Authentication tests only
 # Run with detailed output
 bundle exec rspec --format documentation
 
-# With coverage report
-COVERAGE=true bundle exec rspec
-
 # Run single test file
 bundle exec rspec spec/models/user_spec.rb
 
@@ -280,7 +277,7 @@ rescue ActiveRecord::RecordNotFound
 #### Testing with RSpec
 - Test file mirrors source: `app/models/card.rb` → `spec/models/card_spec.rb`
 - Use FactoryBot factories for test data: `create(:card), build(:user)`
-- Use shoulda-matchers for model testing: `validate_presence_of(:email)`
+- Use shoulda-matchers for model testing: `validate_presence_of(:username)`
 - Descriptive test names: `'returns 0 when card_count is zero'`
 - Happy path, sad path, and edge case coverage
 - Request tests should login users: create user and POST to login route first
@@ -290,7 +287,7 @@ rescue ActiveRecord::RecordNotFound
 - Gem versions are pinned exactly in `vault/Gemfile` (e.g. `gem "rails", "8.1.4.1"`); update the pin and `Gemfile.lock` together
 - Group gems by environment: `group :development, :test do`
 - Use `bundle update` sparingly, prefer `bundle install`
-- Check compatibility before upgrading: `connection_pool ~> 2.3` (verified with Sidekiq 7.1)
+- Check compatibility before upgrading: Sidekiq 8 needs `connection_pool` 3.x (pinned `3.0.3`)
 
 ### Project-Specific Patterns
 
@@ -301,7 +298,10 @@ rescue ActiveRecord::RecordNotFound
 - `RegistrationsController` handles signup
 - Routes: GET/POST `/login`, GET/POST `/sign_up`, DELETE `/logout`
 - User model: `has_secure_password`, username validation
-- Session stored in encrypted Rails cookie
+- Session stored in encrypted Rails cookie, tied to the user's `session_token`; logout replaces the token, which ends every session of the user
+- `LoginThrottle` limits login attempts per client address (5 attempts, then a 15-minute lockout; Redis in production, memory otherwise)
+- Sign-up is open for the first account only, unless `ALLOW_SIGN_UP=true`; the form asks for `DECK_VAULT_SIGN_UP_TOKEN` when it is set
+- Action Cable connections require a logged-in session (`ApplicationCable::Connection`)
 - Test helper: Login users in request specs with `post login_path, params: { username:, password: }`
 
 #### Chat Feature (Claude AI)
@@ -315,6 +315,8 @@ The app includes an AI chat assistant powered by Claude for natural language col
 ANTHROPIC_API_KEY=sk-ant-...
 ```
 The key can also be saved on the Settings page, which is checked before the env var. The service uses the official `anthropic` gem (`Anthropic::Client`).
+
+The model comes from the Settings page or the `CHAT_MODEL` env var; the default is `claude-opus-5-5`. The list of models comes from the Anthropic API, with `FALLBACK_MODELS` in `AnthropicModelsService` used when it cannot be fetched.
 
 **Routes:** `GET /chat`, `POST /chat`
 

@@ -39,5 +39,7 @@ bundle exec rspec spec/requests/  # Request specs only
 bin/rubocop -A             # Auto-fix
 ```
 
+From the repo root, `make help` lists every task (`make test`, `make lint`, `make prod-up`, ...).
+
 ### Commit Convention
 Prefix commits with project: `[vault] Add feature description`
