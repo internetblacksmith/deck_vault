@@ -253,6 +253,7 @@ rescue ActiveRecord::RecordNotFound
   validates :code, uniqueness: true
   validates :quantity, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: MAX_COPIES }
   ```
+- Back every `uniqueness` validation with a unique index: the validation alone lets two simultaneous requests both save
 - Use enums for status fields: `enum :download_status, { pending: "pending", ... }`
 
 #### API Integration
@@ -408,6 +409,7 @@ bundle exec cucumber features/delver_import.feature
 
 #### Background Jobs
 - Queue from the service or the controller: `DownloadCardImagesJob.perform_later(card_id)`
+- Never call Scryfall once per card inside a request. To retry images long after a set was downloaded, queue with `refresh_addresses: true`; the job then asks Scryfall for the card's current image addresses first
 - Progress tracking: update `card_set.images_downloaded` and `download_status`; the set page reads its figures from `ImageDownloadProgress`
 - Ensure idempotence: check `image_path.present?` before downloading
 

@@ -334,12 +334,12 @@ You can add Sidekiq Web for a visual dashboard:
 Edit `config/sidekiq.yml`:
 
 ```yaml
-development:
-  :max_concurrency: 5   # Lower = fewer simultaneous downloads
-  
-production:
-  :max_concurrency: 25  # Higher = more downloads in parallel
+:concurrency: 5   # job threads, so up to 5 images download at once
 ```
+
+Every job thread needs its own database connection. To go above 5, also set
+`RAILS_MAX_THREADS` to at least the same number for the Sidekiq process: it
+sizes the connection pool in `config/database.yml`.
 
 ## Troubleshooting
 
