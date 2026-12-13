@@ -1,45 +1,43 @@
 /* Simple Dark Theme */
 html, body {
-  background: #111 !important;
-  color: #eee !important;
+  background: #111;
+  color: #eee;
 }
 
-a { color: #6cf !important; }
-a:hover { color: #9df !important; }
+a { color: #6cf; }
+a:hover { color: #9df; }
 
 input, select, textarea {
-  background: #222 !important;
-  color: #eee !important;
-  border: 1px solid #444 !important;
+  background: #222;
+  color: #eee;
+  border: 1px solid #444;
   border-radius: 4px;
   padding: 8px 12px;
 }
 
+/* The focus state must show whatever border a field was given */
 input:focus, select:focus, textarea:focus {
   outline: none !important;
   border-color: #6cf !important;
 }
 
 button, .btn {
-  background: #333 !important;
-  color: #eee !important;
+  background: #333;
+  color: #eee;
   border: none;
   border-radius: 4px;
   padding: 8px 16px;
   cursor: pointer;
 }
 
+/* Lightens a button of any colour */
 button:hover, .btn:hover {
-  background: #444 !important;
+  filter: brightness(1.2);
 }
 
 .btn-primary {
-  background: #29f !important;
-  color: #fff !important;
-}
-
-.btn-primary:hover {
-  background: #18e !important;
+  background: #29f;
+  color: #fff;
 }
 
 table {
