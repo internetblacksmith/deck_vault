@@ -50,6 +50,7 @@ docker-compose up
 cd vault
 bundle install
 bin/rails db:create db:migrate
+docker compose up -d redis   # background jobs need Redis
 bin/dev
 ```
 

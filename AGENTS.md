@@ -145,29 +145,15 @@ bin/brakeman
 
 ### Development Workflow
 
-#### Option 1: Simple Development (Rails + CSS)
 ```bash
+# Terminal 1: Redis, needed by Sidekiq (from the repo root)
+docker compose up -d redis
+
+# Terminal 2: Rails + Tailwind watcher + Sidekiq (from vault/)
 bin/dev
 ```
-Just Rails server with automatic Tailwind CSS rebuilding. No background jobs.
 
-#### Option 2: Full Stack with Separate Redis Terminal
-```bash
-# Terminal 1: Redis (required for Sidekiq) - from repo root
-docker-compose up redis
-
-# Terminal 2: Rails + CSS + Sidekiq (from vault/)
-bin/dev --sidekiq
-```
-
-#### Option 3: Integrated Full Stack
-```bash
-# Terminal 1: Redis (from repo root)
-docker-compose up redis
-
-# Terminal 2: All services (from vault/)
-bin/dev --redis
-```
+`bin/dev` starts the processes in `vault/Procfile.dev`. From the repo root, `make vault-redis` and `make vault-server` do the same.
 
 #### Shutdown
 ```bash
