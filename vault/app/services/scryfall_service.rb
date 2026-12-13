@@ -131,6 +131,20 @@ class ScryfallService
     [ nil, nil ]
   end
 
+  # Fetches a card from Scryfall again and stores its current image
+  # addresses, front and back. Addresses the card already has are kept when
+  # Scryfall does not return one. Returns false when the request fails.
+  def self.refresh_card_images(card)
+    response = HTTParty.get("#{BASE_URL}/cards/#{card.scryfall_id}", headers: HEADERS)
+    return false unless response.success?
+
+    front_uris, back_uris = extract_image_uris(response.parsed_response)
+    card.update(
+      image_uris: front_uris.present? ? front_uris.to_json : card.image_uris,
+      back_image_uris: back_uris.present? ? back_uris.to_json : card.back_image_uris
+    )
+  end
+
   # Download card image and return local path
   # card_data comes from Card#to_image_hash (symbol keys) or raw Scryfall API (string keys)
   # suffix: optional suffix for filename (e.g., "_back" for back face of DFCs)
