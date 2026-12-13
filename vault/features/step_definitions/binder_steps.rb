@@ -162,13 +162,18 @@ When('I click the flip button on {string}') do |card_name|
 end
 
 Then('the card image should show the back face') do
-  # The flip button should have changed state (highlighted background)
   within(@current_card_container) do
-    flip_button = find('button[data-action="click->binder-card#flipCard"]')
-    # After clicking, the button background should change to indicate back face is showing
-    # Could be rgb or # format depending on browser
-    style = flip_button[:style] || ''
-    expect(style).to match(/background.*#2864b4|background.*rgb\(40,\s*100,\s*180/)
+    # The flip button records which face is showing and is highlighted for the back
+    flip_button = find('button[data-action="click->binder-card#flipCard"][data-showing="back"]')
+    # The colour fades in over 0.2s, so give it time to arrive
+    colour = nil
+    10.times do
+      colour = page.evaluate_script("getComputedStyle(arguments[0]).backgroundColor", flip_button)
+      break if colour == "rgb(40, 100, 180)"
+
+      sleep 0.1
+    end
+    expect(colour).to eq("rgb(40, 100, 180)")
   end
 end
 

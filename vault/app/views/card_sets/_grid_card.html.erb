@@ -30,9 +30,7 @@
       <% if is_dfc %>
         <button data-action="click->grid-card-flip#flipCard"
                 data-grid-card-flip-target="flipButton"
-                class="absolute top-1.5 left-1.5 w-7 h-7 rounded-sm bg-[rgba(0,0,0,0.75)] border-none text-white text-[14px] cursor-pointer flex items-center justify-center [transition:background_0.2s]"
-                onmouseover="this.style.background='rgba(0,0,0,0.9)'"
-                onmouseout="this.style.background=this.dataset.showing === 'back' ? 'rgba(40,100,180,0.85)' : 'rgba(0,0,0,0.75)'"
+                class="absolute top-1.5 left-1.5 w-7 h-7 rounded-sm bg-[rgba(0,0,0,0.75)] data-[showing=back]:bg-[rgba(40,100,180,0.85)] hover:bg-[rgba(0,0,0,0.9)] data-[showing=back]:hover:bg-[rgba(0,0,0,0.9)] border-none text-white text-[14px] cursor-pointer flex items-center justify-center [transition:background_0.2s]"
                 title="Flip card"
                 data-showing="front">
           &#8644;
