@@ -46,7 +46,7 @@
        <% if is_dfc %>
          <button data-action="click->binder-card#flipCard"
                  data-binder-card-target="flipButton"
-                 class="w-5.5 h-5.5 rounded-[3px] bg-[#333] data-[showing=back]:bg-[#2864b4] hover:bg-[#444] data-[showing=back]:hover:bg-[#444] border border-[#444] text-white text-[12px] cursor-pointer flex items-center justify-center [transition:background_0.2s]"
+                 class="w-5.5 h-5.5 rounded-[3px] bg-ash-800 data-[showing=back]:bg-[#2864b4] hover:bg-ash-700 data-[showing=back]:hover:bg-ash-700 border border-ash-700 text-white text-[12px] cursor-pointer flex items-center justify-center [transition:background_0.2s]"
                  title="Flip card (double-faced)"
                  data-showing="front">
            &#8644;
@@ -55,7 +55,7 @@
        <% if needs_placement %>
          <button data-action="click->binder-card#markPlaced"
                  data-binder-card-target="newBadge"
-                 class="py-px px-1.5 rounded-[3px] bg-[#d4a017] hover:bg-[#e0b000] hover:scale-105 text-[#1a1a1a] text-[9px] font-bold border border-[#b8860b] cursor-pointer [transition:all_0.2s]"
+                 class="py-px px-1.5 rounded-[3px] bg-[#d4a017] hover:bg-[#e0b000] hover:scale-105 text-ash-900 text-[9px] font-bold border border-[#b8860b] cursor-pointer [transition:all_0.2s]"
                  title="Click to mark as placed in binder">
            NEW
          </button>
@@ -81,7 +81,7 @@
     <!-- Right: Edit button -->
     <button data-action="click->binder-card#toggleEditor"
             data-binder-card-target="editButton"
-            class="w-5.5 h-5.5 rounded-[3px] bg-[#333] hover:bg-[#444] border border-[#444] text-white text-[11px] cursor-pointer flex items-center justify-center [transition:background_0.2s]"
+            class="w-5.5 h-5.5 rounded-[3px] bg-ash-800 hover:bg-ash-700 border border-ash-700 text-white text-[11px] cursor-pointer flex items-center justify-center [transition:background_0.2s]"
             title="Edit quantities">
       &#9881;
     </button>
@@ -92,7 +92,7 @@
     
     <!-- Card Image -->
     <div data-binder-card-target="front"
-         class="binder-card-front absolute inset-0 rounded-sm overflow-hidden bg-[#222]">
+         class="binder-card-front absolute inset-0 rounded-sm overflow-hidden bg-ash-850">
       <img data-controller="image-fallback"
            data-action="error->image-fallback#show"
            data-binder-card-target="cardImage"
@@ -105,7 +105,7 @@
     <div class="absolute bottom-1 left-1 bg-[rgba(0,0,0,0.9)] text-white py-[3px] px-[7px] rounded-[3px] text-[10px] font-medium">
       <%= formatted_collector_number(card.collector_number, card_set.code) %>
     </div>
-    <div class="absolute bottom-1 right-1 bg-[rgba(0,0,0,0.75)] text-[#999] py-[3px] px-1.5 rounded-[3px] text-[9px]">
+    <div class="absolute bottom-1 right-1 bg-[rgba(0,0,0,0.75)] text-ash-350 py-[3px] px-1.5 rounded-[3px] text-[9px]">
       #<%= position %>
     </div>
     
@@ -124,18 +124,18 @@
         <%= card.name %>
       </div>
       
-      <div class="text-[#666] text-[9px] text-center mb-2.5">
+      <div class="text-ash-500 text-[9px] text-center mb-2.5">
         <%= formatted_collector_number(card.collector_number, card_set.code) %>
       </div>
       
       <!-- Quantity Input -->
       <div class="mb-1.5">
-        <label class="block text-[#888] text-[9px] mb-[3px]">Regular</label>
+        <label class="block text-ash-400 text-[9px] mb-[3px]">Regular</label>
         <input type="number" min="0" 
                data-binder-card-target="quantity"
                data-action="change->binder-card#save"
                value="<%= quantity %>"
-               class="w-full bg-[#222] text-white border border-[#444] p-1.5 rounded-sm text-center text-[14px] box-border">
+               class="w-full bg-ash-850 text-white border border-ash-700 p-1.5 rounded-sm text-center text-[14px] box-border">
       </div>
       
       <!-- Foil Input -->
@@ -145,7 +145,7 @@
                data-binder-card-target="foilQuantity"
                data-action="change->binder-card#save"
                value="<%= foil_quantity %>"
-               class="w-full [background:linear-gradient(135deg,_#2a2a3a_0%,_#1a1a2a_100%)] text-white border border-[#555] p-1.5 rounded-sm text-center text-[14px] box-border">
+               class="w-full [background:linear-gradient(135deg,_#2a2a3a_0%,_#1a1a2a_100%)] text-white border border-ash-600 p-1.5 rounded-sm text-center text-[14px] box-border">
       </div>
     </div>
   </div>

@@ -273,6 +273,7 @@ rescue ActiveRecord::RecordNotFound
 
 #### Views
 - Style with Tailwind utility classes. The app's own CSS lives in `vault/app/assets/tailwind/`: `application.css` imports `base`, `layout`, `card_sets_index`, `chat` and `binder` into the `components` layer, so a utility class overrides them
+- Use the named colours from the `@theme` block in `application.css`: the grey scale `ash-950` (darkest) to `ash-100`, and `accent`. Write `bg-ash-800`, not `bg-[#333]`; in a stylesheet write `var(--color-ash-800)`. Colours used once or twice (status greens, foil purple) are still hex values
 - Use an inline `style` only for a value computed from data (a colour, a width), and for `display:none` on a panel that JavaScript opens (the controllers read `element.style.display`)
 - No `<style>` elements in views, except the mailer layout
 - Escape every outside value that JavaScript writes into HTML (`escapeHtml` in `set_filter_controller.js`)

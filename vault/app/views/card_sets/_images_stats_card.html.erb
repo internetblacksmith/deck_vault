@@ -7,10 +7,10 @@
 
 <% if as_td %>
   <!-- Table cell mode for stats table -->
-  <td class="bg-[#1a1a1a] py-3 px-4 text-center">
+  <td class="bg-ash-900 py-3 px-4 text-center">
     <div class="text-[18px] font-semibold text-white"><%= progress.downloaded %>/<%= progress.total %></div>
     <% if progress.downloading? %>
-      <div class="bg-[#333] h-[3px] rounded-xs overflow-hidden my-1 mx-0">
+      <div class="bg-ash-800 h-[3px] rounded-xs overflow-hidden my-1 mx-0">
         <div class="h-full [transition:width_0.3s]" style="background:<%= pct_color %>;width:<%= progress.percent %>%;"></div>
       </div>
       <div class="text-[12px]" style="color:<%= pct_color %>"><%= progress.percent %>%</div>
@@ -28,10 +28,10 @@
   </td>
 <% elsif compact %>
   <!-- Compact mode for grid layout -->
-  <div class="bg-[#1a1a1a] py-3 px-4 text-center">
+  <div class="bg-ash-900 py-3 px-4 text-center">
     <div class="text-[18px] font-semibold text-white"><%= progress.downloaded %>/<%= progress.total %></div>
     <% if progress.downloading? %>
-      <div class="bg-[#333] h-[3px] rounded-xs overflow-hidden my-1 mx-0">
+      <div class="bg-ash-800 h-[3px] rounded-xs overflow-hidden my-1 mx-0">
         <div class="h-full [transition:width_0.3s]" style="background:<%= pct_color %>;width:<%= progress.percent %>%;"></div>
       </div>
       <div class="text-[12px]" style="color:<%= pct_color %>"><%= progress.percent %>%</div>
@@ -49,13 +49,13 @@
   </div>
 <% else %>
   <!-- Standard mode for standalone card -->
-  <div class="bg-[#1a1a1a] p-4 rounded-md">
-    <div class="text-[#888] text-[13px]">Images</div>
+  <div class="bg-ash-900 p-4 rounded-md">
+    <div class="text-ash-400 text-[13px]">Images</div>
     <div class="text-[24px] font-semibold text-white">
       <%= progress.downloaded %>/<%= progress.total %>
     </div>
     <% if progress.downloading? %>
-      <div class="bg-[#333] h-1 rounded-xs overflow-hidden mt-1">
+      <div class="bg-ash-800 h-1 rounded-xs overflow-hidden mt-1">
         <div class="h-full [transition:width_0.3s]" style="background:<%= pct_color %>;width:<%= progress.percent %>%;"></div>
       </div>
       <div class="text-[13px] mt-1" style="color:<%= pct_color %>"><%= progress.percent %>%</div>

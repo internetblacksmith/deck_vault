@@ -1,6 +1,6 @@
 <div class="max-w-[360px] my-20 mx-auto">
   <h1 class="text-[24px] font-semibold mb-2 text-white">Create Account</h1>
-  <p class="text-[#888] mb-6">Start managing your MTG collection</p>
+  <p class="text-ash-400 mb-6">Start managing your MTG collection</p>
 
   <% if @user.errors.any? %>
     <div class="bg-[#3a1a1a] border border-[#5a2a2a] text-[#f88] p-3 rounded-sm mb-4 text-[14px]">
@@ -16,33 +16,33 @@
 
     <% if User.sign_up_token %>
       <div class="mb-4">
-        <label for="sign_up_token" class="block text-[#aaa] text-[14px] mb-1.5">Sign-up token</label>
-        <input type="password" id="sign_up_token" name="sign_up_token" value="<%= params[:sign_up_token] %>" required autocomplete="off" class="w-full bg-[#222] text-[#eee] border border-[#444] py-2.5 px-3 rounded-sm">
-        <div class="text-[#777] text-[12px] mt-1">DECK_VAULT_SIGN_UP_TOKEN from the server's configuration</div>
+        <label for="sign_up_token" class="block text-ash-300 text-[14px] mb-1.5">Sign-up token</label>
+        <input type="password" id="sign_up_token" name="sign_up_token" value="<%= params[:sign_up_token] %>" required autocomplete="off" class="w-full bg-ash-850 text-ash-100 border border-ash-700 py-2.5 px-3 rounded-sm">
+        <div class="text-ash-450 text-[12px] mt-1">DECK_VAULT_SIGN_UP_TOKEN from the server's configuration</div>
       </div>
     <% end %>
 
     <div class="mb-4">
-      <label class="block text-[#aaa] text-[14px] mb-1.5">Username</label>
-      <input type="text" name="user[username]" value="<%= @user.username %>" required autofocus class="w-full bg-[#222] text-[#eee] border border-[#444] py-2.5 px-3 rounded-sm">
+      <label class="block text-ash-300 text-[14px] mb-1.5">Username</label>
+      <input type="text" name="user[username]" value="<%= @user.username %>" required autofocus class="w-full bg-ash-850 text-ash-100 border border-ash-700 py-2.5 px-3 rounded-sm">
     </div>
 
     <div class="mb-4">
-      <label class="block text-[#aaa] text-[14px] mb-1.5">Password</label>
-      <input type="password" name="user[password]" required class="w-full bg-[#222] text-[#eee] border border-[#444] py-2.5 px-3 rounded-sm">
+      <label class="block text-ash-300 text-[14px] mb-1.5">Password</label>
+      <input type="password" name="user[password]" required class="w-full bg-ash-850 text-ash-100 border border-ash-700 py-2.5 px-3 rounded-sm">
     </div>
 
     <div class="mb-6">
-      <label class="block text-[#aaa] text-[14px] mb-1.5">Confirm Password</label>
-      <input type="password" name="user[password_confirmation]" required class="w-full bg-[#222] text-[#eee] border border-[#444] py-2.5 px-3 rounded-sm">
+      <label class="block text-ash-300 text-[14px] mb-1.5">Confirm Password</label>
+      <input type="password" name="user[password_confirmation]" required class="w-full bg-ash-850 text-ash-100 border border-ash-700 py-2.5 px-3 rounded-sm">
     </div>
 
-    <button type="submit" class="w-full bg-[#29f] text-white border-none p-3 rounded-sm font-medium cursor-pointer">
+    <button type="submit" class="w-full bg-accent text-white border-none p-3 rounded-sm font-medium cursor-pointer">
       Create Account
     </button>
   </form>
 
-  <p class="text-center mt-6 text-[#888]">
+  <p class="text-center mt-6 text-ash-400">
     Have an account? <a href="<%= login_path %>" class="text-[#6cf]">Sign in</a>
   </p>
 </div>
