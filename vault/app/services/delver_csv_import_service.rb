@@ -23,6 +23,31 @@ class DelverCsvImportService
 
   Result = Struct.new(:success?, :imported, :foils_imported, :skipped, :errors, :missing_sets, :downloaded_sets, keyword_init: true)
 
+  # The totals of several files imported together
+  Batch = Struct.new(:imported, :foils_imported, :skipped, :errors, :downloaded_sets, :missing_sets, keyword_init: true) do
+    def cards_affected = imported + foils_imported
+    def anything_done? = imported.positive? || foils_imported.positive? || skipped.positive?
+  end
+
+  # Imports the text of several CSV files and adds up the results. The
+  # errors of a file are kept only when nothing in it could be imported.
+  def self.import_files(contents, mode: :add)
+    batch = Batch.new(imported: 0, foils_imported: 0, skipped: 0, errors: [], downloaded_sets: [], missing_sets: Set.new)
+
+    contents.each do |content|
+      result = new(content.dup.force_encoding("UTF-8").scrub, mode: mode).import
+      next batch.errors.concat(result.errors) unless result.success?
+
+      batch.imported += result.imported
+      batch.foils_imported += result.foils_imported
+      batch.skipped += result.skipped
+      batch.downloaded_sets.concat(result.downloaded_sets)
+      batch.missing_sets.merge(result.missing_sets)
+    end
+
+    batch
+  end
+
   def initialize(csv_content, mode: :add)
     @csv_content = csv_content
     @mode = MODES.include?(mode&.to_sym) ? mode.to_sym : :add
