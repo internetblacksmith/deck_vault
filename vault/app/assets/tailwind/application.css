@@ -1,7 +1,12 @@
 @import "tailwindcss";
 
-@import "./base.css";
-@import "./layout.css";
-@import "./card_sets_index.css";
-@import "./chat.css";
-@import "./binder.css";
+/*
+ * The app's own rules go in the components layer, so a Tailwind utility
+ * class on an element overrides them. They share one layer because their
+ * order matters: later files override earlier ones.
+ */
+@import "./base.css" layer(components);
+@import "./layout.css" layer(components);
+@import "./card_sets_index.css" layer(components);
+@import "./chat.css" layer(components);
+@import "./binder.css" layer(components);
