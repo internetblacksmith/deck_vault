@@ -1,28 +1,28 @@
-<div style="max-width:360px;margin:80px auto;">
-  <h1 style="font-size:24px;font-weight:600;margin-bottom:8px;color:#fff;">Sign in</h1>
-  <p style="color:#888;margin-bottom:24px;">Welcome back to Deck Vault</p>
+<div class="max-w-[360px] my-20 mx-auto">
+  <h1 class="text-[24px] font-semibold mb-2 text-white">Sign in</h1>
+  <p class="text-[#888] mb-6">Welcome back to Deck Vault</p>
 
   <form action="<%= login_path %>" method="post">
     <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
 
-    <div style="margin-bottom:16px;">
-      <label style="display:block;color:#aaa;font-size:14px;margin-bottom:6px;">Username</label>
-      <input type="text" name="username" required autofocus style="width:100%;background:#222;color:#eee;border:1px solid #444;padding:10px 12px;border-radius:4px;">
+    <div class="mb-4">
+      <label class="block text-[#aaa] text-[14px] mb-1.5">Username</label>
+      <input type="text" name="username" required autofocus class="w-full bg-[#222] text-[#eee] border border-[#444] py-2.5 px-3 rounded-sm">
     </div>
 
-    <div style="margin-bottom:24px;">
-      <label style="display:block;color:#aaa;font-size:14px;margin-bottom:6px;">Password</label>
-      <input type="password" name="password" required style="width:100%;background:#222;color:#eee;border:1px solid #444;padding:10px 12px;border-radius:4px;">
+    <div class="mb-6">
+      <label class="block text-[#aaa] text-[14px] mb-1.5">Password</label>
+      <input type="password" name="password" required class="w-full bg-[#222] text-[#eee] border border-[#444] py-2.5 px-3 rounded-sm">
     </div>
 
-    <button type="submit" style="width:100%;background:#29f;color:#fff;border:none;padding:12px;border-radius:4px;font-weight:500;cursor:pointer;">
+    <button type="submit" class="w-full bg-[#29f] text-white border-none p-3 rounded-sm font-medium cursor-pointer">
       Sign in
     </button>
   </form>
 
   <% if User.sign_up_open? %>
-    <p style="text-align:center;margin-top:24px;color:#888;">
-      No account? <a href="<%= sign_up_path %>" style="color:#6cf;">Sign up</a>
+    <p class="text-center mt-6 text-[#888]">
+      No account? <a href="<%= sign_up_path %>" class="text-[#6cf]">Sign up</a>
     </p>
   <% end %>
 </div>
