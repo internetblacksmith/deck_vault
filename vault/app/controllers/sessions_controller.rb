@@ -24,12 +24,19 @@ class SessionsController < ApplicationController
   end
 
   def destroy
-    current_user&.regenerate_session_token
+    log_out_everywhere(current_user) if current_user
     reset_session
     redirect_to login_path, notice: "Logged out successfully"
   end
 
   private
+
+  # Ends every session of the user: cookies stop working because the token
+  # changes, and websockets that are already open are closed.
+  def log_out_everywhere(user)
+    user.regenerate_session_token
+    ActionCable.server.remote_connections.where(current_user: user).disconnect(reconnect: false)
+  end
 
   def too_many_attempts_message
     "Too many login attempts. Please try again in #{LoginThrottle::LOCKOUT.in_minutes.to_i} minutes."

@@ -389,6 +389,13 @@ RSpec.describe 'Authentication', type: :request do
       expect(response).to redirect_to(login_path)
     end
 
+    it 'closes the open websockets of the user on logout' do
+      log_in
+
+      expect { delete logout_path }
+        .to have_broadcasted_to("action_cable/#{user.to_gid_param}").with(type: 'disconnect', reconnect: false)
+    end
+
     it 'lets the user log in again after logout' do
       log_in
       delete logout_path
