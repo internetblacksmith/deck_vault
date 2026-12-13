@@ -360,4 +360,40 @@ RSpec.describe CardSet, type: :model do
       end
     end
   end
+
+  describe "binder layout validations" do
+    let(:card_set) { build(:card_set) }
+
+    it "accepts a grid from 1 to 6 rows and columns" do
+      card_set.assign_attributes(binder_rows: 1, binder_columns: 6)
+
+      expect(card_set).to be_valid
+    end
+
+    it "rejects a grid with no rows" do
+      card_set.binder_rows = 0
+
+      expect(card_set).not_to be_valid
+      expect(card_set.errors[:binder_rows]).to be_present
+    end
+
+    it "rejects a grid with more than 6 columns" do
+      card_set.binder_columns = 1_000_000
+
+      expect(card_set).not_to be_valid
+      expect(card_set.errors[:binder_columns]).to be_present
+    end
+
+    it "rejects a negative number of pages per binder" do
+      card_set.binder_pages_per_binder = -1
+
+      expect(card_set).not_to be_valid
+    end
+
+    it "accepts no grid and no pages per binder, so the defaults apply" do
+      card_set.assign_attributes(binder_rows: nil, binder_columns: nil, binder_pages_per_binder: nil)
+
+      expect(card_set).to be_valid
+    end
+  end
 end

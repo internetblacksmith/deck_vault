@@ -7,8 +7,13 @@ class CardSet < ApplicationRecord
   belongs_to :parent_set, class_name: "CardSet", primary_key: "code", foreign_key: "parent_set_code", optional: true
   has_many :child_sets, class_name: "CardSet", primary_key: "code", foreign_key: "parent_set_code"
 
+  # Rows and columns a binder page can have
+  BINDER_GRID_SIZES = (1..6)
+
   validates :code, :name, presence: true
   validates :code, uniqueness: true
+  validates :binder_rows, :binder_columns, inclusion: { in: BINDER_GRID_SIZES }, allow_nil: true
+  validates :binder_pages_per_binder, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
 
   # Enable Turbo Streams broadcasting for this model
   # Note: We handle broadcasts manually in DownloadCardImagesJob to pass total_cards

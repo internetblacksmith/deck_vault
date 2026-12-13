@@ -681,7 +681,16 @@ RSpec.describe 'Card Sets', type: :request do
     end
   end
 
-  describe 'PATCH /card_sets/:id/update_binder_settings' do
+  describe 'PATCH /card_sets/:card_set_id/binder_settings' do
+    it 'refuses a grid size the binder cannot show' do
+      card_set = create(:card_set, binder_rows: 3)
+
+      patch card_set_binder_settings_path(card_set), params: { binder_rows: 0 }, as: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(card_set.reload.binder_rows).to eq(3)
+    end
+
     let(:card_set) { create(:card_set) }
 
     context 'with valid parameters' do

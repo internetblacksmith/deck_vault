@@ -458,7 +458,7 @@
           <div class="flex gap-2 items-center">
             <span class="text-[#888] text-[13px]">Rows:</span>
             <select data-binder-settings-target="rows" data-action="change->binder-settings#save" class="bg-[#222] text-[#eee] border border-[#444] py-1.5 px-2.5 rounded-sm cursor-pointer">
-              <% (1..6).each do |n| %>
+              <% CardSet::BINDER_GRID_SIZES.each do |n| %>
                 <option value="<%= n %>" <%= n == @binder_layout.rows ? 'selected' : '' %>><%= n %></option>
               <% end %>
             </select>
@@ -467,7 +467,7 @@
           <div class="flex gap-2 items-center">
             <span class="text-[#888] text-[13px]">Columns:</span>
             <select data-binder-settings-target="columns" data-action="change->binder-settings#save" class="bg-[#222] text-[#eee] border border-[#444] py-1.5 px-2.5 rounded-sm cursor-pointer">
-              <% (1..6).each do |n| %>
+              <% CardSet::BINDER_GRID_SIZES.each do |n| %>
                 <option value="<%= n %>" <%= n == @binder_layout.columns ? 'selected' : '' %>><%= n %></option>
               <% end %>
             </select>
