@@ -1,5 +1,5 @@
 <%
-  # Set defaults for position and cards_per_page if not provided (e.g., from update_card action)
+  # Set defaults for position and cards_per_page if not provided (e.g., from CardSets::CardsController#update)
   position ||= defined?(local_assigns[:position]) ? local_assigns[:position] : nil
   cards_per_page ||= defined?(local_assigns[:cards_per_page]) ? local_assigns[:cards_per_page] : nil
   

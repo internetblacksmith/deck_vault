@@ -47,13 +47,15 @@ Rails.application.routes.draw do
       post :download_set
       get :available_sets
     end
+    resources :cards, only: :update, module: :card_sets do
+      resource :image, only: :create, module: :cards
+    end
+
     member do
-      patch :update_card
       post :retry_images
       post :refresh_cards
       patch :update_binder_settings
       post :import_csv
-      post :download_card_image
       post :clear_placement_markers
     end
   end

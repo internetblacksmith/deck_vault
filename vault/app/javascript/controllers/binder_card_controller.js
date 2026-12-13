@@ -98,7 +98,7 @@ export default class extends Controller {
 
     try {
       const csrfToken = document.querySelector('[name="csrf-token"]')?.content
-      const response = await fetch(`/card_sets/${this.cardSetIdValue}/update_card`, {
+      const response = await fetch(`/card_sets/${this.cardSetIdValue}/cards/${cardId}`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
@@ -106,7 +106,6 @@ export default class extends Controller {
           Accept: "application/json"
         },
         body: JSON.stringify({
-          card_id: cardId,
           quantity: quantity,
           foil_quantity: foilQuantity,
           notes: ""
@@ -220,16 +219,13 @@ export default class extends Controller {
 
     try {
       const csrfToken = document.querySelector('[name="csrf-token"]')?.content
-      const response = await fetch(`/card_sets/${this.cardSetIdValue}/download_card_image`, {
+      const response = await fetch(`/card_sets/${this.cardSetIdValue}/cards/${cardId}/image`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "X-CSRF-Token": csrfToken,
           Accept: "application/json"
         },
-        body: JSON.stringify({
-          card_id: cardId
-        })
       })
 
       if (response.ok) {
@@ -379,7 +375,7 @@ export default class extends Controller {
 
     try {
       const csrfToken = document.querySelector('[name="csrf-token"]')?.content
-      const response = await fetch(`/card_sets/${this.cardSetIdValue}/update_card`, {
+      const response = await fetch(`/card_sets/${this.cardSetIdValue}/cards/${cardId}`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
@@ -387,7 +383,6 @@ export default class extends Controller {
           Accept: "application/json"
         },
         body: JSON.stringify({
-          card_id: cardId,
           clear_needs_placement: true
         })
       })

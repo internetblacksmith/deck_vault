@@ -1,14 +1,9 @@
 # frozen_string_literal: true
 
 class CardSetsController < ApplicationController
-  before_action :set_card_set, only: [ :show, :update_card, :destroy, :retry_images, :refresh_cards, :update_binder_settings, :import_csv, :download_card_image, :clear_placement_markers ]
+  include NotFoundResponse
 
-  rescue_from ActiveRecord::RecordNotFound do |e|
-    respond_to do |format|
-      format.json { render json: { success: false, error: "Record not found" }, status: :not_found }
-      format.html { render file: Rails.root.join("public/404.html"), status: :not_found, layout: false }
-    end
-  end
+  before_action :set_card_set, only: [ :show, :destroy, :retry_images, :refresh_cards, :update_binder_settings, :import_csv, :clear_placement_markers ]
 
   def index
     # Pre-load downloaded sets with all related data (fast, from local DB)
@@ -123,47 +118,6 @@ class CardSetsController < ApplicationController
     end
   end
 
-  def update_card
-    card = @card_set.cards.find(params[:card_id])
-    collection_card = card.collection_card || CollectionCard.new(card: card)
-
-    # Handle clearing needs_placement marker
-    if params[:clear_needs_placement] == true || params[:clear_needs_placement] == "true"
-      collection_card.needs_placement_at = nil
-      if collection_card.save
-        respond_to do |format|
-          format.json { render json: { success: true } }
-          format.html { redirect_to card_set_path(@card_set) }
-        end
-      else
-        respond_to do |format|
-          format.json { render json: { success: false, errors: collection_card.errors.full_messages }, status: :unprocessable_entity }
-        end
-      end
-      return
-    end
-
-    quantity = params[:quantity].to_i
-    foil_quantity = params[:foil_quantity].to_i
-
-    collection_card.quantity = quantity
-    collection_card.foil_quantity = foil_quantity
-    collection_card.notes = params[:notes]
-
-    if collection_card.save
-      # Broadcast via Turbo Streams for real-time updates
-      # The partial determines what gets rendered based on view type
-      render turbo_stream: turbo_stream.replace("card-row-#{card.id}",
-        partial: "card_sets/card_row", locals: { card: card, view_type: @view_type || "table", card_set: @card_set })
-    else
-      render turbo_stream: turbo_stream.replace("card-row-#{card.id}",
-        partial: "card_sets/error", locals: { errors: collection_card.errors }), status: :unprocessable_entity
-    end
-   rescue ActiveRecord::RecordNotFound
-     render turbo_stream: turbo_stream.replace("card-row-#{params[:card_id]}",
-       partial: "card_sets/error", locals: { errors: "Card not found" }), status: :not_found
-   end
-
   def destroy
     set_name = @card_set.name
     # Eager load cards and collection_cards to avoid strict loading violation when dependent: :destroy runs
@@ -228,44 +182,6 @@ class CardSetsController < ApplicationController
         format.json { render json: { success: true, added: result[:added], updated: result[:updated], images_queued: result[:images_queued], message: message } }
         format.html { redirect_to card_set_path(@card_set), notice: message }
       end
-    end
-  end
-
-  def download_card_image
-    card_id = params[:card_id]
-    card = @card_set.cards.find_by(id: card_id)
-
-    unless card
-      respond_to do |format|
-        format.json { render json: { success: false, error: "Card not found" }, status: :not_found }
-      end
-      return
-    end
-
-    if card.image_path.present?
-      respond_to do |format|
-        format.json { render json: { success: true, message: "Image already downloaded", image_path: card.image_path } }
-      end
-      return
-    end
-
-    # Refresh image_uris from Scryfall API first (in case they changed)
-    response = HTTParty.get("https://api.scryfall.com/cards/#{card.scryfall_id}")
-    if response.success?
-      front_uris, back_uris = ScryfallService.extract_image_uris(response.parsed_response)
-      # Update both in a single transaction
-      card.update(
-        image_uris: front_uris.present? ? front_uris.to_json : card.image_uris,
-        back_image_uris: back_uris.present? ? back_uris.to_json : card.back_image_uris
-      )
-    end
-
-    # Queue the download job with a small delay to avoid SQLite race condition
-    # This ensures the transaction is fully committed before Sidekiq picks it up
-    DownloadCardImagesJob.set(wait: 1.second).perform_later(card.id)
-
-    respond_to do |format|
-      format.json { render json: { success: true, message: "Image download queued for #{card.name}" } }
     end
   end
 
