@@ -396,4 +396,13 @@ RSpec.describe CardSet, type: :model do
       expect(card_set).to be_valid
     end
   end
+
+  describe 'database constraints' do
+    it 'refuses a second set with the same code even when validation is skipped' do
+      create(:card_set, code: 'dup')
+
+      expect { build(:card_set, code: 'dup').save(validate: false) }
+        .to raise_error(ActiveRecord::RecordNotUnique)
+    end
+  end
 end
