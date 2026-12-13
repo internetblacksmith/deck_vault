@@ -37,10 +37,11 @@ Rails.application.routes.draw do
   post "collection/preview_delver_csv", to: "collection_imports#preview_delver_csv", as: :preview_delver_csv
 
   # Collection exports
-  get "collection/export", to: "collection_exports#export_collection", as: :export_collection
-  get "collection/export_showcase", to: "collection_exports#export_showcase", as: :export_showcase
-  get "collection/export_duplicates", to: "collection_exports#export_duplicates", as: :export_duplicates
-  post "collection/publish_to_gist", to: "collection_exports#publish_to_gist", as: :publish_to_gist
+  namespace :collection do
+    resource :backup, only: :show
+    resource :showcase, only: [ :show, :create ]
+    resource :duplicates, only: :show
+  end
 
   resources :available_sets, only: :index
 

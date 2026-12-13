@@ -106,7 +106,7 @@
       <!-- Backup/Restore Controls -->
       <div class="backup-controls" data-controller="backup">
         <div class="backup-buttons">
-          <a href="<%= export_collection_path %>" class="backup-btn backup-btn--export" title="Download your collection as a JSON backup file. Use this to save your data or transfer to another device.">
+          <a href="<%= collection_backup_path %>" class="backup-btn backup-btn--export" title="Download your collection as a JSON backup file. Use this to save your data or transfer to another device.">
             Export Backup
           </a>
           <button type="button" data-action="click->backup#toggleImport" class="backup-btn backup-btn--import" title="Restore collection from a previously exported JSON backup file.">
@@ -115,7 +115,7 @@
           <button type="button" data-action="click->backup#toggleDelver" class="backup-btn backup-btn--delver" title="Import cards from Delver Lens CSV exports. Supports adding quantities and tracking foils.">
             Import Delver
           </button>
-          <%= button_to "Publish to Showcase", publish_to_gist_path, method: :post, class: "backup-btn backup-btn--publish", title: "Share your collection stats publicly via GitHub Gist for the Showcase website.", data: { turbo_confirm: "Publish your collection to GitHub Gist for the Showcase site?" } %>
+          <%= button_to "Publish to Showcase", collection_showcase_path, method: :post, class: "backup-btn backup-btn--publish", title: "Share your collection stats publicly via GitHub Gist for the Showcase website.", data: { turbo_confirm: "Publish your collection to GitHub Gist for the Showcase site?" } %>
         </div>
         <div data-backup-target="importPanel" class="import-panel" style="display:none;">
           <%= form_tag import_collection_path, method: :post, multipart: true, class: "import-form" do %>
