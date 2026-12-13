@@ -42,11 +42,9 @@ Rails.application.routes.draw do
   get "collection/export_duplicates", to: "collection_exports#export_duplicates", as: :export_duplicates
   post "collection/publish_to_gist", to: "collection_exports#publish_to_gist", as: :publish_to_gist
 
-  resources :card_sets, only: [ :index, :show, :destroy ] do
-    collection do
-      post :download_set
-      get :available_sets
-    end
+  resources :available_sets, only: :index
+
+  resources :card_sets, only: [ :index, :show, :create, :destroy ] do
     resources :cards, only: :update, module: :card_sets do
       resource :image, only: :create, module: :cards
     end

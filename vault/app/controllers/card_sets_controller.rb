@@ -16,35 +16,6 @@ class CardSetsController < ApplicationController
     # Available sets are now loaded async via JavaScript
   end
 
-  def available_sets
-    # Fetch all sets from Scryfall and group by parent
-    all_sets = ScryfallService.fetch_sets
-    grouped_sets = ScryfallService.group_sets(all_sets)
-
-    # Get downloaded set codes for status
-    downloaded_codes = CardSet.pluck(:code, :id).to_h
-
-    # Add download status to each set
-    sets_with_status = grouped_sets.map do |set_group|
-      downloaded = downloaded_codes[set_group[:code]]
-      {
-        **set_group,
-        downloaded: downloaded.present?,
-        downloaded_id: downloaded,
-        children: set_group[:children].map do |child|
-          child_downloaded = downloaded_codes[child[:code]]
-          {
-            **child,
-            downloaded: child_downloaded.present?,
-            downloaded_id: child_downloaded
-          }
-        end
-      }
-    end
-
-    render json: sets_with_status
-  end
-
   def show
     @view_type = params[:view_type] || "table"
 
@@ -96,7 +67,8 @@ class CardSetsController < ApplicationController
     @combined_stats = @main_stats + @related_stats
   end
 
-  def download_set
+  # Downloads a set, and the sets related to it, from Scryfall
+  def create
     set_code = params[:set_code]
 
     # Check how many child sets exist before download

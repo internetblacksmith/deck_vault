@@ -55,7 +55,7 @@ RSpec.describe 'Card Sets', type: :request do
     end
   end
 
-  describe 'GET /card_sets/available_sets' do
+  describe 'GET /available_sets' do
     before do
       allow(ScryfallService).to receive(:fetch_sets).and_return([
         { code: 'TST', name: 'Test Set', card_count: 100, released_at: '2024-01-01', parent_set_code: nil, set_type: 'expansion' }
@@ -63,12 +63,12 @@ RSpec.describe 'Card Sets', type: :request do
     end
 
     it 'returns JSON' do
-      get available_sets_card_sets_path
+      get available_sets_path
       expect(response.content_type).to include('application/json')
     end
 
     it 'includes set data' do
-      get available_sets_card_sets_path
+      get available_sets_path
       json = JSON.parse(response.body)
       expect(json.first['name']).to eq('Test Set')
       expect(json.first['code']).to eq('TST')
@@ -76,7 +76,7 @@ RSpec.describe 'Card Sets', type: :request do
 
     it 'includes download status' do
       create(:card_set, code: 'TST', name: 'Test Set')
-      get available_sets_card_sets_path
+      get available_sets_path
       json = JSON.parse(response.body)
       expect(json.first['downloaded']).to be true
       expect(json.first['downloaded_id']).to be_present
@@ -500,14 +500,14 @@ RSpec.describe 'Card Sets', type: :request do
     end
   end
 
-  describe 'POST /card_sets/download_set' do
+  describe 'POST /card_sets' do
     context 'with valid set code' do
       before do
         allow(ScryfallService).to receive(:download_set).and_return(create(:card_set))
       end
 
       it 'starts download' do
-        post download_set_card_sets_path, params: { set_code: 'LEA' }
+        post card_sets_path, params: { set_code: 'LEA' }
         expect(response).to redirect_to(card_set_path(CardSet.last))
       end
 
@@ -515,7 +515,7 @@ RSpec.describe 'Card Sets', type: :request do
         card_set = create(:card_set, download_status: :pending)
         allow(ScryfallService).to receive(:download_set).and_return(card_set)
 
-        post download_set_card_sets_path, params: { set_code: 'LEA' }
+        post card_sets_path, params: { set_code: 'LEA' }
         expect(card_set.reload.download_status).to eq('downloading')
       end
     end
@@ -526,7 +526,7 @@ RSpec.describe 'Card Sets', type: :request do
       end
 
       it 'redirects to index with error' do
-        post download_set_card_sets_path, params: { set_code: 'INVALID' }
+        post card_sets_path, params: { set_code: 'INVALID' }
         expect(response).to redirect_to(card_sets_path)
       end
     end
