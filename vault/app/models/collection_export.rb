@@ -76,8 +76,8 @@ class CollectionExport
     end
 
     def card_data(card)
-      image_uris = JSON.parse(card.image_uris || "{}")
-      back_image_uris = card.back_image_uris.present? ? JSON.parse(card.back_image_uris) : nil
+      image_uris = card.front_image_uris
+      back_image_uris = card.back_face_image_uris
 
       {
         id: card.id,
@@ -90,7 +90,7 @@ class CollectionExport
         mana_cost: card.mana_cost,
         image_url: image_uris["normal"] || image_uris["large"],
         image_url_small: image_uris["small"],
-        back_image_url: back_image_uris&.dig("normal") || back_image_uris&.dig("large"),
+        back_image_url: back_image_uris["normal"] || back_image_uris["large"],
         is_foil_available: card.foil,
         is_nonfoil_available: card.nonfoil,
         quantity: card.collection_card&.quantity.to_i,
