@@ -22,11 +22,12 @@
        data-grid-card-flip-back-image-value="<%= back_image %>"
        class="bg-[#1a1a1a] rounded-md overflow-hidden">
     <div class="relative">
-      <img data-grid-card-flip-target="cardImage"
+      <img data-controller="image-fallback"
+           data-action="error->image-fallback#show"
+           data-grid-card-flip-target="cardImage"
            src="<%= front_image %>" 
            alt="<%= card.name %>" 
-           class="w-full h-auto" 
-           onerror="this.src='/card_placeholder.webp'">
+           class="w-full h-auto">
       <% if is_dfc %>
         <button data-action="click->grid-card-flip#flipCard"
                 data-grid-card-flip-target="flipButton"

@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["spread", "pageIndicator", "prevBtn", "nextBtn", "pageIndicatorDot"]
+  static targets = ["spread", "pageIndicator", "prevBtn", "nextBtn", "pageIndicatorDot", "helpModal"]
   static values = { 
     currentSpread: { type: Number, default: 0 },
     totalSpreads: Number,
@@ -108,6 +108,19 @@ export default class extends Controller {
         }
       })
     }
+  }
+
+  showHelp() {
+    this.helpModalTarget.style.display = "flex"
+  }
+
+  hideHelp() {
+    this.helpModalTarget.style.display = "none"
+  }
+
+  // A click on the dark area around the help, not inside it
+  hideHelpFromBackdrop(event) {
+    if (event.target === this.helpModalTarget) this.hideHelp()
   }
 
   // Keyboard navigation

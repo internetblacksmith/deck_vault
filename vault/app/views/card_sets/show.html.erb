@@ -240,20 +240,9 @@
         <input type="text" 
                id="binder-search"
                placeholder="Search cards..."
-               oninput="window.binderSearch(this.value)"
+               data-controller="binder-search"
+               data-action="input->binder-search#filter"
                class="bg-[#222] text-[#eee] border border-[#444] py-2 px-3 rounded-sm w-45">
-        <script>
-          window.binderSearch = function(query) {
-            query = query.toLowerCase().trim();
-            document.querySelectorAll("[data-controller='binder-card']").forEach(function(card) {
-              var name = card.dataset.cardName || "";
-              var number = card.dataset.cardNumber || "";
-              var type = card.dataset.cardType || "";
-              var matches = query === "" || name.includes(query) || number.includes(query) || type.includes(query);
-              card.style.display = matches ? "" : "none";
-            });
-          };
-        </script>
       <% else %>
         <!-- Table/Grid: Search (supports wildcards: * for any chars, ? for single char) -->
         <input type="text" 
@@ -543,7 +532,7 @@
           Next &rarr;
         </button>
         <!-- Help Button -->
-        <button onclick="document.getElementById('binder-help-modal').style.display='flex'"
+        <button data-action="click->binder#showHelp"
                 class="bg-[#333] text-[#888] border-none w-8 h-8 rounded-[50%] cursor-pointer text-[16px] font-bold ml-2"
                 title="Show keyboard shortcuts and help">
           ?
@@ -688,107 +677,107 @@
         </div>
       <% end %>
 
-    </div>
 
-    <!-- Help Modal -->
-    <div id="binder-help-modal"
-         onclick="if(event.target===this)this.style.display='none'"
-         class="fixed inset-0 bg-[rgba(0,0,0,0.85)] z-[10000] items-center justify-center p-5" style="display:none;">
-      <div class="bg-[#1a1a1a] border border-[#333] rounded-lg max-w-[600px] w-full max-h-[90vh] overflow-y-auto">
-        <div class="flex justify-between items-center py-4 px-5 border-b border-b-[#333]">
-          <h3 class="m-0 text-white text-[18px]">Binder View Help</h3>
-          <button onclick="document.getElementById('binder-help-modal').style.display='none'"
-                  class="[background:none] border-none text-[#888] text-[24px] cursor-pointer p-0 leading-none">&times;</button>
-        </div>
-        <div class="p-5">
-          <!-- Keyboard Shortcuts -->
-          <div class="mb-6">
-            <h4 class="text-[#4cf] text-[14px] mt-0 mr-0 mb-3 ml-0">Keyboard Shortcuts</h4>
-            <div class="grid [grid-template-columns:auto_1fr] [gap:8px_16px] text-[13px]">
-              <kbd class="bg-[#333] py-1 px-2 rounded-[3px] text-white [font-family:monospace]">&larr;</kbd>
-              <span class="text-[#ccc]">Previous spread (page pair)</span>
-              <kbd class="bg-[#333] py-1 px-2 rounded-[3px] text-white [font-family:monospace]">&rarr;</kbd>
-              <span class="text-[#ccc]">Next spread (page pair)</span>
-            </div>
+      <!-- Help Modal -->
+      <div data-binder-target="helpModal"
+           data-action="click->binder#hideHelpFromBackdrop"
+           class="fixed inset-0 bg-[rgba(0,0,0,0.85)] z-[10000] items-center justify-center p-5" style="display:none;">
+        <div class="bg-[#1a1a1a] border border-[#333] rounded-lg max-w-[600px] w-full max-h-[90vh] overflow-y-auto">
+          <div class="flex justify-between items-center py-4 px-5 border-b border-b-[#333]">
+            <h3 class="m-0 text-white text-[18px]">Binder View Help</h3>
+            <button data-action="click->binder#hideHelp"
+                    class="[background:none] border-none text-[#888] text-[24px] cursor-pointer p-0 leading-none">&times;</button>
           </div>
-
-          <!-- Card Controls -->
-          <div class="mb-6">
-            <h4 class="text-[#4cf] text-[14px] mt-0 mr-0 mb-3 ml-0">Card Controls</h4>
-            <div class="text-[13px] text-[#ccc] leading-[1.8]">
-              <div class="flex items-center gap-2 mb-2">
-                <span class="bg-[#333] py-0.5 px-1.5 rounded-[3px] text-[11px]">&#9881;</span>
-                <span><strong>Edit button</strong> - Click to open quantity editor for the card</span>
-              </div>
-              <div class="flex items-center gap-2 mb-2">
-                <span class="bg-[#333] py-0.5 px-1.5 rounded-[3px] text-[11px]">&#8644;</span>
-                <span><strong>Flip button</strong> - For double-faced cards, flip between front and back</span>
-              </div>
-              <div class="flex items-center gap-2 mb-2">
-                <span class="bg-[#28a745] py-0.5 px-1.5 rounded-[3px] text-[11px] text-white">&#x2193;</span>
-                <span><strong>Download button</strong> - Download missing card image from Scryfall</span>
-              </div>
-              <div class="flex items-center gap-2 mb-2">
-                <span class="bg-[#d4a017] py-0.5 px-1.5 rounded-[3px] text-[10px] font-bold text-[#1a1a1a]">NEW</span>
-                <span><strong>Placement badge</strong> - Click to mark card as placed in your physical binder</span>
-              </div>
-              <div class="flex items-center gap-2 mb-2">
-                <span class="bg-[#1a3a1a] py-0.5 px-1.5 rounded-[3px] text-[11px] text-[#4f8]">x2</span>
-                <span><strong>Quantity badge</strong> - Shows how many regular copies you own</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <span class="[background:linear-gradient(135deg,_#2a2a3a_0%,_#1a1a2a_100%)] py-0.5 px-1.5 rounded-[3px] text-[11px] text-[#c9f]">x1</span>
-                <span><strong>Foil badge</strong> - Shows how many foil copies you own</span>
+          <div class="p-5">
+            <!-- Keyboard Shortcuts -->
+            <div class="mb-6">
+              <h4 class="text-[#4cf] text-[14px] mt-0 mr-0 mb-3 ml-0">Keyboard Shortcuts</h4>
+              <div class="grid [grid-template-columns:auto_1fr] [gap:8px_16px] text-[13px]">
+                <kbd class="bg-[#333] py-1 px-2 rounded-[3px] text-white [font-family:monospace]">&larr;</kbd>
+                <span class="text-[#ccc]">Previous spread (page pair)</span>
+                <kbd class="bg-[#333] py-1 px-2 rounded-[3px] text-white [font-family:monospace]">&rarr;</kbd>
+                <span class="text-[#ccc]">Next spread (page pair)</span>
               </div>
             </div>
-          </div>
 
-          <!-- Page Indicators -->
-          <div class="mb-6">
-            <h4 class="text-[#4cf] text-[14px] mt-0 mr-0 mb-3 ml-0">Page Navigation</h4>
-            <div class="text-[13px] text-[#ccc] leading-[1.8]">
-              <p class="mt-0 mr-0 mb-2 ml-0">Click any page number button to jump directly to that page.</p>
-              <div class="flex gap-3 flex-wrap">
-                <div class="flex items-center gap-1.5">
-                  <span class="bg-[#2a4a2a] border border-[#4a4] py-1 px-2 rounded-sm text-[11px] text-[#6c6]">5</span>
-                  <span>Complete page</span>
+            <!-- Card Controls -->
+            <div class="mb-6">
+              <h4 class="text-[#4cf] text-[14px] mt-0 mr-0 mb-3 ml-0">Card Controls</h4>
+              <div class="text-[13px] text-[#ccc] leading-[1.8]">
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="bg-[#333] py-0.5 px-1.5 rounded-[3px] text-[11px]">&#9881;</span>
+                  <span><strong>Edit button</strong> - Click to open quantity editor for the card</span>
                 </div>
-                <div class="flex items-center gap-1.5">
-                  <span class="bg-[#4a3a1a] border border-[#c90] py-1 px-2 rounded-sm text-[11px] text-[#eb0]">12</span>
-                  <span>Partial page</span>
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="bg-[#333] py-0.5 px-1.5 rounded-[3px] text-[11px]">&#8644;</span>
+                  <span><strong>Flip button</strong> - For double-faced cards, flip between front and back</span>
                 </div>
-                <div class="flex items-center gap-1.5">
-                  <span class="bg-[#333] border border-[#555] py-1 px-2 rounded-sm text-[11px] text-[#888]">23</span>
-                  <span>Empty page</span>
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="bg-[#28a745] py-0.5 px-1.5 rounded-[3px] text-[11px] text-white">&#x2193;</span>
+                  <span><strong>Download button</strong> - Download missing card image from Scryfall</span>
+                </div>
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="bg-[#d4a017] py-0.5 px-1.5 rounded-[3px] text-[10px] font-bold text-[#1a1a1a]">NEW</span>
+                  <span><strong>Placement badge</strong> - Click to mark card as placed in your physical binder</span>
+                </div>
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="bg-[#1a3a1a] py-0.5 px-1.5 rounded-[3px] text-[11px] text-[#4f8]">x2</span>
+                  <span><strong>Quantity badge</strong> - Shows how many regular copies you own</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="[background:linear-gradient(135deg,_#2a2a3a_0%,_#1a1a2a_100%)] py-0.5 px-1.5 rounded-[3px] text-[11px] text-[#c9f]">x1</span>
+                  <span><strong>Foil badge</strong> - Shows how many foil copies you own</span>
                 </div>
               </div>
             </div>
-          </div>
 
-          <!-- Binder Settings -->
-          <div class="mb-6">
-            <h4 class="text-[#4cf] text-[14px] mt-0 mr-0 mb-3 ml-0">Binder Settings</h4>
-            <div class="text-[13px] text-[#ccc] leading-[1.6]">
-              <p class="mt-0 mr-0 mb-2 ml-0">Click the <span class="bg-[#333] py-0.5 px-1.5 rounded-[3px]">&#9881;</span> gear icon above the binder to access settings:</p>
-              <ul class="m-0 pl-5 text-[#999]">
-                <li><strong>Rows/Columns</strong> - Match your physical binder layout</li>
-                <li><strong>Sort by</strong> - How cards are ordered (number, name, rarity, etc.)</li>
-                <li><strong>Pages/Binder</strong> - Set page count to simulate multiple binders</li>
-                <li><strong>Include Related</strong> - Show cards from related sets (tokens, promos)</li>
-              </ul>
+            <!-- Page Indicators -->
+            <div class="mb-6">
+              <h4 class="text-[#4cf] text-[14px] mt-0 mr-0 mb-3 ml-0">Page Navigation</h4>
+              <div class="text-[13px] text-[#ccc] leading-[1.8]">
+                <p class="mt-0 mr-0 mb-2 ml-0">Click any page number button to jump directly to that page.</p>
+                <div class="flex gap-3 flex-wrap">
+                  <div class="flex items-center gap-1.5">
+                    <span class="bg-[#2a4a2a] border border-[#4a4] py-1 px-2 rounded-sm text-[11px] text-[#6c6]">5</span>
+                    <span>Complete page</span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="bg-[#4a3a1a] border border-[#c90] py-1 px-2 rounded-sm text-[11px] text-[#eb0]">12</span>
+                    <span>Partial page</span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="bg-[#333] border border-[#555] py-1 px-2 rounded-sm text-[11px] text-[#888]">23</span>
+                    <span>Empty page</span>
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
 
-          <!-- Card Appearance -->
-          <div>
-            <h4 class="text-[#4cf] text-[14px] mt-0 mr-0 mb-3 ml-0">Card Appearance</h4>
-            <div class="text-[13px] text-[#ccc] leading-[1.6]">
-              <ul class="m-0 pl-5 text-[#999]">
-                <li><strong>Bright cards</strong> - Cards you own</li>
-                <li><strong>Dimmed/grayscale cards</strong> - Cards you don't own (hover to see full image)</li>
-                <li><strong>Card number</strong> - Shown at bottom-left of each card</li>
-                <li><strong>Position number</strong> - Shown at bottom-right (#1, #2, etc. on the page)</li>
-              </ul>
+            <!-- Binder Settings -->
+            <div class="mb-6">
+              <h4 class="text-[#4cf] text-[14px] mt-0 mr-0 mb-3 ml-0">Binder Settings</h4>
+              <div class="text-[13px] text-[#ccc] leading-[1.6]">
+                <p class="mt-0 mr-0 mb-2 ml-0">Click the <span class="bg-[#333] py-0.5 px-1.5 rounded-[3px]">&#9881;</span> gear icon above the binder to access settings:</p>
+                <ul class="m-0 pl-5 text-[#999]">
+                  <li><strong>Rows/Columns</strong> - Match your physical binder layout</li>
+                  <li><strong>Sort by</strong> - How cards are ordered (number, name, rarity, etc.)</li>
+                  <li><strong>Pages/Binder</strong> - Set page count to simulate multiple binders</li>
+                  <li><strong>Include Related</strong> - Show cards from related sets (tokens, promos)</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Card Appearance -->
+            <div>
+              <h4 class="text-[#4cf] text-[14px] mt-0 mr-0 mb-3 ml-0">Card Appearance</h4>
+              <div class="text-[13px] text-[#ccc] leading-[1.6]">
+                <ul class="m-0 pl-5 text-[#999]">
+                  <li><strong>Bright cards</strong> - Cards you own</li>
+                  <li><strong>Dimmed/grayscale cards</strong> - Cards you don't own (hover to see full image)</li>
+                  <li><strong>Card number</strong> - Shown at bottom-left of each card</li>
+                  <li><strong>Position number</strong> - Shown at bottom-right (#1, #2, etc. on the page)</li>
+                </ul>
+              </div>
             </div>
           </div>
         </div>
