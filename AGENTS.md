@@ -166,7 +166,8 @@ pkill -f "puma|sidekiq|tailwindcss"
 
 #### File Organization
 - **Models:** `vault/app/models/` - Keep business logic and validations here
-- **Controllers:** `vault/app/controllers/` - Handle HTTP requests, keep logic thin
+- **Controllers:** `vault/app/controllers/` - Handle HTTP requests, keep logic thin. One controller per resource with the standard actions only (`index`, `show`, `create`, `update`, `destroy`): a new operation is a new resource, not a custom action. Resources of one set live under `card_sets/` (for example `CardSets::RefreshesController#create`), whole-collection imports and exports under `collection/`
+- **Views:** display values only. Counting, sorting and layout belong in models, including plain Ruby ones such as `CollectionStats`, `BinderLayout` and `CollectionExport`
 - **Services:** `vault/app/services/` - External API calls and complex operations
 - **Jobs:** `vault/app/jobs/` - Background jobs using Sidekiq
 - **Helpers:** `vault/app/helpers/` - View helpers only
@@ -377,7 +378,7 @@ Import collections from Delver Lens CSV exports.
 - Two modes: "add" (merge quantities) or "replace" (clear and import)
 - Handles foil cards correctly
 
-**Routes:** `POST /collection/preview_delver_csv`, `POST /collection/import_delver_csv`
+**Routes:** `POST /collection/delver_csv_preview`, `POST /collection/delver_csv_import`
 
 **Testing:**
 ```bash

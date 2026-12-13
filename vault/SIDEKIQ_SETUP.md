@@ -146,7 +146,7 @@ docker-compose down
 ### When You Download a Set
 
 1. User clicks "Download" in the web interface
-2. `CardSetsController#download_set` is called
+2. `CardSetsController#create` is called
 3. Set data is fetched and saved immediately
 4. For each card, `DownloadCardImagesJob` is queued (not executed yet)
 5. HTTP response is sent to user immediately
