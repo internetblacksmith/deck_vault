@@ -93,6 +93,8 @@ class CardSetsController < ApplicationController
     # Loaded here, once, because the view walks the cards several times
     @cards_array = @cards.to_a
 
+    @binder_layout = BinderLayout.new(@card_set, @cards_array, include_subsets: @include_subsets) if @view_type == "binder"
+
     @main_stats = CollectionStats.new(@card_set.cards.includes(:collection_card))
     @child_set_stats = @child_sets.map { |child_set| [ child_set, CollectionStats.new(child_set.cards) ] }
     @related_stats = @child_set_stats.sum(CollectionStats.new([])) { |_child_set, stats| stats }
