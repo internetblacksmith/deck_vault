@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class ScryfallService
   BASE_URL = "https://api.scryfall.com".freeze
   IMAGES_DIR = Rails.root.join("storage/card_images").freeze

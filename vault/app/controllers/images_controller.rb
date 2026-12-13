@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class ImagesController < ApplicationController
   IMAGES_DIR = Rails.root.join("storage/card_images").freeze
 
