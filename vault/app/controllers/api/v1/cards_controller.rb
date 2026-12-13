@@ -46,14 +46,15 @@ module Api
         render json: { card: format_card_full(card) }
       end
 
-  def update
-    card = Card.includes(:collection_card, :card_set).find(params[:id])
-    collection = card.collection_card || CollectionCard.new(card: card)
+      def update
+        card = Card.includes(:collection_card, :card_set).find(params[:id])
+        collection = CollectionCard.set_copies(
+          card,
+          regular: params[:quantity].presence&.to_i,
+          foil: params[:foil_quantity].presence&.to_i
+        )
 
-        collection.quantity = params[:quantity].to_i if params[:quantity].present?
-        collection.foil_quantity = params[:foil_quantity].to_i if params[:foil_quantity].present?
-
-        if collection.save
+        if collection.errors.none?
           render json: {
             message: "Card updated",
             card: format_card_full(card.reload)

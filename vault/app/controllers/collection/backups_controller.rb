@@ -61,12 +61,7 @@ class Collection::BackupsController < Collection::BaseController
           next
         end
 
-        collection_card = CollectionCard.find_or_initialize_by(card_id: card_id)
-        collection_card.card = card
-        collection_card.quantity = quantity
-        collection_card.foil_quantity = foil_quantity
-
-        if collection_card.save
+        if CollectionCard.set_copies(card, regular: quantity, foil: foil_quantity).errors.none?
           result[:imported] += 1
         else
           result[:skipped] += 1

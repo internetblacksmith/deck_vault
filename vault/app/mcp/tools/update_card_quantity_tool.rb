@@ -35,10 +35,7 @@ module Mcp
             } ])
           end
 
-          collection = card.collection_card || CollectionCard.new(card: card)
-          collection.quantity = quantity if quantity.present?
-          collection.foil_quantity = foil_quantity if foil_quantity.present?
-          collection.save!
+          collection = CollectionCard.set_copies(card, regular: quantity.presence, foil: foil_quantity.presence).tap(&:validate!)
 
           result = {
             success: true,
