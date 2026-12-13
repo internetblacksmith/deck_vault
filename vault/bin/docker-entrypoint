@@ -5,6 +5,13 @@
 if [[ "$*" == *"rails"*"server"* ]]; then
   echo "Preparing database..."
   ./bin/rails db:prepare
+
+  # The production image has its assets precompiled; elsewhere the
+  # stylesheet is not in git and has to be built before the first page
+  if [[ "${RAILS_ENV:-development}" != "production" ]]; then
+    echo "Building the stylesheet..."
+    ./bin/rails tailwindcss:build
+  fi
 fi
 
 exec "${@}"
