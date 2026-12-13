@@ -96,7 +96,7 @@ export default class extends Controller {
       `
     } else {
       return `
-        <form action="/card_sets/download_set" method="post">
+        <form action="/card_sets" method="post">
           <input type="hidden" name="authenticity_token" value="${this.csrfToken()}">
           <input type="hidden" name="set_code" value="${set.code}">
           <button type="submit" class="download-btn">Download</button>
@@ -141,7 +141,7 @@ export default class extends Controller {
       `
     } else {
       return `
-        <form action="/card_sets/download_set" method="post">
+        <form action="/card_sets" method="post">
           <input type="hidden" name="authenticity_token" value="${this.csrfToken()}">
           <input type="hidden" name="set_code" value="${child.code}">
           <button type="submit" class="download-btn download-btn--small">Download</button>
