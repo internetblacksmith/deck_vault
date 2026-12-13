@@ -420,4 +420,56 @@ RSpec.describe CollectionCard, type: :model do
       end
     end
   end
+
+  describe ".add_copies" do
+    let(:card) { create(:card) }
+
+    it "creates the collection card for a card that is not owned yet" do
+      record = described_class.add_copies(card, regular: 2)
+
+      expect(record).to be_persisted
+      expect(record).to have_attributes(quantity: 2, foil_quantity: nil, needs_placement_at: nil)
+    end
+
+    it "adds to the copies already owned" do
+      create(:collection_card, card: card, quantity: 1, foil_quantity: 1)
+
+      record = described_class.add_copies(card, regular: 2, foil: 3)
+
+      expect(record.reload).to have_attributes(quantity: 3, foil_quantity: 4)
+    end
+
+    it "marks the card for binder placement when asked" do
+      record = described_class.add_copies(card, foil: 1, needs_placement: true)
+
+      expect(record).to be_needs_placement
+    end
+  end
+
+  describe ".set_copies" do
+    let(:card) { create(:card) }
+
+    it "replaces the owned quantities" do
+      create(:collection_card, card: card, quantity: 5, foil_quantity: 5)
+
+      record = described_class.set_copies(card, regular: 1, foil: 0)
+
+      expect(record.reload).to have_attributes(quantity: 1, foil_quantity: 0)
+    end
+
+    it "leaves a quantity that is not given as it is" do
+      create(:collection_card, card: card, quantity: 5, foil_quantity: 5)
+
+      record = described_class.set_copies(card, foil: 2)
+
+      expect(record.reload).to have_attributes(quantity: 5, foil_quantity: 2)
+    end
+
+    it "returns an unsaved record with errors for an invalid quantity" do
+      record = described_class.set_copies(card, regular: -1)
+
+      expect(record).not_to be_persisted
+      expect(record.errors[:quantity]).to be_present
+    end
+  end
 end

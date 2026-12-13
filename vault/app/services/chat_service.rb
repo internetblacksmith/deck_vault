@@ -323,11 +323,7 @@ class ChatService
 
   def update_card_quantity(card_id, quantity, foil_quantity)
     card = Card.includes(:collection_card, :card_set).find(card_id)
-    collection = card.collection_card || CollectionCard.new(card: card)
-
-    collection.quantity = quantity if quantity.present?
-    collection.foil_quantity = foil_quantity if foil_quantity.present?
-    collection.save!
+    collection = CollectionCard.set_copies(card, regular: quantity.presence, foil: foil_quantity.presence).tap(&:validate!)
 
     {
       success: true,

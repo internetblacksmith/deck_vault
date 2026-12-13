@@ -138,14 +138,6 @@ class CsvImportService
   end
 
   def update_collection(card, quantity, is_foil)
-    collection_card = card.collection_card || CollectionCard.new(card: card)
-
-    if is_foil
-      collection_card.foil_quantity = (collection_card.foil_quantity || 0) + quantity
-    else
-      collection_card.quantity = (collection_card.quantity || 0) + quantity
-    end
-
-    collection_card.save!
+    CollectionCard.add_copies(card, regular: is_foil ? 0 : quantity, foil: is_foil ? quantity : 0).validate!
   end
 end

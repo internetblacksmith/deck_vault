@@ -269,15 +269,9 @@ class DelverImportService
       return
     end
 
-    # Find or create collection card
-    collection_card = CollectionCard.find_or_initialize_by(card_id: card.id)
-    collection_card.card = card
+    collection_card = CollectionCard.add_copies(card, regular: quantity, foil: foil_quantity)
 
-    # Add to existing quantities (don't replace)
-    collection_card.quantity = (collection_card.quantity || 0) + quantity
-    collection_card.foil_quantity = (collection_card.foil_quantity || 0) + foil_quantity
-
-    if collection_card.save
+    if collection_card.errors.none?
       @imported += quantity
       @foils_imported += foil_quantity
     else

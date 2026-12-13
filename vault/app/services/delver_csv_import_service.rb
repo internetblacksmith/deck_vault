@@ -201,28 +201,13 @@ class DelverCsvImportService
   end
 
   def update_collection(card, quantity, is_foil)
-    collection_card = card.collection_card || CollectionCard.new(card: card)
-
-    if @mode == :replace
-      # Replace mode: set exact quantities from CSV
-      if is_foil
-        collection_card.foil_quantity = quantity
-      else
-        collection_card.quantity = quantity
-      end
+    record = if @mode == :replace
+      CollectionCard.set_copies(card, regular: is_foil ? nil : quantity, foil: is_foil ? quantity : nil)
     else
-      # Add mode: add to existing quantities and mark for placement
-      if is_foil
-        collection_card.foil_quantity = (collection_card.foil_quantity || 0) + quantity
-      else
-        collection_card.quantity = (collection_card.quantity || 0) + quantity
-      end
-      # Mark card as needing physical placement in binder
-      collection_card.needs_placement_at = Time.current
+      # Added cards still have to be put in the binder
+      CollectionCard.add_copies(card, regular: is_foil ? 0 : quantity, foil: is_foil ? quantity : 0, needs_placement: true)
     end
 
-    unless collection_card.save
-      @errors << "Failed to save #{card.name}: #{collection_card.errors.full_messages.join(', ')}"
-    end
+    @errors << "Failed to save #{card.name}: #{record.errors.full_messages.join(', ')}" if record.errors.any?
   end
 end
