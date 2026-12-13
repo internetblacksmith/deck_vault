@@ -26,10 +26,8 @@ export default class extends Controller {
     // Update flip button appearance
     if (this.hasFlipButtonTarget) {
       if (this.showingBackValue) {
-        this.flipButtonTarget.style.background = "rgba(40, 100, 180, 0.85)"
         this.flipButtonTarget.dataset.showing = "back"
       } else {
-        this.flipButtonTarget.style.background = "rgba(0,0,0,0.75)"
         this.flipButtonTarget.dataset.showing = "front"
       }
     }

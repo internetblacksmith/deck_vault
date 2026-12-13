@@ -76,10 +76,8 @@ export default class extends Controller {
     // Update flip button appearance
     if (this.hasFlipButtonTarget) {
       if (this.showingBackValue) {
-        this.flipButtonTarget.style.background = "#2864b4"
         this.flipButtonTarget.dataset.showing = "back"
       } else {
-        this.flipButtonTarget.style.background = "#333"
         this.flipButtonTarget.dataset.showing = "front"
       }
     }
@@ -290,8 +288,8 @@ export default class extends Controller {
     // Reset button
     if (button) {
       button.innerHTML = "&#x2193;"
-      button.style.background = "#28a745"
-      button.style.borderColor = "#4caf50"
+      button.style.background = ""
+      button.style.borderColor = ""
       button.disabled = false
     }
 
