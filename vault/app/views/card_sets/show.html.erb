@@ -425,15 +425,7 @@
       # Use pre-loaded cards array to ensure collection_card associations are available
       # When including subsets, sort by set first to keep sets grouped together
       sorted_cards = @cards_array.sort_by do |card|
-        base_sort = case sort_field
-          when "number" then sortable_collector_number(card.collector_number)
-          when "name" then card.name.downcase
-          when "rarity" then rarity_sort_value(card.rarity)
-          when "color" then color_sort_value(card.mana_cost)
-          when "mana" then mana_value(card.mana_cost)
-          when "type" then card.type_line&.downcase || ""
-          else sortable_collector_number(card.collector_number)
-        end
+        base_sort = card.sort_value(sort_field)
         # When including subsets, group by set first
         if @include_subsets
           [card.card_set_id == @card_set.id ? 0 : 1, card.card_set_id, base_sort]

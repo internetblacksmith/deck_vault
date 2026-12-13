@@ -1,4 +1,6 @@
 class Card < ApplicationRecord
+  include Sortable
+
   # Use scryfall_id (UUID) as primary key for easier backup/restore of collections
   self.primary_key = "id"
 
