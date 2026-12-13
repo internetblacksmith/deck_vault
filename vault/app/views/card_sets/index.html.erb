@@ -118,7 +118,7 @@
           <%= button_to "Publish to Showcase", collection_showcase_path, method: :post, class: "backup-btn backup-btn--publish", title: "Share your collection stats publicly via GitHub Gist for the Showcase website.", data: { turbo_confirm: "Publish your collection to GitHub Gist for the Showcase site?" } %>
         </div>
         <div data-backup-target="importPanel" class="import-panel" style="display:none;">
-          <%= form_tag import_collection_path, method: :post, multipart: true, class: "import-form" do %>
+          <%= form_tag collection_backup_path, method: :post, multipart: true, class: "import-form" do %>
             <input type="file" name="backup_files[]" accept=".json" class="import-file-input" multiple>
             <div class="import-actions">
               <%= submit_tag "Restore", class: "backup-btn backup-btn--restore" %>
@@ -130,9 +130,9 @@
         </div>
         <div data-backup-target="delverPanel" class="import-panel" style="display:none;"
              data-controller="delver-import"
-             data-delver-import-preview-url-value="<%= preview_delver_csv_path %>"
-             data-delver-import-import-url-value="<%= import_delver_csv_path %>">
-          <%= form_tag import_delver_csv_path, method: :post, multipart: true, class: "import-form", data: { delver_import_target: "form" } do %>
+             data-delver-import-preview-url-value="<%= collection_delver_csv_preview_path %>"
+             data-delver-import-import-url-value="<%= collection_delver_csv_import_path %>">
+          <%= form_tag collection_delver_csv_import_path, method: :post, multipart: true, class: "import-form", data: { delver_import_target: "form" } do %>
             <input type="file" name="csv_files[]" accept=".csv" class="import-file-input" multiple data-delver-import-target="fileInput">
             <div class="import-mode-options">
               <label class="import-mode-option">

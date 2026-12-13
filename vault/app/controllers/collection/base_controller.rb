@@ -2,6 +2,8 @@
 
 # Parent of the controllers that export or import the whole collection
 class Collection::BaseController < ApplicationController
+  include FileUploadable
+
   private
 
   def send_json_download(data, name)
