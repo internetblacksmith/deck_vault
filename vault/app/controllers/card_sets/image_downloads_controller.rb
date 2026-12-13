@@ -7,11 +7,10 @@ class CardSets::ImageDownloadsController < CardSets::BaseController
     count = cards.count
     return respond_with_notice("All images already downloaded") if count.zero?
 
-    cards.each do |card|
-      # The image addresses may have changed since the set was downloaded
-      ScryfallService.refresh_card_images(card)
-      DownloadCardImagesJob.perform_later(card.id)
-    end
+    # The image addresses may have changed since the set was downloaded. The
+    # job asks Scryfall for them, so this request does not wait on one
+    # Scryfall call per card.
+    cards.ids.each { |card_id| DownloadCardImagesJob.perform_later(card_id, refresh_addresses: true) }
     @card_set.update(download_status: :downloading)
 
     respond_with_notice("Retrying download for #{count} images", html_suffix: "...")
