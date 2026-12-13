@@ -278,6 +278,8 @@ rescue ActiveRecord::RecordNotFound
 - No `<style>` elements in views, except the mailer layout
 - Escape every outside value that JavaScript writes into HTML (`escapeHtml` in `set_filter_controller.js`)
 - Use data attributes for JavaScript: `data-card-id="<%= card.id %>"`
+- No `on...` attributes and no `<script>` elements in views: behaviour goes in a Stimulus controller in `vault/app/javascript/controllers/`, registered in `application.js`. Hover and state colours are classes (`hover:bg-ash-700`, `data-[showing=back]:bg-[#2864b4]`), not script
+- Read a card's stored image addresses with `Card#front_image_uris` and `Card#back_face_image_uris`, never `JSON.parse` on the column
 - Prefer conditional operators: `@status == 'active' ? 'green' : 'red'`
 - Auto-escape variables (Rails default is safe)
 
