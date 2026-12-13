@@ -297,7 +297,7 @@
           <a href="<%= card_set_path(@card_set, view_type: @view_type, include_subsets: !@include_subsets || nil, group_by_set: @group_by_set || nil) %>"
              title="Include cards from related sets like tokens, promos, and commander decks"
              class="flex items-center gap-1.5 py-2 px-3 rounded-sm no-underline text-[13px] border-l border-l-[#444] pl-4 ml-1 <%= @include_subsets ? 'bg-[#4a3] text-white' : 'bg-[#333] text-[#888]' %>">
-            <span class="text-[14px]"><%= @include_subsets ? '&#9745;' : '&#9744;' %></span>
+            <span class="text-[14px]"><%= @include_subsets ? "☑" : "☐" %></span>
             Include Related
           </a>
         <% end %>
@@ -307,7 +307,7 @@
           <a href="<%= card_set_path(@card_set, view_type: @view_type, include_subsets: @include_subsets || nil, group_by_set: !@group_by_set || nil) %>"
              title="Group cards by their set with section headers"
              class="flex items-center gap-1.5 py-2 px-3 rounded-sm no-underline text-[13px] <%= @group_by_set ? 'bg-[#369] text-white' : 'bg-[#333] text-[#888]' %>">
-            <span class="text-[14px]"><%= @group_by_set ? '&#9745;' : '&#9744;' %></span>
+            <span class="text-[14px]"><%= @group_by_set ? "☑" : "☐" %></span>
             Group by Set
           </a>
         <% end %>
