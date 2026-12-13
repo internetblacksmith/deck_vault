@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 
-# Counts failed logins per client and locks that client out for a while
-# after too many. A client is one IPv4 address or one IPv6 /64 network,
-# because a single IPv6 user usually controls a whole /64. The counters live in a cache store: Redis in
-# production, so they survive restarts and are shared by every process.
+# Counts login attempts per client and locks that client out for a while
+# after too many without a success. A client is one IPv4 address or one
+# IPv6 /64 network, because a single IPv6 user usually controls a whole /64.
+# The counters live in a cache store: Redis in production, so they survive
+# restarts and are shared by every process.
 class LoginThrottle
   MAX_ATTEMPTS = 5
   LOCKOUT = 15.minutes
@@ -14,15 +15,15 @@ class LoginThrottle
     @store = store
   end
 
-  def locked?
-    attempts >= MAX_ATTEMPTS
+  # Counts this login attempt and says whether it may go ahead. Counting comes
+  # first, in one step, so attempts made at the same moment cannot all slip
+  # in under the limit. The lockout window starts with the first counted
+  # attempt and is not extended by later ones.
+  def allow_attempt?
+    @store.increment(@key, 1, expires_in: LOCKOUT).to_i <= MAX_ATTEMPTS
   end
 
-  # The lockout window starts with the first failure and is not extended by later ones
-  def record_failure
-    @store.increment(@key, 1, expires_in: LOCKOUT)
-  end
-
+  # Called after a successful login
   def reset
     @store.delete(@key)
   end
@@ -35,9 +36,5 @@ class LoginThrottle
     address.to_s
   rescue IPAddr::Error
     client_ip.to_s
-  end
-
-  def attempts
-    @store.read(@key, raw: true).to_i
   end
 end
