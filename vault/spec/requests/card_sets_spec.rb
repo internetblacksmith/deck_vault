@@ -325,7 +325,7 @@ RSpec.describe 'Card Sets', type: :request do
     end
   end
 
-  describe 'PATCH /card_sets/:id/update_card' do
+  describe 'PATCH /card_sets/:card_set_id/cards/:id' do
     let(:card_set) { create(:card_set) }
     let(:card) { create(:card, card_set: card_set) }
 
@@ -340,18 +340,18 @@ RSpec.describe 'Card Sets', type: :request do
       end
 
       it 'returns a successful response' do
-        patch update_card_card_set_path(card_set), params: valid_params
+        patch card_set_card_path(card_set, valid_params[:card_id]), params: valid_params
         expect(response).to be_successful
       end
 
       it 'creates collection_card' do
         expect {
-          patch update_card_card_set_path(card_set), params: valid_params
+          patch card_set_card_path(card_set, valid_params[:card_id]), params: valid_params
         }.to change(CollectionCard, :count).by(1)
       end
 
       it 'updates collection_card attributes' do
-        patch update_card_card_set_path(card_set), params: valid_params
+        patch card_set_card_path(card_set, valid_params[:card_id]), params: valid_params
         # Use includes to eager load association and avoid strict loading violation
         collection_card = Card.includes(:collection_card).find(card.id).collection_card
         expect(collection_card.quantity).to eq(2)
@@ -360,7 +360,7 @@ RSpec.describe 'Card Sets', type: :request do
       end
 
       it 'returns Turbo Stream response' do
-        patch update_card_card_set_path(card_set), params: valid_params
+        patch card_set_card_path(card_set, valid_params[:card_id]), params: valid_params
         expect(response.content_type).to include('vnd.turbo-stream.html')
       end
     end
@@ -374,12 +374,12 @@ RSpec.describe 'Card Sets', type: :request do
       end
 
       it 'returns unprocessable_entity status' do
-        patch update_card_card_set_path(card_set), params: invalid_params
+        patch card_set_card_path(card_set, invalid_params[:card_id]), params: invalid_params
         expect(response).to have_http_status(422)
       end
 
       it 'returns error in Turbo Stream' do
-        patch update_card_card_set_path(card_set), params: invalid_params
+        patch card_set_card_path(card_set, invalid_params[:card_id]), params: invalid_params
         expect(response.content_type).to include('vnd.turbo-stream.html')
       end
     end
@@ -393,7 +393,7 @@ RSpec.describe 'Card Sets', type: :request do
       end
 
       it 'returns not_found status with error' do
-        patch update_card_card_set_path(card_set), params: invalid_params
+        patch card_set_card_path(card_set, invalid_params[:card_id]), params: invalid_params
         expect(response).to have_http_status(404)
         expect(response.content_type).to include('vnd.turbo-stream.html')
       end
@@ -411,12 +411,12 @@ RSpec.describe 'Card Sets', type: :request do
 
       it 'does not create new collection_card' do
         expect {
-          patch update_card_card_set_path(card_set), params: update_params
+          patch card_set_card_path(card_set, update_params[:card_id]), params: update_params
         }.not_to change(CollectionCard, :count)
       end
 
       it 'updates existing collection_card' do
-        patch update_card_card_set_path(card_set), params: update_params
+        patch card_set_card_path(card_set, update_params[:card_id]), params: update_params
         expect(collection_card.reload.quantity).to eq(3)
         expect(collection_card.reload.foil_quantity).to eq(2)
       end
@@ -431,7 +431,7 @@ RSpec.describe 'Card Sets', type: :request do
       end
 
       it 'is valid' do
-        patch update_card_card_set_path(card_set), params: params_zero_qty
+        patch card_set_card_path(card_set, params_zero_qty[:card_id]), params: params_zero_qty
         expect(response).to be_successful
       end
     end
@@ -439,7 +439,7 @@ RSpec.describe 'Card Sets', type: :request do
     context 'with foil_quantity' do
       it 'accepts foil_quantity updates' do
         params = { card_id: card.id, quantity: 1, foil_quantity: 3 }
-        patch update_card_card_set_path(card_set), params: params
+        patch card_set_card_path(card_set, params[:card_id]), params: params
         expect(response).to be_successful
         collection_card = Card.includes(:collection_card).find(card.id).collection_card
         expect(collection_card.foil_quantity).to eq(3)
@@ -447,7 +447,7 @@ RSpec.describe 'Card Sets', type: :request do
 
       it 'accepts foil_quantity zero' do
         params = { card_id: card.id, quantity: 2, foil_quantity: 0 }
-        patch update_card_card_set_path(card_set), params: params
+        patch card_set_card_path(card_set, params[:card_id]), params: params
         expect(response).to be_successful
       end
     end
@@ -458,8 +458,7 @@ RSpec.describe 'Card Sets', type: :request do
       it 'clears needs_placement_at when clear_needs_placement is true' do
         expect(collection_card.needs_placement_at).not_to be_nil
 
-        patch update_card_card_set_path(card_set, format: :json), params: {
-          card_id: card.id,
+        patch card_set_card_path(card_set, card, format: :json), params: {
           clear_needs_placement: true
         }
 
@@ -469,8 +468,7 @@ RSpec.describe 'Card Sets', type: :request do
       end
 
       it 'returns success JSON response' do
-        patch update_card_card_set_path(card_set, format: :json), params: {
-          card_id: card.id,
+        patch card_set_card_path(card_set, card, format: :json), params: {
           clear_needs_placement: true
         }
 
@@ -482,8 +480,7 @@ RSpec.describe 'Card Sets', type: :request do
       it 'does not modify quantity when clearing placement' do
         original_quantity = collection_card.quantity
 
-        patch update_card_card_set_path(card_set, format: :json), params: {
-          card_id: card.id,
+        patch card_set_card_path(card_set, card, format: :json), params: {
           clear_needs_placement: true
         }
 
@@ -492,8 +489,7 @@ RSpec.describe 'Card Sets', type: :request do
       end
 
       it 'works with string "true" value' do
-        patch update_card_card_set_path(card_set, format: :json), params: {
-          card_id: card.id,
+        patch card_set_card_path(card_set, card, format: :json), params: {
           clear_needs_placement: 'true'
         }
 
@@ -1717,7 +1713,7 @@ RSpec.describe 'Card Sets', type: :request do
     end
   end
 
-  describe 'POST /card_sets/:id/download_card_image' do
+  describe 'POST /card_sets/:card_set_id/cards/:card_id/image' do
     let(:card_set) { create(:card_set) }
     let!(:card) { create(:card, :without_image_uris, card_set: card_set, image_path: nil) }
 
@@ -1731,7 +1727,7 @@ RSpec.describe 'Card Sets', type: :request do
 
       it 'queues image download job' do
         expect {
-          post download_card_image_card_set_path(card_set), params: { card_id: card.id }, as: :json
+          post card_set_card_image_path(card_set, card.id), as: :json
         }.to have_enqueued_job(DownloadCardImagesJob).with(card.id)
 
         expect(response).to be_successful
@@ -1743,7 +1739,7 @@ RSpec.describe 'Card Sets', type: :request do
       it 'updates card image_uris from Scryfall' do
         expect(card.image_uris).to eq("{}")
 
-        post download_card_image_card_set_path(card_set), params: { card_id: card.id }, as: :json
+        post card_set_card_image_path(card_set, card.id), as: :json
 
         card.reload
         expect(card.image_uris).to eq('{"normal":"https://example.com/test.jpg"}')
@@ -1756,7 +1752,7 @@ RSpec.describe 'Card Sets', type: :request do
       it 'returns success without queuing job' do
         expect(DownloadCardImagesJob).not_to receive(:perform_later)
 
-        post download_card_image_card_set_path(card_set), params: { card_id: card_with_image.id }, as: :json
+        post card_set_card_image_path(card_set, card_with_image.id), as: :json
 
         expect(response).to be_successful
         json = JSON.parse(response.body)
@@ -1768,7 +1764,7 @@ RSpec.describe 'Card Sets', type: :request do
 
     context 'when card does not exist' do
       it 'returns 404 error' do
-        post download_card_image_card_set_path(card_set), params: { card_id: 9999 }, as: :json
+        post card_set_card_image_path(card_set, 9999), as: :json
 
         expect(response).to have_http_status(:not_found)
         json = JSON.parse(response.body)
@@ -1782,7 +1778,7 @@ RSpec.describe 'Card Sets', type: :request do
       let!(:other_card) { create(:card, card_set: other_set) }
 
       it 'returns 404 error' do
-        post download_card_image_card_set_path(card_set), params: { card_id: other_card.id }, as: :json
+        post card_set_card_image_path(card_set, other_card.id), as: :json
 
         expect(response).to have_http_status(:not_found)
       end
@@ -1807,7 +1803,7 @@ RSpec.describe 'Card Sets', type: :request do
       end
 
       it 'updates both front and back image_uris' do
-        post download_card_image_card_set_path(card_set), params: { card_id: dfc_card.id }, as: :json
+        post card_set_card_image_path(card_set, dfc_card.id), as: :json
 
         expect(response).to be_successful
         dfc_card.reload
@@ -1817,7 +1813,7 @@ RSpec.describe 'Card Sets', type: :request do
 
       it 'queues download job for DFC card' do
         expect {
-          post download_card_image_card_set_path(card_set), params: { card_id: dfc_card.id }, as: :json
+          post card_set_card_image_path(card_set, dfc_card.id), as: :json
         }.to have_enqueued_job(DownloadCardImagesJob).with(dfc_card.id)
       end
     end
@@ -1833,14 +1829,14 @@ RSpec.describe 'Card Sets', type: :request do
 
       it 'still queues download job' do
         expect {
-          post download_card_image_card_set_path(card_set), params: { card_id: card_no_image.id }, as: :json
+          post card_set_card_image_path(card_set, card_no_image.id), as: :json
         }.to have_enqueued_job(DownloadCardImagesJob).with(card_no_image.id)
 
         expect(response).to be_successful
       end
 
       it 'does not update image_uris' do
-        post download_card_image_card_set_path(card_set), params: { card_id: card_no_image.id }, as: :json
+        post card_set_card_image_path(card_set, card_no_image.id), as: :json
 
         card_no_image.reload
         expect(card_no_image.image_uris).to eq('{}')
@@ -1858,7 +1854,7 @@ RSpec.describe 'Card Sets', type: :request do
 
       it 'still queues download job' do
         expect {
-          post download_card_image_card_set_path(card_set), params: { card_id: card_no_image.id }, as: :json
+          post card_set_card_image_path(card_set, card_no_image.id), as: :json
         }.to have_enqueued_job(DownloadCardImagesJob).with(card_no_image.id)
 
         expect(response).to be_successful

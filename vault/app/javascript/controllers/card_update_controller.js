@@ -38,7 +38,6 @@ export default class extends Controller {
           Accept: "text/vnd.turbo-stream.html, text/html, application/xhtml+xml"
         },
         body: JSON.stringify({
-          card_id: cardId,
           quantity: quantity,
           foil_quantity: foilQuantity,
           notes: notes
@@ -63,7 +62,7 @@ export default class extends Controller {
 
   formAction(cardId) {
     const setId = this.getCardSetId()
-    return `/card_sets/${setId}/update_card`
+    return `/card_sets/${setId}/cards/${cardId}`
   }
 
   getCardSetId() {
