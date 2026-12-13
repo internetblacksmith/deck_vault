@@ -322,7 +322,7 @@ RSpec.describe CollectionCard, type: :model do
 
     context 'with quantity very large number' do
       let(:card) { create(:card) }
-      subject { build(:collection_card, card: card, quantity: 1_000_000) }
+      subject { build(:collection_card, card: card, quantity: described_class::MAX_COPIES) }
 
       it 'is valid' do
         expect(subject).to be_valid
