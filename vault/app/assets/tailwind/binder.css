@@ -1,0 +1,5 @@
+/* The binder view of a set */
+
+/* A card that is not owned is dimmed; hovering shows it in full */
+.binder-card--unowned:hover .binder-card-front { opacity: 1 !important; }
+.binder-card--unowned:hover .binder-card-img { filter: none !important; }

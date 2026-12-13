@@ -1,0 +1,63 @@
+/* Simple Dark Theme */
+html, body {
+  background: #111 !important;
+  color: #eee !important;
+}
+
+a { color: #6cf !important; }
+a:hover { color: #9df !important; }
+
+input, select, textarea {
+  background: #222 !important;
+  color: #eee !important;
+  border: 1px solid #444 !important;
+  border-radius: 4px;
+  padding: 8px 12px;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none !important;
+  border-color: #6cf !important;
+}
+
+button, .btn {
+  background: #333 !important;
+  color: #eee !important;
+  border: none;
+  border-radius: 4px;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+
+button:hover, .btn:hover {
+  background: #444 !important;
+}
+
+.btn-primary {
+  background: #29f !important;
+  color: #fff !important;
+}
+
+.btn-primary:hover {
+  background: #18e !important;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #333;
+}
+
+th {
+  color: #999;
+  font-weight: 500;
+}
+
+tr:hover {
+  background: #1a1a1a;
+}
