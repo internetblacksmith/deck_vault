@@ -253,6 +253,7 @@ rescue ActiveRecord::RecordNotFound
   validates :code, uniqueness: true
   validates :quantity, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: MAX_COPIES }
   ```
+- Set codes are stored in lower case: `CardSet` normalizes `code` and `parent_set_code`, so `CardSet.find_by(code: "DOM")` finds `dom`. Normalize a code from a request with `CardSet.normalize_value_for(:code, value)` before using it outside a query
 - Back every `uniqueness` validation with a unique index: the validation alone lets two simultaneous requests both save
 - Use enums for status fields: `enum :download_status, { pending: "pending", ... }`
 

@@ -22,7 +22,7 @@ module Api
       end
 
       def download
-        set_code = params[:set_code]&.downcase
+        set_code = CardSet.normalize_value_for(:code, params[:set_code].to_s)
 
         unless set_code.present?
           render json: { error: "set_code is required" }, status: :unprocessable_content

@@ -69,7 +69,7 @@ class CardSetsController < ApplicationController
 
   # Downloads a set, and the sets related to it, from Scryfall
   def create
-    set_code = params[:set_code]
+    set_code = CardSet.normalize_value_for(:code, params[:set_code].to_s)
 
     # Check how many child sets exist before download
     child_codes = Scryfall::Catalog.new.child_codes(set_code)

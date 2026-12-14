@@ -10,9 +10,12 @@ module CardSet::ScryfallImport
     # Saves the set Scryfall has under this code, with its cards, and queues
     # their image downloads. A set that is already here gets the cards it
     # lacks. With include_children the sets under it (promos, tokens and so
-    # on) come too. Returns the set, or nil when Scryfall does not have it
-    # or it cannot be saved.
+    # on) come too. Returns the set, or nil when the code is not a set code,
+    # Scryfall does not have the set or it cannot be saved.
     def import_from_scryfall(code, include_children: true, client: Scryfall::Client.new)
+      code = normalize_value_for(:code, code)
+      return unless CardSet::CODE_FORMAT.match?(code.to_s)
+
       card_set = import_one_from_scryfall(code, client)
       return unless card_set
 

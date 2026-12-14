@@ -125,6 +125,21 @@ RSpec.describe CardSet::ScryfallImport do
       end
     end
 
+    it 'reads a code typed in capitals as the same set' do
+      card_set = CardSet.import_from_scryfall('TST')
+
+      expect(card_set.code).to eq('tst')
+      expect(a_request(:get, 'https://api.scryfall.com/sets/tst')).to have_been_made.once
+    end
+
+    it 'asks Scryfall nothing for a code that is not letters and digits' do
+      expect(CardSet.import_from_scryfall('tst or set:m19')).to be_nil
+      expect(CardSet.import_from_scryfall([ 'tst' ])).to be_nil
+      expect(CardSet.import_from_scryfall(nil)).to be_nil
+
+      expect(a_request(:get, /api\.scryfall\.com/)).not_to have_been_made
+    end
+
     context 'when the set is already here' do
       let!(:card_set) { create(:card_set, code: 'tst', name: 'Test Set') }
 
