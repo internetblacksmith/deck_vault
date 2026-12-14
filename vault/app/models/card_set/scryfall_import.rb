@@ -68,7 +68,7 @@ module CardSet::ScryfallImport
       card = cards.find_by(id: attributes[:id])
 
       if card
-        card.update(attributes.except(:id, :image_path))
+        card.update(attributes.except(:id))
         counts[:updated] += 1
       else
         card = cards.create(attributes)
