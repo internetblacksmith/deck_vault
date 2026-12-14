@@ -512,7 +512,7 @@ RSpec.describe 'Card Sets', type: :request do
 
     context 'with valid set code' do
       before do
-        allow(ScryfallService).to receive(:download_set).and_return(create(:card_set))
+        allow(CardSet).to receive(:import_from_scryfall).and_return(create(:card_set))
       end
 
       it 'starts download' do
@@ -522,7 +522,7 @@ RSpec.describe 'Card Sets', type: :request do
 
       it 'sets download_status to downloading' do
         card_set = create(:card_set, download_status: :pending)
-        allow(ScryfallService).to receive(:download_set).and_return(card_set)
+        allow(CardSet).to receive(:import_from_scryfall).and_return(card_set)
 
         post card_sets_path, params: { set_code: 'LEA' }
         expect(card_set.reload.download_status).to eq('downloading')
@@ -531,7 +531,7 @@ RSpec.describe 'Card Sets', type: :request do
 
     context 'with invalid set code' do
       before do
-        allow(ScryfallService).to receive(:download_set).and_return(nil)
+        allow(CardSet).to receive(:import_from_scryfall).and_return(nil)
       end
 
       it 'redirects to index with error' do
@@ -1399,10 +1399,10 @@ RSpec.describe 'Card Sets', type: :request do
           "Unknown Card","XXX","99","1x","","not-a-real-id"
         CSV
 
-        # Mock ScryfallService - set downloads but card still not found
+        # Mock the set import - set downloads but card still not found
         mock_set = create(:card_set, code: 'xxx', name: 'Unknown Set')
         # Don't create the card - so it will be skipped
-        allow(ScryfallService).to receive(:download_set).with('xxx', include_children: false).and_return(mock_set)
+        allow(CardSet).to receive(:import_from_scryfall).with('xxx', include_children: false).and_return(mock_set)
 
         post collection_delver_csv_import_path, params: { csv_files: [ upload_csv_file(csv_content) ] }
 
@@ -1415,8 +1415,8 @@ RSpec.describe 'Card Sets', type: :request do
         # No set exists in database initially
         expect(CardSet.find_by(code: 'newset')).to be_nil
 
-        # Mock ScryfallService to create the set when called
-        allow(ScryfallService).to receive(:download_set).with('newset', include_children: false) do
+        # Mock the set import to create the set when called
+        allow(CardSet).to receive(:import_from_scryfall).with('newset', include_children: false) do
           set = create(:card_set, code: 'newset', name: 'New Set From Scryfall')
           create(:card, card_set: set, name: 'Downloaded Card', collector_number: '1', id: 'downloaded-card-id')
           set
@@ -1668,7 +1668,7 @@ RSpec.describe 'Card Sets', type: :request do
 
     context 'when refresh succeeds' do
       before do
-        allow(ScryfallService).to receive(:refresh_set).and_return({ added: 5, updated: 10, images_queued: 0 })
+        allow_any_instance_of(CardSet).to receive(:refresh_from_scryfall).and_return({ added: 5, updated: 10, images_queued: 0 })
       end
 
       it 'redirects with success message' do
@@ -1690,7 +1690,7 @@ RSpec.describe 'Card Sets', type: :request do
 
     context 'when refresh queues missing images' do
       before do
-        allow(ScryfallService).to receive(:refresh_set).and_return({ added: 0, updated: 5, images_queued: 3 })
+        allow_any_instance_of(CardSet).to receive(:refresh_from_scryfall).and_return({ added: 0, updated: 5, images_queued: 3 })
       end
 
       it 'includes images queued count in success message' do
@@ -1711,7 +1711,7 @@ RSpec.describe 'Card Sets', type: :request do
 
     context 'when refresh fails' do
       before do
-        allow(ScryfallService).to receive(:refresh_set).and_return({ added: 0, updated: 0, images_queued: 0, error: 'API error' })
+        allow_any_instance_of(CardSet).to receive(:refresh_from_scryfall).and_return({ added: 0, updated: 0, images_queued: 0, error: 'API error' })
       end
 
       it 'redirects with error message' do

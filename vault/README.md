@@ -308,7 +308,7 @@ bundle exec rspec spec/requests
 # API v1 endpoint tests
 bundle exec rspec spec/requests/api/v1
 
-# Service tests (ChatService, Scryfall)
+# Service tests (ChatService, imports)
 bundle exec rspec spec/services
 
 # MCP tools tests
@@ -358,10 +358,11 @@ bin/bundler-audit
 
 ### API Integration
 Scryfall API integration for card data:
-- Paginated set fetching
-- Card details and images
-- Error handling and retries
-- VCR cassettes for test mocking
+- `Scryfall::Client` makes the requests (paginated, with a pause between pages)
+- `Scryfall::CardData` and `Scryfall::Catalog` read Scryfall's answers into card and set attributes
+- `CardSet.import_from_scryfall` and `CardSet#refresh_from_scryfall` save sets and cards; `Card#download_image` stores card images
+- Network errors are logged and the caller gets an empty result
+- Specs stub the HTTP requests with WebMock
 
 ### Code Quality
 - Automated tests (RSpec with FactoryBot, plus Cucumber features)

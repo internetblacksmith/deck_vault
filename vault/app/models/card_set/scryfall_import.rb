@@ -1,0 +1,116 @@
+# frozen_string_literal: true
+
+# Brings a set and its cards in from Scryfall, and brings them up to date
+module CardSet::ScryfallImport
+  extend ActiveSupport::Concern
+
+  SCRYFALL_SET_ATTRIBUTES = %w[name released_at card_count scryfall_uri set_type parent_set_code].freeze
+
+  class_methods do
+    # Saves the set Scryfall has under this code, with its cards, and queues
+    # their image downloads. A set that is already here gets the cards it
+    # lacks. With include_children the sets under it (promos, tokens and so
+    # on) come too. Returns the set, or nil when Scryfall does not have it
+    # or it cannot be saved.
+    def import_from_scryfall(code, include_children: true, client: Scryfall::Client.new)
+      card_set = import_one_from_scryfall(code, client)
+      return unless card_set
+
+      if include_children
+        Scryfall::Catalog.new(client: client).child_codes(code).each do |child_code|
+          import_one_from_scryfall(child_code, client)&.update(download_status: :downloading)
+        end
+      end
+
+      card_set
+    rescue *NetworkErrors::ALL => e
+      Rails.logger.error("Error downloading set #{code}: #{e.message}")
+      nil
+    end
+
+    # The set as Scryfall describes it. Nil when Scryfall does not have it or
+    # cannot be reached.
+    def scryfall_details(code, client)
+      client.set(code)
+    rescue *NetworkErrors::ALL => e
+      Rails.logger.error("Error fetching set details for #{code}: #{e.message}")
+      nil
+    end
+
+    private
+
+    def import_one_from_scryfall(code, client)
+      card_set = find_by(code: code) || create_from_scryfall(code, client)
+      card_set&.tap { |set| set.import_cards_from_scryfall(client) }
+    end
+
+    def create_from_scryfall(code, client)
+      details = scryfall_details(code, client)
+      return if details.blank?
+
+      card_set = new(code: code, **details.slice(*SCRYFALL_SET_ATTRIBUTES))
+      card_set if card_set.save
+    end
+  end
+
+  # Fetches the set's cards again: adds the new ones, updates the others, and
+  # queues an image download for each card without an image. Copies in the
+  # collection are not touched. Returns the counts under :added, :updated and
+  # :images_queued, with :error when Scryfall could not be read.
+  def refresh_from_scryfall(client: Scryfall::Client.new)
+    cards_attributes = scryfall_cards(client)
+    if cards_attributes.empty?
+      return { added: 0, updated: 0, images_queued: 0, error: "Failed to fetch cards from Scryfall" }
+    end
+
+    counts = { added: 0, updated: 0, images_queued: 0 }
+    cards_attributes.each do |attributes|
+      card = cards.find_by(id: attributes[:id])
+
+      if card
+        card.update(attributes.except(:id, :image_path))
+        counts[:updated] += 1
+      else
+        card = cards.create(attributes)
+        next unless card.persisted?
+
+        counts[:added] += 1
+      end
+
+      next if card.image_path.present?
+
+      DownloadCardImagesJob.perform_later(card.id)
+      counts[:images_queued] += 1
+    end
+
+    details = self.class.scryfall_details(code, client)
+    update(card_count: details["card_count"], name: details["name"]) if details.present?
+
+    counts
+  rescue *NetworkErrors::ALL => e
+    Rails.logger.error("Error refreshing set #{code}: #{e.message}")
+    { added: 0, updated: 0, error: e.message }
+  end
+
+  # Saves the cards Scryfall lists for this set that are not here yet, and
+  # queues an image download for each card without an image
+  def import_cards_from_scryfall(client)
+    scryfall_cards(client).each do |attributes|
+      card = Card.find_or_create_by(id: attributes[:id]) do |new_card|
+        new_card.card_set = self
+        new_card.assign_attributes(attributes.except(:id))
+      end
+
+      DownloadCardImagesJob.perform_later(card.id) if card.persisted? && card.image_path.blank?
+    end
+  end
+
+  private
+
+  def scryfall_cards(client)
+    client.cards_in_set(code).map { |payload| Scryfall::CardData.new(payload).attributes }
+  rescue *NetworkErrors::ALL => e
+    Rails.logger.error("Error fetching cards for set #{code}: #{e.message}")
+    []
+  end
+end

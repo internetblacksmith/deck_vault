@@ -49,12 +49,12 @@ RSpec.describe "Api::V1 authentication" do
     end
 
     it "protects the set download endpoint" do
-      allow(ScryfallService).to receive(:download_set)
+      allow(CardSet).to receive(:import_from_scryfall)
 
       post "/api/v1/sets/download", params: { set_code: "tla" }
 
       expect(response).to have_http_status(:unauthorized)
-      expect(ScryfallService).not_to have_received(:download_set)
+      expect(CardSet).not_to have_received(:import_from_scryfall)
     end
   end
 

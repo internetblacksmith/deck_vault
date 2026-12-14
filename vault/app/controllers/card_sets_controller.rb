@@ -75,7 +75,7 @@ class CardSetsController < ApplicationController
     child_codes = Scryfall::Catalog.new.child_codes(set_code)
 
     # Start download (includes children by default)
-    card_set = ScryfallService.download_set(set_code)
+    card_set = CardSet.import_from_scryfall(set_code)
 
     if card_set
       card_set.update(download_status: :downloading)

@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class CardSet < ApplicationRecord
+  include ScryfallImport
+
   has_many :cards, dependent: :destroy
 
   # Parent/child set relationships
