@@ -8,7 +8,8 @@ module Scryfall
     end
 
     # Attributes for a Card. The id is Scryfall's, which is the primary key.
-    # The image paths are empty: a job downloads the images later.
+    # The paths of the downloaded images are not among them: Scryfall knows
+    # nothing about the files on this disk.
     def attributes
       {
         id: payload["id"],
@@ -20,8 +21,6 @@ module Scryfall
         image_uris: image_uris&.to_json,
         back_image_uris: back_image_uris&.to_json,
         collector_number: payload["collector_number"],
-        image_path: nil,
-        back_image_path: nil,
         foil: payload.fetch("foil", false),
         nonfoil: payload.fetch("nonfoil", true)
       }

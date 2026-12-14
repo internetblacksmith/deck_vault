@@ -263,6 +263,25 @@ RSpec.describe CardSet::ScryfallImport do
       end
     end
 
+    context 'when a double-faced card has both images' do
+      let!(:card) do
+        create(:card, :double_faced, card_set: card_set, image_path: 'card_images/front.jpg', back_image_path: 'card_images/back.jpg')
+      end
+
+      before do
+        stub_cards({ id: card.id, name: card.name, card_faces: [
+          { image_uris: { normal: 'https://example.com/front.jpg' } },
+          { image_uris: { normal: 'https://example.com/back.jpg' } }
+        ] })
+      end
+
+      it 'keeps the paths of both images' do
+        card_set.refresh_from_scryfall
+
+        expect(card.reload).to have_attributes(image_path: 'card_images/front.jpg', back_image_path: 'card_images/back.jpg')
+      end
+    end
+
     it 'updates the name and the card count of the set' do
       stub_cards({ id: 'new-card-id', name: 'New Card' })
 
