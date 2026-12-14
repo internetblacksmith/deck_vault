@@ -106,6 +106,15 @@ RSpec.describe "Api::V1::Sets" do
   end
 
   describe "POST /api/v1/sets/download" do
+    context "with a set_code that is not a single code" do
+      it "refuses it without asking Scryfall" do
+        post "/api/v1/sets/download", params: { set_code: [ "neo" ] }, headers: headers
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(a_request(:get, /api\.scryfall\.com/)).not_to have_been_made
+      end
+    end
+
     context "with missing set_code" do
       it "returns error" do
         post "/api/v1/sets/download"

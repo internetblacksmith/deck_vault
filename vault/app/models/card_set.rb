@@ -12,8 +12,14 @@ class CardSet < ApplicationRecord
   # Rows and columns a binder page can have
   BINDER_GRID_SIZES = (1..6)
 
+  # A set code as Scryfall writes it: lower-case letters and digits
+  CODE_FORMAT = /\A[a-z0-9]+\z/
+
+  # A code typed in capitals or with spaces around it is the same set
+  normalizes :code, :parent_set_code, with: ->(code) { code.to_s.strip.downcase.presence }
+
   validates :code, :name, presence: true
-  validates :code, uniqueness: true
+  validates :code, uniqueness: true, format: { with: CODE_FORMAT, allow_blank: true }
   validates :binder_rows, :binder_columns, inclusion: { in: BINDER_GRID_SIZES }, allow_nil: true
   validates :binder_pages_per_binder, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
 

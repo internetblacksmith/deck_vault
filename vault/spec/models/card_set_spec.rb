@@ -44,7 +44,33 @@ RSpec.describe CardSet, type: :model do
 
     it { is_expected.to validate_presence_of(:code) }
     it { is_expected.to validate_presence_of(:name) }
-    it { is_expected.to validate_uniqueness_of(:code) }
+    it { is_expected.to validate_uniqueness_of(:code).case_insensitive }
+
+    it 'stores a code in lower case, without the spaces around it' do
+      expect(build(:card_set, code: ' DOM ').code).to eq('dom')
+    end
+
+    it 'finds a set by its code in capitals' do
+      card_set = create(:card_set, code: 'dom')
+
+      expect(CardSet.find_by(code: 'DOM')).to eq(card_set)
+    end
+
+    it 'refuses a second set whose code differs only in capitals' do
+      create(:card_set, code: 'dom')
+
+      expect(build(:card_set, code: 'DOM')).not_to be_valid
+    end
+
+    it 'refuses a code that is not letters and digits' do
+      expect(build(:card_set, code: '../cards')).not_to be_valid
+      expect(build(:card_set, code: 'dom or set:m19')).not_to be_valid
+      expect(build(:card_set, code: 'p22')).to be_valid
+    end
+
+    it 'stores the code of the parent set in lower case' do
+      expect(build(:card_set, parent_set_code: 'KHM').parent_set_code).to eq('khm')
+    end
 
     context 'when code is missing' do
       before { subject.code = nil }
@@ -297,7 +323,7 @@ RSpec.describe CardSet, type: :model do
 
     it 'allows parent_set_code to be set' do
       card_set = create(:card_set, parent_set_code: 'KHM')
-      expect(card_set.parent_set_code).to eq('KHM')
+      expect(card_set.parent_set_code).to eq('khm')
     end
 
     it 'allows set_type to be nil' do
@@ -341,7 +367,7 @@ RSpec.describe CardSet, type: :model do
     describe 'traits' do
       it 'creates a set with parent' do
         card_set = build(:card_set, :with_parent)
-        expect(card_set.parent_set_code).to eq('PARENT')
+        expect(card_set.parent_set_code).to eq('parent')
       end
 
       it 'creates a core set' do

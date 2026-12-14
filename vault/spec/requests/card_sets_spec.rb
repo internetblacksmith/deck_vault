@@ -60,7 +60,7 @@ RSpec.describe 'Card Sets', type: :request do
       stub_request(:get, 'https://api.scryfall.com/sets').to_return(
         status: 200,
         body: { data: [
-          { code: 'TST', name: 'Test Set', card_count: 100, released_at: '2024-01-01', parent_set_code: nil, set_type: 'expansion' }
+          { code: 'tst', name: 'Test Set', card_count: 100, released_at: '2024-01-01', parent_set_code: nil, set_type: 'expansion' }
         ] }.to_json,
         headers: { 'Content-Type' => 'application/json' }
       )
@@ -75,7 +75,7 @@ RSpec.describe 'Card Sets', type: :request do
       get available_sets_path
       json = JSON.parse(response.body)
       expect(json.first['name']).to eq('Test Set')
-      expect(json.first['code']).to eq('TST')
+      expect(json.first['code']).to eq('tst')
     end
 
     it 'includes download status' do
@@ -1105,7 +1105,7 @@ RSpec.describe 'Card Sets', type: :request do
       it 'includes set info with completion stats' do
         get collection_showcase_path
         json = JSON.parse(response.body)
-        set_data = json['sets'].find { |s| s['code'] == 'TST' }
+        set_data = json['sets'].find { |s| s['code'] == 'tst' }
         expect(set_data['name']).to eq('Test Set')
         expect(set_data['owned_count']).to eq(2)
         expect(set_data['card_count']).to eq(3)
@@ -1117,7 +1117,7 @@ RSpec.describe 'Card Sets', type: :request do
         json = JSON.parse(response.body)
         card_data = json['cards'].find { |c| c['id'] == card1.id }
         expect(card_data['name']).to eq('Card One')
-        expect(card_data['set_code']).to eq('TST')
+        expect(card_data['set_code']).to eq('tst')
         expect(card_data['rarity']).to eq('rare')
         expect(card_data['quantity']).to eq(2)
         expect(card_data['foil_quantity']).to eq(1)
