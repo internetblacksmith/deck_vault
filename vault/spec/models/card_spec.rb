@@ -56,61 +56,6 @@ RSpec.describe Card, type: :model do
   end
 
   # Methods
-  describe '#to_image_hash' do
-    context 'when image_uris contains valid JSON' do
-      subject { create(:card, image_uris: { normal: 'https://example.com/normal.jpg', small: 'https://example.com/small.jpg' }.to_json) }
-
-      it 'returns hash with id, name, and image_uris' do
-        result = subject.to_image_hash
-        expect(result[:id]).to eq(subject.id)
-        expect(result[:name]).to eq(subject.name)
-        expect(result[:image_uris]).to be_a(Hash)
-      end
-
-      it 'parses image_uris JSON correctly' do
-        result = subject.to_image_hash
-        expect(result[:image_uris]['normal']).to eq('https://example.com/normal.jpg')
-        expect(result[:image_uris]['small']).to eq('https://example.com/small.jpg')
-      end
-    end
-
-    context 'when image_uris is empty JSON object' do
-      subject { create(:card, image_uris: '{}') }
-
-      it 'returns empty hash for image_uris' do
-        result = subject.to_image_hash
-        expect(result[:image_uris]).to eq({})
-      end
-    end
-
-    context 'when image_uris is nil' do
-      subject { create(:card, image_uris: nil) }
-
-      it 'returns empty hash for image_uris' do
-        result = subject.to_image_hash
-        expect(result[:image_uris]).to eq({})
-      end
-    end
-
-    context 'when image_uris has multiple formats' do
-      subject do
-        create(:card, image_uris: {
-          small: 'https://example.com/small.jpg',
-          normal: 'https://example.com/normal.jpg',
-          large: 'https://example.com/large.jpg',
-          png: 'https://example.com/png.png',
-          art_crop: 'https://example.com/art.jpg',
-          border_crop: 'https://example.com/border.jpg'
-        }.to_json)
-      end
-
-      it 'preserves all image formats' do
-        result = subject.to_image_hash
-        expect(result[:image_uris].keys).to match_array([ 'small', 'normal', 'large', 'png', 'art_crop', 'border_crop' ])
-      end
-    end
-  end
-
   # Touch behavior
   describe 'touch behavior' do
     subject { create(:card) }
@@ -242,36 +187,6 @@ RSpec.describe Card, type: :model do
 
       it 'returns false' do
         expect(subject.double_faced?).to be false
-      end
-    end
-  end
-
-  describe '#to_back_image_hash' do
-    context 'when card is double-faced' do
-      subject do
-        create(:card,
-          back_image_uris: { normal: 'https://example.com/back.jpg', small: 'https://example.com/back_small.jpg' }.to_json)
-      end
-
-      it 'returns hash with id, name, and back image_uris' do
-        result = subject.to_back_image_hash
-        expect(result[:id]).to eq(subject.id)
-        expect(result[:name]).to eq(subject.name)
-        expect(result[:image_uris]).to be_a(Hash)
-      end
-
-      it 'parses back image_uris JSON correctly' do
-        result = subject.to_back_image_hash
-        expect(result[:image_uris]['normal']).to eq('https://example.com/back.jpg')
-        expect(result[:image_uris]['small']).to eq('https://example.com/back_small.jpg')
-      end
-    end
-
-    context 'when card is not double-faced' do
-      subject { create(:card, back_image_uris: nil) }
-
-      it 'returns nil' do
-        expect(subject.to_back_image_hash).to be_nil
       end
     end
   end
@@ -490,7 +405,41 @@ RSpec.describe Card, type: :model do
 
       expect(card.front_image_uris).to eq({})
       expect(card.back_face_image_uris).to eq({})
-      expect(card.to_image_hash[:image_uris]).to eq({})
+    end
+  end
+
+  describe '#refresh_image_uris' do
+    let(:card) { create(:card, image_uris: { normal: 'https://example.com/old.jpg' }.to_json) }
+    let(:card_url) { "https://api.scryfall.com/cards/#{card.scryfall_id}" }
+
+    it 'stores the image addresses Scryfall returns' do
+      stub_request(:get, card_url).to_return(
+        status: 200,
+        body: { image_uris: { normal: 'https://example.com/new.jpg' } }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
+
+      expect(card.refresh_image_uris).to be(true)
+      expect(JSON.parse(card.reload.image_uris)).to eq('normal' => 'https://example.com/new.jpg')
+    end
+
+    it 'returns false and keeps the addresses when Scryfall answers with an error' do
+      stub_request(:get, card_url).to_return(status: 404)
+
+      expect(card.refresh_image_uris).to be(false)
+      expect(JSON.parse(card.reload.image_uris)).to eq('normal' => 'https://example.com/old.jpg')
+    end
+
+    it 'returns false when the request times out' do
+      stub_request(:get, card_url).to_timeout
+
+      expect(card.refresh_image_uris).to be(false)
+    end
+
+    it 'returns false when the connection breaks off' do
+      stub_request(:get, card_url).to_raise(Net::HTTPBadResponse)
+
+      expect(card.refresh_image_uris).to be(false)
     end
   end
 end

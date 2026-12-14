@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class ScryfallService
-  IMAGES_DIR = Rails.root.join("storage/card_images").freeze
-
   # What a request to Scryfall, or an answer that cannot be read, can raise.
   # Anything else is a bug in this app and is not hidden.
   REQUEST_ERRORS = NetworkErrors::ALL
@@ -11,74 +9,12 @@ class ScryfallService
     Scryfall::Client.new
   end
 
-  # Ensure images directory exists
-  def self.ensure_images_dir
-    FileUtils.mkdir_p(IMAGES_DIR) unless File.exist?(IMAGES_DIR)
-  end
-
   # Fetch all cards for a specific set
   def self.fetch_cards_for_set(set_code)
     client.cards_in_set(set_code).map { |payload| Scryfall::CardData.new(payload).attributes }
   rescue *REQUEST_ERRORS => e
     Rails.logger.error("Error fetching cards for set #{set_code}: #{e.message}")
     []
-  end
-
-  # Fetches a card from Scryfall again and stores its current image
-  # addresses, front and back. Addresses the card already has are kept when
-  # Scryfall does not return one. Returns false when the request fails.
-  def self.refresh_card_images(card)
-    payload = client.card(card.scryfall_id)
-    return false unless payload
-
-    card_data = Scryfall::CardData.new(payload)
-    card.update(
-      image_uris: card_data.image_uris.presence&.to_json || card.image_uris,
-      back_image_uris: card_data.back_image_uris.presence&.to_json || card.back_image_uris
-    )
-  rescue *REQUEST_ERRORS => e
-    Rails.logger.warn("Could not refresh image addresses for card #{card.id}: #{e.message}")
-    false
-  end
-
-  # Download card image and return local path
-  # card_data comes from Card#to_image_hash (symbol keys) or raw Scryfall API (string keys)
-  # suffix: optional suffix for filename (e.g., "_back" for back face of DFCs)
-  def self.download_card_image(card_data, suffix: "")
-    ensure_images_dir
-
-    return nil if card_data.nil?
-
-    # Support both symbol and string keys
-    image_uris = card_data[:image_uris] || card_data["image_uris"]
-    return nil unless image_uris && (image_uris["normal"] || image_uris[:normal])
-
-    image_url = image_uris["normal"] || image_uris[:normal]
-    scryfall_id = card_data[:id] || card_data["id"]
-
-    # Create filename from scryfall ID with optional suffix
-    filename = "#{scryfall_id}#{suffix}.jpg"
-    filepath = IMAGES_DIR.join(filename)
-
-    # Skip if already downloaded
-    return "card_images/#{filename}" if File.exist?(filepath)
-
-    begin
-      # Download image
-      response = HTTParty.get(image_url, timeout: 30)
-
-      if response.success?
-        File.open(filepath, "wb") { |f| f.write(response.body) }
-        Rails.logger.info("Downloaded card image: #{filename}")
-        "card_images/#{filename}"
-      else
-        Rails.logger.warn("Failed to download image from #{image_url}")
-        nil
-      end
-    rescue *REQUEST_ERRORS => e
-      Rails.logger.error("Error downloading card image #{filename}: #{e.message}")
-      nil
-    end
   end
 
   # Download and save a set to the database (without images)

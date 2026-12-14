@@ -257,88 +257,6 @@ RSpec.describe ScryfallService do
     end
   end
 
-  describe '.download_card_image' do
-    context 'when download fails' do
-      let(:card_data) do
-        { id: 'test-123', name: 'Test Card', image_uris: { 'normal' => 'https://example.com/card.jpg' } }
-      end
-
-      before do
-        allow(FileUtils).to receive(:mkdir_p)
-        allow(File).to receive(:exist?).and_return(false)
-      end
-
-      it 'returns nil on HTTP error' do
-        allow(HTTParty).to receive(:get).and_return(double(success?: false))
-        result = described_class.download_card_image(card_data)
-        expect(result).to be_nil
-      end
-
-      it 'returns nil on network timeout' do
-        allow(HTTParty).to receive(:get).and_raise(Net::ReadTimeout)
-        result = described_class.download_card_image(card_data)
-        expect(result).to be_nil
-      end
-
-      it 'logs error on failure' do
-        allow(HTTParty).to receive(:get).and_raise(Errno::ECONNREFUSED)
-        expect(Rails.logger).to receive(:error).with(/Error downloading card image/)
-        described_class.download_card_image(card_data)
-      end
-    end
-  end
-
-  describe '.download_card_image' do
-    let(:card_data) do
-      {
-        id: 'test-123',
-        name: 'Test Card',
-        image_uris: { 'normal' => 'https://example.com/card.jpg' }
-      }
-    end
-
-    before do
-      allow(HTTParty).to receive(:get).and_return(
-        double(success?: true, body: 'fake image data')
-      )
-      allow(File).to receive(:exist?).and_return(false)
-      allow(File).to receive(:open).and_yield(double(write: true))
-      allow(FileUtils).to receive(:mkdir_p)
-    end
-
-    it 'returns path with suffix when provided' do
-      result = described_class.download_card_image(card_data, suffix: '_back')
-      expect(result).to eq('card_images/test-123_back.jpg')
-    end
-
-    it 'returns path without suffix by default' do
-      result = described_class.download_card_image(card_data)
-      expect(result).to eq('card_images/test-123.jpg')
-    end
-
-    it 'returns nil when card_data is nil' do
-      result = described_class.download_card_image(nil)
-      expect(result).to be_nil
-    end
-
-    it 'returns nil when image_uris is missing' do
-      result = described_class.download_card_image({ id: 'test', name: 'Test' })
-      expect(result).to be_nil
-    end
-
-    context 'when image already exists' do
-      before do
-        allow(File).to receive(:exist?).and_return(true)
-      end
-
-      it 'returns existing path without downloading' do
-        expect(HTTParty).not_to receive(:get)
-        result = described_class.download_card_image(card_data)
-        expect(result).to eq('card_images/test-123.jpg')
-      end
-    end
-  end
-
   describe '.refresh_set' do
     let(:card_set) { create(:card_set, code: 'tst', name: 'Test Set') }
 
@@ -425,41 +343,6 @@ RSpec.describe ScryfallService do
         expect(result[:error]).to be_present
         expect(result[:images_queued]).to eq(0)
       end
-    end
-  end
-
-  describe '.refresh_card_images' do
-    let(:card) { create(:card, image_uris: { normal: 'https://example.com/old.jpg' }.to_json) }
-    let(:card_url) { "https://api.scryfall.com/cards/#{card.scryfall_id}" }
-
-    it 'stores the image addresses Scryfall returns' do
-      stub_request(:get, card_url).to_return(
-        status: 200,
-        body: { image_uris: { normal: 'https://example.com/new.jpg' } }.to_json,
-        headers: { 'Content-Type' => 'application/json' }
-      )
-
-      expect(described_class.refresh_card_images(card)).to be(true)
-      expect(JSON.parse(card.reload.image_uris)).to eq('normal' => 'https://example.com/new.jpg')
-    end
-
-    it 'returns false and keeps the addresses when Scryfall answers with an error' do
-      stub_request(:get, card_url).to_return(status: 404)
-
-      expect(described_class.refresh_card_images(card)).to be(false)
-      expect(JSON.parse(card.reload.image_uris)).to eq('normal' => 'https://example.com/old.jpg')
-    end
-
-    it 'returns false when the request times out' do
-      stub_request(:get, card_url).to_timeout
-
-      expect(described_class.refresh_card_images(card)).to be(false)
-    end
-
-    it 'returns false when the connection breaks off' do
-      stub_request(:get, card_url).to_raise(Net::HTTPBadResponse)
-
-      expect(described_class.refresh_card_images(card)).to be(false)
     end
   end
 end
