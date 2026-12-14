@@ -119,7 +119,7 @@ class DelverCsvImportService
     missing_codes.each do |set_code|
       begin
         Rails.logger.info("Downloading set #{set_code} from Scryfall...")
-        card_set = ScryfallService.download_set(set_code, include_children: false)
+        card_set = CardSet.import_from_scryfall(set_code, include_children: false)
 
         if card_set
           @downloaded_sets << { code: set_code, name: card_set.name, card_count: card_set.cards.count }

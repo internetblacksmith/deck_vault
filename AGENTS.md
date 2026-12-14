@@ -170,14 +170,14 @@ pkill -f "puma|sidekiq|tailwindcss"
 - **Models:** `vault/app/models/` - Keep business logic and validations here
 - **Controllers:** `vault/app/controllers/` - Handle HTTP requests, keep logic thin. One controller per resource with the standard actions only (`index`, `show`, `create`, `update`, `destroy`): a new operation is a new resource, not a custom action. Resources of one set live under `card_sets/` (for example `CardSets::RefreshesController#create`), whole-collection imports and exports under `collection/`
 - **Views:** display values only. Counting, sorting and layout belong in models, including plain Ruby ones such as `CollectionStats`, `BinderLayout` (cover statistics, page progress, page buttons), `CollectionExport`, `CollectionRestore` (backup restore) and `ImageDownloadProgress`. Sort keys for cards are in `Card::Sortable`; change owned quantities through `CollectionCard.add_copies` and `CollectionCard.set_copies`
-- **Services:** `vault/app/services/` - External API calls and complex operations
+- **Services:** `vault/app/services/` - The chat, the CSV and Delver imports and previews, the Anthropic model list and the gist export. A new outside API gets a client class instead: see API Integration below
 - **Jobs:** `vault/app/jobs/` - Background jobs using Sidekiq
 - **Helpers:** `vault/app/helpers/` - View helpers only
 - **Tests:** `vault/spec/` - RSpec tests
 
 #### Naming Conventions
-- **Constants:** `SCREAMING_SNAKE_CASE` - `BASE_URL`, `IMAGES_DIR`
-- **Classes:** `PascalCase` - `CardSet`, `ScryfallService`, `DownloadCardImagesJob`
+- **Constants:** `SCREAMING_SNAKE_CASE` - `PAGE_DELAY`, `DOWNLOAD_TIMEOUT`
+- **Classes:** `PascalCase` - `CardSet`, `Scryfall::Client`, `DownloadCardImagesJob`
 - **Methods:** `snake_case` - `download_progress_percentage`, `all_images_downloaded?`
 - **Variables:** `snake_case` - `@card_set`, `card_data`, `images_count`
 - **Booleans:** End with `?` - `is_valid?`, `all_images_downloaded?`
@@ -227,7 +227,7 @@ end
 #### Error Handling
 ```ruby
 # Rescue the errors you expect, by name. For calls to an outside service
-# that is NetworkErrors::ALL (ScryfallService::REQUEST_ERRORS is the same list)
+# that is NetworkErrors::ALL
 rescue *NetworkErrors::ALL => e
   Rails.logger.error("Error message: #{e.message}")
   []  # Return sensible default
@@ -257,10 +257,9 @@ rescue ActiveRecord::RecordNotFound
 - Use enums for status fields: `enum :download_status, { pending: "pending", ... }`
 
 #### API Integration
-- Wrap external API calls in service classes: `ScryfallService`
+- Give each outside API a client class under `vault/app/models/` that only makes requests and returns the answer: `Scryfall::Client`. Read the answer in its own class (`Scryfall::CardData`, `Scryfall::Catalog`) and put what the app does with it on the model it changes (`CardSet.import_from_scryfall`, `Card#refresh_image_uris`)
 - Rescue request errors by name and log them: `rescue *NetworkErrors::ALL => e`
-- Return empty collections on failure: `return [] unless response.success?`
-- Use `.freeze` for API URLs: `BASE_URL = "https://...".freeze`
+- A client returns nil or an empty list when the API refuses a request, and lets network errors rise. The model method that called it rescues them and returns a sensible default
 
 #### Controllers
 - Keep thin: delegate to services/models
@@ -402,13 +401,14 @@ bundle exec cucumber features/delver_import.feature
 ```
 
 #### Scryfall Integration
-- Use `ScryfallService` for all API calls
-- Always handle pagination: `has_more` flag
+- Make every call to the Scryfall API through `Scryfall::Client`, which sends the headers Scryfall requires, pauses between pages and follows the `has_more` flag. Image files are the one exception: `Card::ImageFile` fetches them from Scryfall's image servers
+- Download or refresh a set with `CardSet.import_from_scryfall(code)` and `card_set.refresh_from_scryfall`; list what Scryfall offers with `Scryfall::Catalog`
+- A card downloads its own images: `card.download_image`, `card.download_back_image` (files are handled by `Card::ImageFile`)
 - Download images asynchronously: queue `DownloadCardImagesJob`
 - Skip images that are already on disk
 
 #### Background Jobs
-- Queue from the service or the controller: `DownloadCardImagesJob.perform_later(card_id)`
+- Queue from the model or the controller: `DownloadCardImagesJob.perform_later(card_id)`
 - Never call Scryfall once per card inside a request. To retry images long after a set was downloaded, queue with `refresh_addresses: true`; the job then asks Scryfall for the card's current image addresses first
 - Progress tracking: update `card_set.images_downloaded` and `download_status`; the set page reads its figures from `ImageDownloadProgress`
 - Ensure idempotence: check `image_path.present?` before downloading

@@ -37,7 +37,7 @@ module Api
         end
 
         # Download from Scryfall
-        card_set = ScryfallService.download_set(set_code, include_children: false)
+        card_set = CardSet.import_from_scryfall(set_code, include_children: false)
 
         if card_set
           render json: {

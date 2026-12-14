@@ -10,7 +10,7 @@ namespace :scryfall do
     end
 
     puts "Downloading set #{set_code}..."
-    card_set = ScryfallService.download_set(set_code)
+    card_set = CardSet.import_from_scryfall(set_code)
 
     if card_set
       puts "✓ Successfully downloaded #{card_set.name}"

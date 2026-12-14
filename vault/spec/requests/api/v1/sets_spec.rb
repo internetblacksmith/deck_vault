@@ -131,7 +131,7 @@ RSpec.describe "Api::V1::Sets" do
 
     context "when downloading new set" do
       before do
-        allow(ScryfallService).to receive(:download_set).and_return(
+        allow(CardSet).to receive(:import_from_scryfall).and_return(
           create(:card_set, code: "neo", name: "Kamigawa: Neon Dynasty", download_status: :downloading)
         )
       end
@@ -148,13 +148,13 @@ RSpec.describe "Api::V1::Sets" do
       it "handles case-insensitive set codes" do
         post "/api/v1/sets/download", params: { set_code: "NEO" }
 
-        expect(ScryfallService).to have_received(:download_set).with("neo", include_children: false)
+        expect(CardSet).to have_received(:import_from_scryfall).with("neo", include_children: false)
       end
     end
 
     context "when Scryfall fails" do
       before do
-        allow(ScryfallService).to receive(:download_set).and_return(nil)
+        allow(CardSet).to receive(:import_from_scryfall).and_return(nil)
       end
 
       it "returns error" do

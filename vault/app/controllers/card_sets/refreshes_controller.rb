@@ -3,7 +3,7 @@
 # Fetches the set from Scryfall again: adds new cards and updates existing ones
 class CardSets::RefreshesController < CardSets::BaseController
   def create
-    result = ScryfallService.refresh_set(@card_set)
+    result = @card_set.refresh_from_scryfall
 
     if result[:error]
       respond_to do |format|
