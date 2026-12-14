@@ -1740,9 +1740,8 @@ RSpec.describe 'Card Sets', type: :request do
     context 'with valid card that needs image' do
       before do
         # Mock Scryfall API response
-        allow(HTTParty).to receive(:get)
-          .with("https://api.scryfall.com/cards/#{card.id}", anything)
-          .and_return(double(success?: true, parsed_response: { 'image_uris' => { 'normal' => 'https://example.com/test.jpg' } }))
+        stub_request(:get, "https://api.scryfall.com/cards/#{card.id}")
+          .to_return(status: 200, body: { 'image_uris' => { 'normal' => 'https://example.com/test.jpg' } }.to_json, headers: { 'Content-Type' => 'application/json' })
       end
 
       it 'queues image download job' do
@@ -1809,17 +1808,17 @@ RSpec.describe 'Card Sets', type: :request do
 
       before do
         # Mock Scryfall API response for DFC
-        allow(HTTParty).to receive(:get)
-          .with("https://api.scryfall.com/cards/#{dfc_card.id}", anything)
-          .and_return(double(
-            success?: true,
-            parsed_response: {
+        stub_request(:get, "https://api.scryfall.com/cards/#{dfc_card.id}")
+          .to_return(
+            status: 200,
+            body: {
               'card_faces' => [
                 { 'image_uris' => { 'normal' => 'https://example.com/front.jpg' } },
                 { 'image_uris' => { 'normal' => 'https://example.com/back.jpg' } }
               ]
-            }
-          ))
+            }.to_json,
+            headers: { 'Content-Type' => 'application/json' }
+          )
       end
 
       it 'updates both front and back image_uris' do
@@ -1842,9 +1841,7 @@ RSpec.describe 'Card Sets', type: :request do
       let!(:card_no_image) { create(:card, :without_image_uris, card_set: card_set, image_path: nil) }
 
       before do
-        allow(HTTParty).to receive(:get)
-          .with("https://api.scryfall.com/cards/#{card_no_image.id}", anything)
-          .and_return(double(success?: false))
+        stub_request(:get, "https://api.scryfall.com/cards/#{card_no_image.id}").to_return(status: 500)
       end
 
       it 'still queues download job' do
@@ -1867,9 +1864,8 @@ RSpec.describe 'Card Sets', type: :request do
       let!(:card_no_image) { create(:card, :without_image_uris, card_set: card_set, image_path: nil) }
 
       before do
-        allow(HTTParty).to receive(:get)
-          .with("https://api.scryfall.com/cards/#{card_no_image.id}", anything)
-          .and_return(double(success?: true, parsed_response: {}))
+        stub_request(:get, "https://api.scryfall.com/cards/#{card_no_image.id}")
+          .to_return(status: 200, body: {}.to_json, headers: { 'Content-Type' => 'application/json' })
       end
 
       it 'still queues download job' do

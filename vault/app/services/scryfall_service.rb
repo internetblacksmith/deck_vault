@@ -1,25 +1,15 @@
 # frozen_string_literal: true
 
 class ScryfallService
-  BASE_URL = "https://api.scryfall.com".freeze
   IMAGES_DIR = Rails.root.join("storage/card_images").freeze
-
-  # Required headers per Scryfall API Terms of Service
-  # https://scryfall.com/docs/api
-  HEADERS = {
-    "User-Agent" => "DeckVault/1.0 (https://github.com/internetblacksmith/deck_vault)",
-    "Accept" => "application/json"
-  }.freeze
 
   # What a request to Scryfall, or an answer that cannot be read, can raise.
   # Anything else is a bug in this app and is not hidden.
   REQUEST_ERRORS = NetworkErrors::ALL
 
-  # Seconds to wait for a single card lookup made during a web request
-  CARD_LOOKUP_TIMEOUT = 10
-
-  # Rate limit delay between API requests (Scryfall recommends 50-100ms)
-  RATE_LIMIT_DELAY = 0.1 # 100ms = 10 requests/second max
+  def self.client
+    Scryfall::Client.new
+  end
 
   # Ensure images directory exists
   def self.ensure_images_dir
@@ -28,39 +18,15 @@ class ScryfallService
 
   # Fetch all Magic: The Gathering sets
   def self.fetch_sets
-    response = HTTParty.get("#{BASE_URL}/sets", headers: HEADERS)
-    return [] unless response.success?
-
-    response.parsed_response["data"].map { |set_data| format_set(set_data) }
+    client.sets.map { |set_data| format_set(set_data) }
   rescue *REQUEST_ERRORS => e
     Rails.logger.error("Error fetching sets from Scryfall: #{e.message}")
     []
   end
 
   # Fetch all cards for a specific set
-  # Uses unique:prints to get all card variants (including full-art, showcase, etc.)
-  # Implements rate limiting per Scryfall ToS (50-100ms between requests)
   def self.fetch_cards_for_set(set_code)
-    cards = []
-    page = 1
-    has_more = true
-
-    while has_more
-      # Rate limit: wait between paginated requests (not needed for first page)
-      sleep(RATE_LIMIT_DELAY) if page > 1
-
-      response = HTTParty.get("#{BASE_URL}/cards/search", query: { q: "set:#{set_code} unique:prints", page: page }, headers: HEADERS)
-      break unless response.success?
-
-      cards.concat(response.parsed_response["data"].map { |card_data| format_card(card_data) })
-      has_more = response.parsed_response["has_more"] || false
-      page += 1
-
-      # Log progress for large sets
-      Rails.logger.info("Fetched page #{page - 1} for set #{set_code} (#{cards.size} cards so far)") if page > 2
-    end
-
-    cards
+    client.cards_in_set(set_code).map { |card_data| format_card(card_data) }
   rescue *REQUEST_ERRORS => e
     Rails.logger.error("Error fetching cards for set #{set_code}: #{e.message}")
     []
@@ -142,10 +108,10 @@ class ScryfallService
   # addresses, front and back. Addresses the card already has are kept when
   # Scryfall does not return one. Returns false when the request fails.
   def self.refresh_card_images(card)
-    response = HTTParty.get("#{BASE_URL}/cards/#{card.scryfall_id}", headers: HEADERS, timeout: CARD_LOOKUP_TIMEOUT)
-    return false unless response.success?
+    card_data = client.card(card.scryfall_id)
+    return false unless card_data
 
-    front_uris, back_uris = extract_image_uris(response.parsed_response)
+    front_uris, back_uris = extract_image_uris(card_data)
     card.update(
       image_uris: front_uris.present? ? front_uris.to_json : card.image_uris,
       back_image_uris: back_uris.present? ? back_uris.to_json : card.back_image_uris
@@ -263,10 +229,7 @@ class ScryfallService
 
   # Fetch details for a specific set
   def self.fetch_set_details(set_code)
-    response = HTTParty.get("#{BASE_URL}/sets/#{set_code}", headers: HEADERS)
-    return {} unless response.success?
-
-    response.parsed_response
+    client.set(set_code) || {}
   rescue *REQUEST_ERRORS => e
     Rails.logger.error("Error fetching set details for #{set_code}: #{e.message}")
     {}

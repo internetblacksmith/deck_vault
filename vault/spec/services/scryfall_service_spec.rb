@@ -109,18 +109,15 @@ RSpec.describe ScryfallService do
             headers: { 'Content-Type' => 'application/json' }
           )
 
-        # Skip sleep in tests
-        allow(described_class).to receive(:sleep)
+        # The pause between pages is covered in the client's spec
+        client = Scryfall::Client.new
+        allow(client).to receive(:sleep)
+        allow(described_class).to receive(:client).and_return(client)
       end
 
       it 'fetches all pages' do
         result = described_class.fetch_cards_for_set('tst')
         expect(result.length).to eq(2)
-      end
-
-      it 'applies rate limiting between pages' do
-        expect(described_class).to receive(:sleep).with(0.1).once
-        described_class.fetch_cards_for_set('tst')
       end
     end
 
