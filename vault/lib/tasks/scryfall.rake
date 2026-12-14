@@ -105,9 +105,7 @@ namespace :scryfall do
       cards_missing_front.includes(:card_set).find_each.with_index do |card, index|
         print "\r  [#{index + 1}/#{front_count}] Downloading #{card.name.truncate(40)}...".ljust(70)
 
-        image_path = ScryfallService.download_card_image(card.to_image_hash)
-        if image_path
-          card.update(image_path: image_path)
+        if card.download_image
           downloaded += 1
         else
           failed += 1
@@ -125,9 +123,7 @@ namespace :scryfall do
       cards_missing_back.includes(:card_set).find_each.with_index do |card, index|
         print "\r  [#{index + 1}/#{back_count}] Downloading #{card.name.truncate(40)} (back)...".ljust(70)
 
-        back_image_path = ScryfallService.download_card_image(card.to_back_image_hash, suffix: "_back")
-        if back_image_path
-          card.update(back_image_path: back_image_path)
+        if card.download_back_image
           downloaded += 1
         else
           failed += 1
@@ -206,9 +202,7 @@ namespace :scryfall do
       cards_missing_front.find_each.with_index do |card, index|
         print "\r  [#{index + 1}/#{front_count}] #{card.name.truncate(40)}...".ljust(70)
 
-        image_path = ScryfallService.download_card_image(card.to_image_hash)
-        if image_path
-          card.update(image_path: image_path)
+        if card.download_image
           downloaded += 1
         else
           failed += 1
@@ -225,9 +219,7 @@ namespace :scryfall do
       cards_missing_back.find_each.with_index do |card, index|
         print "\r  [#{index + 1}/#{back_count}] #{card.name.truncate(40)} (back)...".ljust(70)
 
-        back_image_path = ScryfallService.download_card_image(card.to_back_image_hash, suffix: "_back")
-        if back_image_path
-          card.update(back_image_path: back_image_path)
+        if card.download_back_image
           downloaded += 1
         else
           failed += 1

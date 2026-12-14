@@ -8,12 +8,12 @@ RSpec.describe DownloadCardImagesJob, type: :job do
 
   before do
     # Mock image download to return a path
-    allow(ScryfallService).to receive(:download_card_image).and_return('card_images/test.jpg')
+    allow(Card::ImageFile).to receive(:download).and_return('card_images/test.jpg')
   end
 
   describe '#perform' do
     it 'downloads the card image' do
-      expect(ScryfallService).to receive(:download_card_image).with(card.to_image_hash)
+      expect(Card::ImageFile).to receive(:download).with(card, :front)
 
       perform_enqueued_jobs do
         described_class.perform_later(card.id)
@@ -43,9 +43,9 @@ RSpec.describe DownloadCardImagesJob, type: :job do
     end
 
     it 'does not ask Scryfall for image addresses by default' do
-      expect(ScryfallService).not_to receive(:refresh_card_images)
-
       described_class.perform_now(card.id)
+
+      expect(a_request(:get, %r{api\.scryfall\.com})).not_to have_been_made
     end
 
     it 'stores the image addresses Scryfall returns before downloading, when asked to' do
@@ -54,8 +54,8 @@ RSpec.describe DownloadCardImagesJob, type: :job do
         body: { id: card.id, image_uris: { normal: 'https://example.com/new.jpg' } }.to_json,
         headers: { 'Content-Type' => 'application/json' }
       )
-      expect(ScryfallService).to receive(:download_card_image)
-        .with(hash_including(image_uris: { 'normal' => 'https://example.com/new.jpg' }))
+      expect(Card::ImageFile).to receive(:download)
+        .with(having_attributes(front_image_uris: { 'normal' => 'https://example.com/new.jpg' }), :front)
         .and_return('card_images/test.jpg')
 
       described_class.perform_now(card.id, refresh_addresses: true)
@@ -73,7 +73,7 @@ RSpec.describe DownloadCardImagesJob, type: :job do
 
     context 'when image download fails' do
       before do
-        allow(ScryfallService).to receive(:download_card_image).and_return(nil)
+        allow(Card::ImageFile).to receive(:download).and_return(nil)
       end
 
       it 'does not update image_path' do
@@ -97,17 +97,17 @@ RSpec.describe DownloadCardImagesJob, type: :job do
       let(:dfc_card) { create(:card, :double_faced, :without_image_uris, card_set: card_set, image_path: nil, back_image_path: nil) }
 
       before do
-        allow(ScryfallService).to receive(:download_card_image)
-          .with(dfc_card.to_image_hash)
+        allow(Card::ImageFile).to receive(:download)
+          .with(dfc_card, :front)
           .and_return('card_images/dfc_front.jpg')
-        allow(ScryfallService).to receive(:download_card_image)
-          .with(dfc_card.to_back_image_hash, suffix: '_back')
+        allow(Card::ImageFile).to receive(:download)
+          .with(dfc_card, :back)
           .and_return('card_images/dfc_back.jpg')
       end
 
       it 'downloads both front and back images' do
-        expect(ScryfallService).to receive(:download_card_image).with(dfc_card.to_image_hash)
-        expect(ScryfallService).to receive(:download_card_image).with(dfc_card.to_back_image_hash, suffix: '_back')
+        expect(Card::ImageFile).to receive(:download).with(dfc_card, :front)
+        expect(Card::ImageFile).to receive(:download).with(dfc_card, :back)
 
         perform_enqueued_jobs do
           described_class.perform_later(dfc_card.id)
@@ -163,9 +163,9 @@ RSpec.describe DownloadCardImagesJob, type: :job do
       end
     end
 
-    context 'when ScryfallService raises an error' do
+    context 'when the download raises an error' do
       before do
-        allow(ScryfallService).to receive(:download_card_image).and_raise(StandardError.new('Network error'))
+        allow(Card::ImageFile).to receive(:download).and_raise(StandardError.new('Network error'))
       end
 
       it 're-raises the error for retry' do
@@ -189,7 +189,7 @@ RSpec.describe DownloadCardImagesJob, type: :job do
       let(:card_with_image) { create(:card, card_set: card_set, image_path: 'card_images/existing.jpg') }
 
       it 'does not download again' do
-        expect(ScryfallService).not_to receive(:download_card_image)
+        expect(Card::ImageFile).not_to receive(:download)
         described_class.perform_now(card_with_image.id)
       end
     end
@@ -201,14 +201,14 @@ RSpec.describe DownloadCardImagesJob, type: :job do
       end
 
       before do
-        allow(ScryfallService).to receive(:download_card_image)
-          .with(dfc_card.to_image_hash)
+        allow(Card::ImageFile).to receive(:download)
+          .with(dfc_card, :front)
           .and_return('card_images/front.jpg')
       end
 
       it 'downloads only front image' do
-        expect(ScryfallService).to receive(:download_card_image)
-          .with(dfc_card.to_image_hash)
+        expect(Card::ImageFile).to receive(:download)
+          .with(dfc_card, :front)
           .once
 
         described_class.perform_now(dfc_card.id)
@@ -221,11 +221,11 @@ RSpec.describe DownloadCardImagesJob, type: :job do
       let(:dfc_card) { create(:card, :double_faced, card_set: card_set, image_path: nil, back_image_path: nil) }
 
       before do
-        allow(ScryfallService).to receive(:download_card_image)
-          .with(dfc_card.to_image_hash)
+        allow(Card::ImageFile).to receive(:download)
+          .with(dfc_card, :front)
           .and_return('card_images/front.jpg')
-        allow(ScryfallService).to receive(:download_card_image)
-          .with(dfc_card.to_back_image_hash, suffix: '_back')
+        allow(Card::ImageFile).to receive(:download)
+          .with(dfc_card, :back)
           .and_return(nil)
       end
 

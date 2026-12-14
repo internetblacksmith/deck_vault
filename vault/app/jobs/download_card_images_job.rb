@@ -14,7 +14,7 @@ class DownloadCardImagesJob < ApplicationJob
     # Eager load card_set to avoid strict_loading violation
     card = Card.includes(:card_set).find(card_id)
     card_set = card.card_set
-    ScryfallService.refresh_card_images(card) if refresh_addresses
+    card.refresh_image_uris if refresh_addresses
 
     front_downloaded = false
     back_downloaded = false
@@ -22,10 +22,7 @@ class DownloadCardImagesJob < ApplicationJob
     # Download front image if not present
     if card.image_path.blank?
       sleep(IMAGE_DOWNLOAD_DELAY) # Rate limit
-      image_path = ScryfallService.download_card_image(card.to_image_hash)
-
-      if image_path
-        card.update(image_path: image_path)
+      if card.download_image
         front_downloaded = true
         Rails.logger.info("Downloaded front image for card #{card.name}")
       else
@@ -36,10 +33,7 @@ class DownloadCardImagesJob < ApplicationJob
     # Download back image for double-faced cards if not present
     if card.double_faced? && card.back_image_path.blank?
       sleep(IMAGE_DOWNLOAD_DELAY) # Rate limit
-      back_image_path = ScryfallService.download_card_image(card.to_back_image_hash, suffix: "_back")
-
-      if back_image_path
-        card.update(back_image_path: back_image_path)
+      if card.download_back_image
         back_downloaded = true
         Rails.logger.info("Downloaded back image for card #{card.name}")
       else

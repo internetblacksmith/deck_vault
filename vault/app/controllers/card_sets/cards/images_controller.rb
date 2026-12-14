@@ -11,7 +11,7 @@ class CardSets::Cards::ImagesController < CardSets::BaseController
     end
 
     # The image addresses may have changed since the set was downloaded
-    ScryfallService.refresh_card_images(card)
+    card.refresh_image_uris
 
     # A short delay, so the update above is committed before Sidekiq reads the card
     DownloadCardImagesJob.set(wait: 1.second).perform_later(card.id)

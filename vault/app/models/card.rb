@@ -2,6 +2,7 @@
 
 class Card < ApplicationRecord
   include Sortable
+  include Images
 
   # Use scryfall_id (UUID) as primary key for easier backup/restore of collections
   self.primary_key = "id"
@@ -42,24 +43,6 @@ class Card < ApplicationRecord
   # as JSON. Empty when there are none or the stored value cannot be read.
   def front_image_uris = parse_image_uris(image_uris)
   def back_face_image_uris = parse_image_uris(back_image_uris)
-
-  def to_image_hash
-    {
-      id: id,
-      name: name,
-      image_uris: front_image_uris
-    }
-  end
-
-  def to_back_image_hash
-    return nil unless double_faced?
-
-    {
-      id: id,
-      name: name,
-      image_uris: back_face_image_uris
-    }
-  end
 
   private
 
