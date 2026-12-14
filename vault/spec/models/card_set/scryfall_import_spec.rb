@@ -7,7 +7,7 @@ RSpec.describe CardSet::ScryfallImport do
     end
 
     let(:card_data) do
-      [ { id: 'card-1', name: 'Test Card', image_uris: '{}', rarity: 'common', collector_number: '1' } ]
+      [ { id: '11111111-1111-4111-8111-111111111111', name: 'Test Card', image_uris: '{}', rarity: 'common', collector_number: '1' } ]
     end
 
     before do
@@ -16,7 +16,7 @@ RSpec.describe CardSet::ScryfallImport do
 
       stub_request(:get, 'https://api.scryfall.com/cards/search')
         .with(query: { q: 'set:tst unique:prints', page: 1 })
-        .to_return(status: 200, body: { data: [ { id: 'card-1', name: 'Test Card', image_uris: {} } ], has_more: false }.to_json, headers: { 'Content-Type' => 'application/json' })
+        .to_return(status: 200, body: { data: [ { id: '11111111-1111-4111-8111-111111111111', name: 'Test Card', image_uris: {} } ], has_more: false }.to_json, headers: { 'Content-Type' => 'application/json' })
 
       stub_request(:get, 'https://api.scryfall.com/sets')
         .to_return(status: 200, body: { data: [] }.to_json, headers: { 'Content-Type' => 'application/json' })
@@ -55,7 +55,7 @@ RSpec.describe CardSet::ScryfallImport do
     end
 
     it 'queues image download jobs' do
-      expect(DownloadCardImagesJob).to receive(:perform_later).with('card-1')
+      expect(DownloadCardImagesJob).to receive(:perform_later).with('11111111-1111-4111-8111-111111111111')
       CardSet.import_from_scryfall('tst')
     end
 
@@ -79,7 +79,7 @@ RSpec.describe CardSet::ScryfallImport do
 
         stub_request(:get, 'https://api.scryfall.com/cards/search')
           .with(query: { q: 'set:ptst unique:prints', page: 1 })
-          .to_return(status: 200, body: { data: [ { id: 'promo-1', name: 'Promo Card', image_uris: {} } ], has_more: false }.to_json, headers: { 'Content-Type' => 'application/json' })
+          .to_return(status: 200, body: { data: [ { id: '22222222-2222-4222-8222-222222222222', name: 'Promo Card', image_uris: {} } ], has_more: false }.to_json, headers: { 'Content-Type' => 'application/json' })
       end
 
       it 'downloads child sets' do
@@ -138,6 +138,21 @@ RSpec.describe CardSet::ScryfallImport do
       expect(CardSet.import_from_scryfall(nil)).to be_nil
 
       expect(a_request(:get, /api\.scryfall\.com/)).not_to have_been_made
+    end
+
+    context 'when Scryfall returns a card whose id is not a UUID' do
+      before do
+        stub_request(:get, 'https://api.scryfall.com/cards/search')
+          .with(query: { q: 'set:tst unique:prints', page: 1 })
+          .to_return(status: 200, body: { data: [ { id: '../../etc/x', name: 'Odd Card', image_uris: {} } ], has_more: false }.to_json, headers: { 'Content-Type' => 'application/json' })
+      end
+
+      it 'saves the set without that card and queues no image download' do
+        card_set = CardSet.import_from_scryfall('tst')
+
+        expect(card_set.cards.count).to eq(0)
+        expect(DownloadCardImagesJob).not_to have_received(:perform_later)
+      end
     end
 
     context 'when the set is already here' do
@@ -248,13 +263,13 @@ RSpec.describe CardSet::ScryfallImport do
     end
 
     context 'when Scryfall has a card that is not here yet' do
-      before { stub_cards({ id: 'new-card-id', name: 'New Card', collector_number: '7' }) }
+      before { stub_cards({ id: '33333333-3333-4333-8333-333333333333', name: 'New Card', collector_number: '7' }) }
 
       it 'adds the card and queues its image download' do
         expect(card_set.refresh_from_scryfall).to eq(added: 1, updated: 0, images_queued: 1)
 
-        expect(card_set.cards.find('new-card-id').collector_number).to eq('7')
-        expect(DownloadCardImagesJob).to have_received(:perform_later).with('new-card-id').once
+        expect(card_set.cards.find('33333333-3333-4333-8333-333333333333').collector_number).to eq('7')
+        expect(DownloadCardImagesJob).to have_received(:perform_later).with('33333333-3333-4333-8333-333333333333').once
       end
     end
 
@@ -298,7 +313,7 @@ RSpec.describe CardSet::ScryfallImport do
     end
 
     it 'updates the name and the card count of the set' do
-      stub_cards({ id: 'new-card-id', name: 'New Card' })
+      stub_cards({ id: '33333333-3333-4333-8333-333333333333', name: 'New Card' })
 
       card_set.refresh_from_scryfall
 
@@ -306,7 +321,7 @@ RSpec.describe CardSet::ScryfallImport do
     end
 
     it 'keeps the name and the card count when Scryfall does not return the set' do
-      stub_cards({ id: 'new-card-id', name: 'New Card' })
+      stub_cards({ id: '33333333-3333-4333-8333-333333333333', name: 'New Card' })
       stub_request(:get, 'https://api.scryfall.com/sets/tst').to_return(status: 500)
 
       expect(card_set.refresh_from_scryfall).to eq(added: 1, updated: 0, images_queued: 1)

@@ -12,6 +12,16 @@ RSpec.describe Card, type: :model do
     subject { build(:card) }
 
     it { is_expected.to validate_presence_of(:name) }
+
+    it 'accepts a Scryfall id' do
+      expect(build(:card).tap { |card| card.id = '0000579f-7b35-4ed3-b44c-db2a538066fe' }).to be_valid
+    end
+
+    it 'refuses an id that is not a UUID' do
+      [ 'card-1', '../../etc/x', '0000579f-7b35-4ed3-b44c-db2a538066fe/..', "0000579f-7b35-4ed3-b44c-db2a538066fe\nx" ].each do |id|
+        expect(build(:card).tap { |card| card.id = id }).not_to be_valid
+      end
+    end
     it { is_expected.to validate_presence_of(:id) }
     it { is_expected.to validate_uniqueness_of(:id).case_insensitive }
 
