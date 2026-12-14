@@ -57,9 +57,13 @@ RSpec.describe 'Card Sets', type: :request do
 
   describe 'GET /available_sets' do
     before do
-      allow(ScryfallService).to receive(:fetch_sets).and_return([
-        { code: 'TST', name: 'Test Set', card_count: 100, released_at: '2024-01-01', parent_set_code: nil, set_type: 'expansion' }
-      ])
+      stub_request(:get, 'https://api.scryfall.com/sets').to_return(
+        status: 200,
+        body: { data: [
+          { code: 'TST', name: 'Test Set', card_count: 100, released_at: '2024-01-01', parent_set_code: nil, set_type: 'expansion' }
+        ] }.to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
     end
 
     it 'returns JSON' do
@@ -502,7 +506,8 @@ RSpec.describe 'Card Sets', type: :request do
 
   describe 'POST /card_sets' do
     before do
-      allow(ScryfallService).to receive(:fetch_child_sets).and_return([])
+      stub_request(:get, 'https://api.scryfall.com/sets')
+        .to_return(status: 200, body: { data: [] }.to_json, headers: { 'Content-Type' => 'application/json' })
     end
 
     context 'with valid set code' do

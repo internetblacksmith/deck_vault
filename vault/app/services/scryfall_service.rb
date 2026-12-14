@@ -16,105 +16,25 @@ class ScryfallService
     FileUtils.mkdir_p(IMAGES_DIR) unless File.exist?(IMAGES_DIR)
   end
 
-  # Fetch all Magic: The Gathering sets
-  def self.fetch_sets
-    client.sets.map { |set_data| format_set(set_data) }
-  rescue *REQUEST_ERRORS => e
-    Rails.logger.error("Error fetching sets from Scryfall: #{e.message}")
-    []
-  end
-
   # Fetch all cards for a specific set
   def self.fetch_cards_for_set(set_code)
-    client.cards_in_set(set_code).map { |card_data| format_card(card_data) }
+    client.cards_in_set(set_code).map { |payload| Scryfall::CardData.new(payload).attributes }
   rescue *REQUEST_ERRORS => e
     Rails.logger.error("Error fetching cards for set #{set_code}: #{e.message}")
     []
-  end
-
-  # Format set data for database
-  def self.format_set(set_data)
-    {
-      code: set_data["code"],
-      name: set_data["name"],
-      released_at: set_data["released_at"],
-      card_count: set_data["card_count"],
-      scryfall_uri: set_data["scryfall_uri"],
-      set_type: set_data["set_type"],
-      parent_set_code: set_data["parent_set_code"]
-    }
-  end
-
-  # Group sets by parent (main sets with their children)
-  def self.group_sets(sets)
-    # Separate parent sets and child sets
-    parent_sets = sets.select { |s| s[:parent_set_code].nil? }
-    child_sets = sets.select { |s| s[:parent_set_code].present? }
-
-    # Build lookup of children by parent code
-    children_by_parent = child_sets.group_by { |s| s[:parent_set_code] }
-
-    # Build grouped structure
-    parent_sets.map do |parent|
-      {
-        **parent,
-        children: children_by_parent[parent[:code]] || []
-      }
-    end
-  end
-
-  # Format card data for database (without downloading image)
-  # Handles both normal cards and double-faced cards (DFCs)
-  # Note: id is the Scryfall UUID, used as primary key
-  def self.format_card(card_data)
-    front_uris, back_uris = extract_image_uris(card_data)
-    {
-      id: card_data["id"],  # Scryfall UUID as primary key
-      name: card_data["name"],
-      mana_cost: card_data["mana_cost"],
-      type_line: card_data["type_line"],
-      oracle_text: card_data["oracle_text"],
-      rarity: card_data["rarity"],
-      image_uris: front_uris&.to_json,
-      back_image_uris: back_uris&.to_json,
-      collector_number: card_data["collector_number"],
-      image_path: nil,  # Will be set by background job
-      back_image_path: nil,  # Will be set by background job for DFCs
-      foil: card_data.fetch("foil", false),
-      nonfoil: card_data.fetch("nonfoil", true)
-    }
-  end
-
-  # Extract image_uris from card data, handling double-faced cards
-  # Returns [front_uris, back_uris] - back_uris is nil for single-faced cards
-  def self.extract_image_uris(card_data)
-    # Normal cards have image_uris at top level (no back face)
-    if card_data["image_uris"].present?
-      return [ card_data["image_uris"], nil ]
-    end
-
-    # Double-faced cards have image_uris in card_faces
-    if card_data["card_faces"].present?
-      front_uris = card_data["card_faces"][0]["image_uris"]
-      back_uris = card_data["card_faces"][1]["image_uris"] if card_data["card_faces"].length > 1
-      return [ front_uris, back_uris ]
-    end
-
-    # Fallback: no image available
-    [ nil, nil ]
   end
 
   # Fetches a card from Scryfall again and stores its current image
   # addresses, front and back. Addresses the card already has are kept when
   # Scryfall does not return one. Returns false when the request fails.
   def self.refresh_card_images(card)
-    card_data = client.card(card.scryfall_id)
-    return false unless card_data
+    payload = client.card(card.scryfall_id)
+    return false unless payload
 
-    front_uris, back_uris = extract_image_uris(card_data)
+    card_data = Scryfall::CardData.new(payload)
     card.update(
-      image_uris: front_uris.present? ? front_uris.to_json : card.image_uris,
-      back_image_uris: back_uris.present? ? back_uris.to_json : card.back_image_uris
+      image_uris: card_data.image_uris.presence&.to_json || card.image_uris,
+      back_image_uris: card_data.back_image_uris.presence&.to_json || card.back_image_uris
     )
   rescue *REQUEST_ERRORS => e
     Rails.logger.warn("Could not refresh image addresses for card #{card.id}: #{e.message}")
@@ -169,8 +89,7 @@ class ScryfallService
 
     # Download child sets if this is a parent set
     if include_children
-      child_sets = fetch_child_sets(set_code)
-      child_sets.each do |child_code|
+      Scryfall::Catalog.new.child_codes(set_code).each do |child_code|
         child_set = download_single_set(child_code)
         child_set&.update(download_status: :downloading)
       end
@@ -216,15 +135,6 @@ class ScryfallService
       **set_data.slice("name", "released_at", "card_count", "scryfall_uri", "set_type", "parent_set_code")
     )
     card_set if card_set.save
-  end
-
-  # Fetch all child set codes for a given parent set code
-  def self.fetch_child_sets(parent_code)
-    all_sets = fetch_sets
-    all_sets.select { |s| s[:parent_set_code] == parent_code }.map { |s| s[:code] }
-  rescue *REQUEST_ERRORS => e
-    Rails.logger.error("Error fetching child sets for #{parent_code}: #{e.message}")
-    []
   end
 
   # Fetch details for a specific set

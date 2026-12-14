@@ -5,7 +5,7 @@
 class AvailableSetsController < ApplicationController
   def index
     downloaded_ids = CardSet.pluck(:code, :id).to_h
-    groups = ScryfallService.group_sets(ScryfallService.fetch_sets)
+    groups = Scryfall::Catalog.new.grouped
 
     render json: groups.map { |group|
       with_download_status(group, downloaded_ids).merge(

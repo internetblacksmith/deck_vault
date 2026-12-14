@@ -25,7 +25,7 @@ namespace :scryfall do
   desc "List all available Magic sets from Scryfall"
   task list_sets: :environment do
     puts "Fetching available sets from Scryfall..."
-    sets = ScryfallService.fetch_sets
+    sets = Scryfall::Catalog.new.sets
 
     if sets.empty?
       puts "No sets found or error occurred"

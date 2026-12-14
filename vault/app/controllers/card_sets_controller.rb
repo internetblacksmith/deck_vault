@@ -72,7 +72,7 @@ class CardSetsController < ApplicationController
     set_code = params[:set_code]
 
     # Check how many child sets exist before download
-    child_codes = ScryfallService.fetch_child_sets(set_code)
+    child_codes = Scryfall::Catalog.new.child_codes(set_code)
 
     # Start download (includes children by default)
     card_set = ScryfallService.download_set(set_code)
