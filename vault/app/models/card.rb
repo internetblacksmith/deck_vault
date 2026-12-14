@@ -11,7 +11,11 @@ class Card < ApplicationRecord
   has_one :collection_card, dependent: :destroy
 
   validates :name, presence: true
-  validates :id, presence: true, uniqueness: true
+  # A Scryfall id: a UUID. It is part of the name of the card's
+  # image files, so nothing else is let in.
+  ID_FORMAT = /\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/
+
+  validates :id, presence: true, uniqueness: true, format: { with: ID_FORMAT, allow_blank: true }
 
   # Delete image file when card is destroyed
   after_destroy :delete_image_file
