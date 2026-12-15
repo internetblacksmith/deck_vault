@@ -28,7 +28,7 @@ export default class extends Controller {
     } catch (error) {
       console.error("Error loading sets:", error)
       if (this.hasLoaderTarget) {
-        this.loaderTarget.innerHTML = '<div style="color:#a55;">Failed to load sets. Please refresh the page.</div>'
+        this.loaderTarget.innerHTML = '<div style="color:var(--color-wax-300);">Failed to load sets. Please refresh the page.</div>'
       }
     }
   }

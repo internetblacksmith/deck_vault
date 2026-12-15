@@ -1,19 +1,19 @@
 # frozen_string_literal: true
 
 module CardSetsHelper
+  RARITY_CLASSES = {
+    "common" => "text-umber-400",
+    "uncommon" => "text-umber-200",
+    "rare" => "text-accent-bright",
+    "mythic" => "text-wax-300"
+  }.freeze
+
+  # The palette's wax-300, accent-bright and moss-300 as red, green and blue
+  PERCENTAGE_COLORS = { 0 => [ 229, 155, 134 ], 50 => [ 227, 196, 118 ], 100 => [ 169, 203, 140 ] }.freeze
+
+  # The text colour class for a card's rarity
   def rarity_class(rarity)
-    case rarity&.downcase
-    when "common"
-      "rarity-common"
-    when "uncommon"
-      "rarity-uncommon"
-    when "rare"
-      "rarity-rare"
-    when "mythic"
-      "rarity-mythic"
-    else
-      "bg-gray-200 text-gray-700"
-    end
+    RARITY_CLASSES.fetch(rarity.to_s.downcase, RARITY_CLASSES["common"])
   end
 
   # Format collector number like on physical cards: SET001, SET001a
@@ -40,26 +40,14 @@ module CardSetsHelper
     ((position - 1) / cards_per_page) + 1
   end
 
-  # Returns a color for percentage values: red (0%) -> yellow (50%) -> green (100%)
+  # A colour for a percentage: wax red at 0, gilt at 50, moss green at 100,
+  # blended in between
   def percentage_color(percent)
     percent = percent.to_f.clamp(0, 100)
+    low, high = percent < 50 ? [ 0, 50 ] : [ 50, 100 ]
+    ratio = (percent - low) / 50.0
+    channels = PERCENTAGE_COLORS[low].zip(PERCENTAGE_COLORS[high]).map { |from, to| (from + (to - from) * ratio).round }
 
-    if percent < 50
-      # Red to Yellow: interpolate from #f44 (red) to #fa0 (yellow/orange)
-      # At 0%: red, at 50%: yellow
-      ratio = percent / 50.0
-      r = 255
-      g = (68 + (170 - 68) * ratio).round  # 68 -> 170
-      b = (68 - 68 * ratio).round           # 68 -> 0
-    else
-      # Yellow to Green: interpolate from #fa0 (yellow) to #4f8 (green)
-      # At 50%: yellow, at 100%: green
-      ratio = (percent - 50) / 50.0
-      r = (255 - (255 - 68) * ratio).round  # 255 -> 68
-      g = (170 + (255 - 170) * ratio).round # 170 -> 255
-      b = (0 + (136 - 0) * ratio).round     # 0 -> 136
-    end
-
-    format("#%02x%02x%02x", r, g, b)
+    format("#%02x%02x%02x", *channels)
   end
 end

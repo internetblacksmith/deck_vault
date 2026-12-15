@@ -169,11 +169,11 @@ Then('the card image should show the back face') do
     colour = nil
     10.times do
       colour = page.evaluate_script("getComputedStyle(arguments[0]).backgroundColor", flip_button)
-      break if colour == "rgb(40, 100, 180)"
+      break if colour == "rgb(201, 162, 74)"
 
       sleep 0.1
     end
-    expect(colour).to eq("rgb(40, 100, 180)")
+    expect(colour).to eq("rgb(201, 162, 74)")
   end
 end
 

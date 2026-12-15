@@ -98,8 +98,8 @@ export default class extends Controller {
         // Add/remove active styling
         if (isActive) {
           dot.style.transform = "scale(1.1)"
-          dot.style.boxShadow = "0 0 8px rgba(255,255,255,0.4)"
-          dot.style.outline = "2px solid rgba(255,255,255,0.6)"
+          dot.style.boxShadow = "0 0 8px var(--color-umber-300)"
+          dot.style.outline = "2px solid var(--color-umber-50)"
           dot.style.outlineOffset = "1px"
         } else {
           dot.style.transform = "scale(1)"

@@ -38,7 +38,7 @@
        <% if card.image_path.blank? %>
          <button data-action="click->binder-card#downloadImage"
                  data-binder-card-target="downloadButton"
-                 class="w-5.5 h-5.5 rounded-[3px] bg-[#28a745] hover:bg-[#218838] border border-[#4caf50] text-white text-[12px] cursor-pointer flex items-center justify-center [transition:background_0.2s]"
+                 class="w-5.5 h-5.5 rounded-[3px] bg-moss-600 hover:bg-moss-700 border border-moss-700 text-umber-50 text-[12px] cursor-pointer flex items-center justify-center [transition:background_0.2s]"
                  title="Download missing image">
            &#x2193;
          </button>
@@ -46,7 +46,7 @@
        <% if is_dfc %>
          <button data-action="click->binder-card#flipCard"
                  data-binder-card-target="flipButton"
-                 class="w-5.5 h-5.5 rounded-[3px] bg-umber-800 data-[showing=back]:bg-[#2864b4] hover:bg-umber-700 data-[showing=back]:hover:bg-umber-700 border border-umber-700 text-white text-[12px] cursor-pointer flex items-center justify-center [transition:background_0.2s]"
+                 class="w-5.5 h-5.5 rounded-[3px] bg-umber-800 data-[showing=back]:bg-accent hover:bg-umber-700 data-[showing=back]:hover:bg-accent-bright border border-umber-700 text-umber-50 data-[showing=back]:text-umber-950 text-[12px] cursor-pointer flex items-center justify-center [transition:background_0.2s]"
                  title="Flip card (double-faced)"
                  data-showing="front">
            &#8644;
@@ -55,7 +55,7 @@
        <% if needs_placement %>
          <button data-action="click->binder-card#markPlaced"
                  data-binder-card-target="newBadge"
-                 class="py-px px-1.5 rounded-[3px] bg-[#d4a017] hover:bg-[#e0b000] hover:scale-105 text-umber-900 text-[9px] font-bold border border-[#b8860b] cursor-pointer [transition:all_0.2s]"
+                 class="py-px px-1.5 rounded-[3px] bg-accent hover:bg-accent-bright hover:scale-105 text-umber-950 text-[9px] font-bold border border-umber-600 cursor-pointer [transition:all_0.2s]"
                  title="Click to mark as placed in binder">
            NEW
          </button>
@@ -63,12 +63,12 @@
       <% if is_owned %>
         <div class="quantity-badges flex gap-[3px]" data-binder-card-target="badges">
           <% if quantity > 0 %>
-            <div data-binder-card-target="normalBadge" class="bg-[#1a3a1a] text-[#4f8] py-px px-[5px] rounded-[3px] text-[10px] font-semibold border border-[#2a4a2a]">
+            <div data-binder-card-target="normalBadge" class="bg-wax-600 text-wax-100 py-px px-[5px] rounded-[3px] text-[10px] font-semibold border border-wax-700">
               x<%= quantity %>
             </div>
           <% end %>
           <% if foil_quantity > 0 %>
-            <div data-binder-card-target="foilBadge" class="[background:linear-gradient(135deg,_#2a2a3a_0%,_#1a1a2a_100%)] text-[#c9f] py-px px-[5px] rounded-[3px] text-[10px] font-semibold border border-[#3a3a4a]">
+            <div data-binder-card-target="foilBadge" class="bg-accent text-umber-950 py-px px-[5px] rounded-[3px] text-[10px] font-semibold border border-umber-600">
               x<%= foil_quantity %>
             </div>
           <% end %>
@@ -102,20 +102,20 @@
     </div>
     
     <!-- Card number & position badges (on card) -->
-    <div class="absolute bottom-1 left-1 bg-[rgba(0,0,0,0.9)] text-white py-[3px] px-[7px] rounded-[3px] text-[10px] font-medium">
+    <div class="absolute bottom-1 left-1 bg-umber-950/90 text-umber-50 py-[3px] px-[7px] rounded-[3px] text-[10px] font-medium">
       <%= formatted_collector_number(card.collector_number, card_set.code) %>
     </div>
-    <div class="absolute bottom-1 right-1 bg-[rgba(0,0,0,0.75)] text-umber-350 py-[3px] px-1.5 rounded-[3px] text-[9px]">
+    <div class="absolute bottom-1 right-1 bg-umber-950/75 text-umber-350 py-[3px] px-1.5 rounded-[3px] text-[9px]">
       #<%= position %>
     </div>
     
     <!-- Editor Overlay (shown/hidden, not flipped) -->
     <div data-binder-card-target="editor"
-         class="absolute inset-0 rounded-sm bg-[rgba(30,30,30,0.95)] p-2.5 flex-col justify-center" style="display:none;">
+         class="absolute inset-0 rounded-sm bg-umber-900/95 p-2.5 flex-col justify-center" style="display:none;">
       
       <!-- Close Button -->
       <button data-action="click->binder-card#toggleEditor"
-              class="absolute top-1 right-1 w-5.5 h-5.5 rounded-[50%] bg-[rgba(255,255,255,0.1)] hover:bg-[rgba(255,255,255,0.2)] border border-[rgba(255,255,255,0.2)] text-white text-[12px] leading-none cursor-pointer flex items-center justify-center [transition:background_0.2s]"
+              class="absolute top-1 right-1 w-5.5 h-5.5 rounded-[50%] bg-umber-50/10 hover:bg-umber-50/20 border border-umber-50/20 text-umber-50 text-[12px] leading-none cursor-pointer flex items-center justify-center [transition:background_0.2s]"
               title="Close">
         &times;
       </button>
@@ -140,12 +140,12 @@
       
       <!-- Foil Input -->
       <div>
-        <label class="block text-[#a8f] text-[9px] mb-[3px]">Foil</label>
+        <label class="block text-accent-bright text-[9px] mb-[3px]">Foil</label>
         <input type="number" min="0"
                data-binder-card-target="foilQuantity"
                data-action="change->binder-card#save"
                value="<%= foil_quantity %>"
-               class="w-full [background:linear-gradient(135deg,_#2a2a3a_0%,_#1a1a2a_100%)] text-umber-50 border border-umber-600 p-1.5 rounded-sm text-center text-[14px] box-border">
+               class="w-full bg-umber-850 text-umber-50 border border-accent p-1.5 rounded-sm text-center text-[14px] box-border">
       </div>
     </div>
   </div>

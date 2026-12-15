@@ -31,7 +31,7 @@
       <% if is_dfc %>
         <button data-action="click->grid-card-flip#flipCard"
                 data-grid-card-flip-target="flipButton"
-                class="absolute top-1.5 left-1.5 w-7 h-7 rounded-sm bg-[rgba(0,0,0,0.75)] data-[showing=back]:bg-[rgba(40,100,180,0.85)] hover:bg-[rgba(0,0,0,0.9)] data-[showing=back]:hover:bg-[rgba(0,0,0,0.9)] border-none text-white text-[14px] cursor-pointer flex items-center justify-center [transition:background_0.2s]"
+                class="absolute top-1.5 left-1.5 w-7 h-7 rounded-sm bg-umber-950/75 data-[showing=back]:bg-accent hover:bg-umber-950/90 data-[showing=back]:hover:bg-accent-bright border-none text-umber-50 data-[showing=back]:text-umber-950 text-[14px] cursor-pointer flex items-center justify-center [transition:background_0.2s]"
                 title="Flip card"
                 data-showing="front">
           &#8644;
@@ -54,13 +54,13 @@
                  class="w-full bg-umber-850 text-umber-100 border border-umber-700 py-1.5 px-0.5 rounded-[3px] text-center text-[13px] box-border">
         </div>
         <div class="w-[50%] min-w-0">
-          <label class="block text-[#a8f] text-[10px] mb-0.5">Foil</label>
+          <label class="block text-accent-bright text-[10px] mb-0.5">Foil</label>
           <input type="number" min="0" 
                  data-card-update-target="foilQuantity" 
                  data-card-id="<%= card.id %>"
                  value="<%= card.collection_card&.foil_quantity || 0 %>" 
                  title="Foil quantity"
-                 class="w-full [background:linear-gradient(135deg,_#2a2a3a_0%,_#1a1a2a_100%)] text-umber-100 border border-umber-600 py-1.5 px-0.5 rounded-[3px] text-center text-[13px] box-border">
+                 class="w-full bg-umber-850 text-umber-100 border border-accent py-1.5 px-0.5 rounded-[3px] text-center text-[13px] box-border">
         </div>
       </div>
       <input type="hidden" data-card-update-target="notes" value="<%= card.collection_card&.notes || '' %>" data-card-id="<%= card.id %>">

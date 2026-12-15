@@ -10,8 +10,8 @@
 
     <% if @github_token_configured %>
       <div class="flex items-center gap-3 mb-4">
-        <span class="text-[#4ade80]">&#10003;</span>
-        <span class="text-[#4ade80]">GitHub token configured</span>
+        <span class="text-moss-300">&#10003;</span>
+        <span class="text-moss-300">GitHub token configured</span>
       </div>
     <% end %>
 
@@ -87,8 +87,8 @@
 
     <% if @anthropic_api_key_configured %>
       <div class="flex items-center gap-3 mb-4">
-        <span class="text-[#4ade80]">&#10003;</span>
-        <span class="text-[#4ade80]">Anthropic API key configured</span>
+        <span class="text-moss-300">&#10003;</span>
+        <span class="text-moss-300">Anthropic API key configured</span>
       </div>
     <% end %>
 
@@ -128,7 +128,7 @@
         <p class="text-umber-500 text-[12px] mt-1.5">
           Choose the Claude model for chat. Models are fetched from Anthropic API.
           <% unless @anthropic_api_key_configured %>
-            <br><span class="text-[#f97316]">Add your API key to see all available models.</span>
+            <br><span class="text-accent-bright">Add your API key to see all available models.</span>
           <% end %>
         </p>
       </div>

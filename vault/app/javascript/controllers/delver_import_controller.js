@@ -221,8 +221,8 @@ export default class extends Controller {
       right: 20px;
       padding: 12px 20px;
       border-radius: 6px;
-      background: ${type === "error" ? "#a33" : "#333"};
-      color: #fff;
+      background: ${type === "error" ? "var(--color-wax-600)" : "var(--color-umber-800)"};
+      color: var(--color-umber-50);
       font-size: 14px;
       z-index: 10001;
       max-width: 400px;
