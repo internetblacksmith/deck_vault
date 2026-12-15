@@ -118,7 +118,7 @@ See [SIDEKIQ_SETUP.md](SIDEKIQ_SETUP.md) for detailed Sidekiq configuration and 
 
 ### Downloading a Set
 
-1. Navigate to the home page to see available sets from Scryfall
+1. Open **Sets** in the navigation bar and scroll to "Available Sets", under the shelf of sets you already have
 2. Click the "Download" button next to any set you want to manage
 3. The app will fetch all cards from that set and save them to your database
 

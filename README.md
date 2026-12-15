@@ -67,7 +67,7 @@ Generate a beautiful static website to show off your collection. Host it anywher
 - Set browser with completion stats
 - Per-set grid view and binder view with keyboard navigation
 - All images downloaded at import time (`npm run import`, no external dependencies)
-- Dark theme matching the vault app
+- Dark theme (its own palette, separate from the vault's Grimoire theme)
 
 **Tech Stack:** Astro + TypeScript + Tailwind CSS
 
