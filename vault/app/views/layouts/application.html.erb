@@ -10,24 +10,24 @@
   <%= javascript_importmap_tags %>
 </head>
 <body>
-
-  <% if current_user %>
-    <nav class="app-nav">
-      <div class="flex items-center gap-5">
+  <div class="app-frame">
+    <% if current_user %>
+      <nav class="app-nav" aria-label="Main">
         <a href="<%= card_sets_path %>" class="app-nav-brand">Deck Vault</a>
-        <a href="<%= chat_path %>" class="app-nav-link">Chat</a>
-        <a href="<%= settings_path %>" class="app-nav-link">Settings</a>
-      </div>
-      <div class="app-nav-user">
-        <span class="app-nav-username"><%= current_user.username %></span>
-        <%= button_to "Logout", logout_path, method: :delete, class: "app-nav-logout" %>
-      </div>
-    </nav>
-  <% end %>
+        <%= nav_link "Sets", card_sets_path, "card_sets", "available_sets", "collection" %>
+        <%= nav_link "Chat", chat_path, "chat" %>
+        <%= nav_link "Settings", settings_path, "settings" %>
+        <div class="app-nav-user">
+          <span class="app-nav-username"><%= current_user.username %></span>
+          <%= button_to "Logout", logout_path, method: :delete, class: "app-nav-logout" %>
+        </div>
+      </nav>
+    <% end %>
 
-  <main class="app-main">
-    <%= yield %>
-  </main>
+    <main class="app-main">
+      <%= yield %>
+    </main>
+  </div>
 
   <%= render "shared/toast" %>
 </body>
