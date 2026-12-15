@@ -1,28 +1,24 @@
-<div class="max-w-[360px] my-20 mx-auto">
-  <h1 class="text-[24px] font-semibold mb-2 text-umber-50">Sign in</h1>
-  <p class="text-umber-400 mb-6">Welcome back to Deck Vault</p>
+<div class="bookplate">
+  <div>
+    <h1 class="bookplate-title">Deck Vault</h1>
+    <p class="bookplate-subtitle font-display">Sign in to open your collection.</p>
+  </div>
 
-  <form action="<%= login_path %>" method="post">
+  <form action="<%= login_path %>" method="post" class="bookplate-form">
     <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
 
-    <div class="mb-4">
-      <label class="block text-umber-300 text-[14px] mb-1.5">Username</label>
-      <input type="text" name="username" required autofocus class="w-full bg-umber-850 text-umber-100 border border-umber-700 py-2.5 px-3 rounded-sm">
-    </div>
+    <label class="bookplate-field">Username
+      <input type="text" name="username" required autofocus autocomplete="username" class="bookplate-input">
+    </label>
 
-    <div class="mb-6">
-      <label class="block text-umber-300 text-[14px] mb-1.5">Password</label>
-      <input type="password" name="password" required class="w-full bg-umber-850 text-umber-100 border border-umber-700 py-2.5 px-3 rounded-sm">
-    </div>
+    <label class="bookplate-field">Password
+      <input type="password" name="password" required autocomplete="current-password" class="bookplate-input">
+    </label>
 
-    <button type="submit" class="w-full bg-accent text-umber-950 border-none p-3 rounded-sm font-medium cursor-pointer">
-      Sign in
-    </button>
+    <button type="submit" class="bookplate-submit">Sign in</button>
   </form>
 
   <% if User.sign_up_open? %>
-    <p class="text-center mt-6 text-umber-400">
-      No account? <a href="<%= sign_up_path %>">Sign up</a>
-    </p>
+    <p class="bookplate-note">No account? <a href="<%= sign_up_path %>">Sign up</a></p>
   <% end %>
 </div>

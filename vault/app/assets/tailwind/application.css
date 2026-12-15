@@ -9,6 +9,10 @@
    owned copies, deleting and errors: 900 and 700 are a panel and its border,
    600 is a solid fill, 300 is text on a dark background, wax-100 is text on
    wax. Foil is marked with the accent.
+   parchment is a page laid on the leather: 200 and 300 are the page and its
+   shaded edge, 100 is a field on it. Text on parchment is ink, or ink-soft
+   for less important text. umber-750 is the binding around a page, wax-800
+   the edge under a wax button.
    static: scripts use these as var(--color-...), which the build cannot see.
    font-sans is the typeface of the whole app, font-display that of headings
    and large figures (class font-display). */
@@ -21,6 +25,7 @@
   --color-umber-850: #2c1b11;
   --color-umber-825: #322014;
   --color-umber-800: #3a2418;
+  --color-umber-750: #4a2c1a;
   --color-umber-700: #5a4024;
   --color-umber-600: #6b4f2a;
   --color-umber-500: #9c865c;
@@ -38,10 +43,16 @@
   --color-moss-600: #4c6b3a;
   --color-moss-300: #a9cb8c;
   --color-wax-900: #2e1210;
+  --color-wax-800: #3d0c0c;
   --color-wax-700: #5c1a1a;
   --color-wax-600: #7a1f1f;
   --color-wax-300: #e59b86;
   --color-wax-100: #f8dcc8;
+  --color-parchment-100: #f6eedb;
+  --color-parchment-200: #eadcbd;
+  --color-parchment-300: #e2d2ad;
+  --color-ink: #2b1d12;
+  --color-ink-soft: #5a4329;
 }
 
 /*
@@ -51,6 +62,7 @@
  */
 @import "./base.css" layer(components);
 @import "./layout.css" layer(components);
+@import "./bookplate.css" layer(components);
 @import "./card_sets_index.css" layer(components);
 @import "./chat.css" layer(components);
 @import "./binder.css" layer(components);
