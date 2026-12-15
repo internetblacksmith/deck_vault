@@ -1,48 +1,42 @@
-<div class="max-w-[360px] my-20 mx-auto">
-  <h1 class="text-[24px] font-semibold mb-2 text-umber-50">Create Account</h1>
-  <p class="text-umber-400 mb-6">Start managing your MTG collection</p>
+<div class="bookplate">
+  <div>
+    <h1 class="bookplate-title">Create Account</h1>
+    <p class="bookplate-subtitle font-display">Start managing your MTG collection.</p>
+  </div>
 
   <% if @user.errors.any? %>
-    <div class="bg-wax-900 border border-wax-700 text-wax-300 p-3 rounded-sm mb-4 text-[14px]">
-      <div class="font-medium mb-1"><%= pluralize(@user.errors.count, "error") %> prevented signup:</div>
+    <div class="bookplate-errors">
+      <strong><%= pluralize(@user.errors.count, "error") %> prevented signup:</strong>
       <% @user.errors.full_messages.each do |msg| %>
         <div><%= msg %></div>
       <% end %>
     </div>
   <% end %>
 
-  <form action="<%= sign_up_path %>" method="post">
+  <form action="<%= sign_up_path %>" method="post" class="bookplate-form">
     <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
 
     <% if User.sign_up_token %>
-      <div class="mb-4">
-        <label for="sign_up_token" class="block text-umber-300 text-[14px] mb-1.5">Sign-up token</label>
-        <input type="password" id="sign_up_token" name="sign_up_token" value="<%= params[:sign_up_token] %>" required autocomplete="off" class="w-full bg-umber-850 text-umber-100 border border-umber-700 py-2.5 px-3 rounded-sm">
-        <div class="text-umber-450 text-[12px] mt-1">DECK_VAULT_SIGN_UP_TOKEN from the server's configuration</div>
-      </div>
+      <label class="bookplate-field">Sign-up token
+        <input type="password" id="sign_up_token" name="sign_up_token" value="<%= params[:sign_up_token] %>" required autocomplete="off" class="bookplate-input">
+        <span class="bookplate-hint">DECK_VAULT_SIGN_UP_TOKEN from the server's configuration</span>
+      </label>
     <% end %>
 
-    <div class="mb-4">
-      <label class="block text-umber-300 text-[14px] mb-1.5">Username</label>
-      <input type="text" name="user[username]" value="<%= @user.username %>" required autofocus class="w-full bg-umber-850 text-umber-100 border border-umber-700 py-2.5 px-3 rounded-sm">
-    </div>
+    <label class="bookplate-field">Username
+      <input type="text" name="user[username]" value="<%= @user.username %>" required autofocus autocomplete="username" class="bookplate-input">
+    </label>
 
-    <div class="mb-4">
-      <label class="block text-umber-300 text-[14px] mb-1.5">Password</label>
-      <input type="password" name="user[password]" required class="w-full bg-umber-850 text-umber-100 border border-umber-700 py-2.5 px-3 rounded-sm">
-    </div>
+    <label class="bookplate-field">Password
+      <input type="password" name="user[password]" required autocomplete="new-password" class="bookplate-input">
+    </label>
 
-    <div class="mb-6">
-      <label class="block text-umber-300 text-[14px] mb-1.5">Confirm Password</label>
-      <input type="password" name="user[password_confirmation]" required class="w-full bg-umber-850 text-umber-100 border border-umber-700 py-2.5 px-3 rounded-sm">
-    </div>
+    <label class="bookplate-field">Confirm Password
+      <input type="password" name="user[password_confirmation]" required autocomplete="new-password" class="bookplate-input">
+    </label>
 
-    <button type="submit" class="w-full bg-accent text-umber-950 border-none p-3 rounded-sm font-medium cursor-pointer">
-      Create Account
-    </button>
+    <button type="submit" class="bookplate-submit">Create Account</button>
   </form>
 
-  <p class="text-center mt-6 text-umber-400">
-    Have an account? <a href="<%= login_path %>">Sign in</a>
-  </p>
+  <p class="bookplate-note">Have an account? <a href="<%= login_path %>">Sign in</a></p>
 </div>
