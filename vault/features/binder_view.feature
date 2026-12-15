@@ -29,8 +29,8 @@ Feature: Binder View
     Given I own 3 copies of "Fire Dragon"
     And I own 2 foil copies of "Fire Dragon"
     When I visit the binder view for "Test Set"
-    Then "Fire Dragon" should show a quantity badge of "x3"
-    And "Fire Dragon" should show a foil quantity badge of "x2"
+    Then "Fire Dragon" should show a quantity badge of "×3"
+    And "Fire Dragon" should show a foil quantity badge of "×2"
 
   @javascript
   Scenario: Editing card quantities in binder view

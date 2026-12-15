@@ -23,8 +23,8 @@ Then('{string} should appear as owned') do |card_name|
 end
 
 Then('{string} should appear as not owned') do |card_name|
-  # A card that is not owned is dimmed
-  expect(binder_card_opacity(card_name)).to eq(0.5)
+  # A card that is not owned is faded
+  expect(binder_card_opacity(card_name)).to eq(0.35)
 end
 
 Then('{string} should show a quantity badge of {string}') do |card_name, badge_text|
@@ -36,7 +36,6 @@ end
 Then('{string} should show a foil quantity badge of {string}') do |card_name, badge_text|
   card = Card.includes(:card_set).find_by!(name: card_name)
   card_container = find("[data-card-id='#{card.id}']")
-  # Foil badges have a purple gradient background
   expect(card_container).to have_content(badge_text)
 end
 

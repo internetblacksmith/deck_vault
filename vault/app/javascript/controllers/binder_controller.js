@@ -95,16 +95,11 @@ export default class extends Controller {
         const dotSpreadIndex = parseInt(dot.dataset.spreadIndex)
         const isActive = dotSpreadIndex === this.currentSpreadValue
         
-        // Add/remove active styling
+        // The stylesheet draws the current tabs as part of the open page
         if (isActive) {
-          dot.style.transform = "scale(1.1)"
-          dot.style.boxShadow = "0 0 8px var(--color-umber-300)"
-          dot.style.outline = "2px solid var(--color-umber-50)"
-          dot.style.outlineOffset = "1px"
+          dot.setAttribute("aria-current", "true")
         } else {
-          dot.style.transform = "scale(1)"
-          dot.style.boxShadow = "none"
-          dot.style.outline = "none"
+          dot.removeAttribute("aria-current")
         }
       })
     }

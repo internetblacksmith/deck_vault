@@ -520,158 +520,126 @@
          class="outline-none">
       
       <!-- Navigation -->
-      <div class="flex justify-center items-center gap-4 mb-5">
-        <button data-binder-target="prevBtn" data-action="click->binder#previousSpread"
-                class="bg-umber-800 text-umber-50 border-none py-2.5 px-5 rounded-sm cursor-pointer text-[14px]">
+      <div class="binder-nav">
+        <button data-binder-target="prevBtn" data-action="click->binder#previousSpread" class="quiet-button">
           &larr; Previous
         </button>
-        <span data-binder-target="pageIndicator" class="text-umber-50 text-[16px] min-w-[120px] text-center">
+        <span data-binder-target="pageIndicator" class="binder-nav-where font-display">
           Cover
         </span>
-        <button data-binder-target="nextBtn" data-action="click->binder#nextSpread"
-                class="bg-umber-800 text-umber-50 border-none py-2.5 px-5 rounded-sm cursor-pointer text-[14px]">
+        <button data-binder-target="nextBtn" data-action="click->binder#nextSpread" class="binder-nav-next">
           Next &rarr;
         </button>
-        <!-- Help Button -->
         <button data-action="click->binder#showHelp"
-                class="bg-umber-800 text-umber-400 border-none w-8 h-8 rounded-[50%] cursor-pointer text-[16px] font-bold ml-2"
+                class="binder-nav-help"
                 title="Show keyboard shortcuts and help">
           ?
         </button>
       </div>
 
       <!-- Keyboard Shortcuts Hint -->
-      <div class="text-center mb-4">
-        <span class="text-umber-600 text-[12px]">Use <kbd class="bg-umber-800 py-0.5 px-1.5 rounded-[3px] text-umber-400 [font-family:monospace]">&larr;</kbd> <kbd class="bg-umber-800 py-0.5 px-1.5 rounded-[3px] text-umber-400 [font-family:monospace]">&rarr;</kbd> arrow keys to navigate</span>
-      </div>
-      
-      <!-- Page Navigation with Status -->
-      <div class="flex justify-center items-center gap-1.5 mb-4 flex-wrap max-w-full py-0 px-5">
-        <!-- Cover button -->
-        <button data-action="click->binder#goToSpread" 
+      <p class="binder-nav-hint">Use <kbd>&larr;</kbd> <kbd>&rarr;</kbd> arrow keys to navigate</p>
+
+      <!-- Page tabs, standing on the top edge of the book -->
+      <div class="binder-tabs">
+        <button data-action="click->binder#goToSpread"
                 data-spread-index="0"
                 data-binder-target="pageIndicatorDot"
-                class="bg-umber-600 text-umber-50 border-none py-1.5 px-3 rounded-sm cursor-pointer text-[12px] font-medium [transition:all_0.2s]"
+                class="binder-page-tab binder-page-tab--empty"
                 title="Cover page">
           Cover
         </button>
-        
-        <!-- Page buttons with status colors -->
+
         <% @binder_layout.page_tabs.each do |tab| %>
           <% if tab.starts_binder %>
-            <span class="text-umber-600 text-[11px] py-0 px-1">|</span>
+            <span class="binder-tabs-gap" aria-hidden="true"></span>
           <% end %>
           <button data-action="click->binder#goToSpread"
                   data-spread-index="<%= tab.spread_index %>"
                   data-binder-target="pageIndicatorDot"
-                  class="binder-page-tab--<%= tab.progress.status %> min-w-[32px] py-1.5 px-2 rounded-sm cursor-pointer text-[11px] font-semibold [transition:all_0.2s]"
+                  class="binder-page-tab binder-page-tab--<%= tab.progress.status %>"
                   title="Page <%= tab.page_num %>: <%= tab.progress.owned %>/<%= tab.progress.total %> owned<%= ' (Complete!)' if tab.progress.complete? %><%= " (Binder #{tab.binder})" if @binder_layout.total_binders > 1 %>">
             <%= tab.page_num %>
           </button>
         <% end %>
       </div>
-      
+
       <!-- Cover Spread (Page 0 - Stats + Page 1 - First cards) -->
-      <div data-binder-target="spread" data-spread-type="cover" class="flex gap-2 [perspective:2000px]">
-        <!-- Page 0: Inside Cover with Stats -->
-        <div class="flex-1 bg-umber-900 rounded-md p-6 min-h-[400px] flex flex-col justify-center">
-          <div class="text-center">
-            <h2 class="text-umber-50 text-[24px] font-semibold mt-0 mr-0 mb-2 ml-0"><%= @card_set.name %></h2>
-            <div class="text-umber-500 text-[14px] mb-6"><%= @card_set.code.upcase %></div>
-            
-            <!-- Collection Progress -->
-            <div class="bg-umber-850 rounded-lg p-5 mb-5">
-              <div class="text-[48px] font-bold text-moss-300 mb-1"><%= @binder_layout.progress.percent(1) %>%</div>
-              <div class="text-umber-400 text-[13px]">Collection Complete</div>
+      <div data-binder-target="spread" data-spread-type="cover" class="binder-spread flex">
+        <!-- Page 0: the title page, with the figures of the set -->
+        <div class="binder-page binder-page--left binder-page--plate">
+          <p class="binder-plate-volume font-display">Volume <%= @card_set.code.upcase %></p>
+          <h2 class="binder-plate-title"><%= @card_set.name %></h2>
+
+          <div class="wax-seal wax-seal--large font-display"><%= @binder_layout.progress.percent(1) %>%</div>
+          <p class="binder-plate-caption">Collection Complete</p>
+
+          <div class="binder-plate-figures">
+            <div>
+              <div class="binder-plate-figure font-display"><%= @binder_layout.progress.owned %></div>
+              <div>Unique Cards</div>
             </div>
-            
-            <!-- Stats Grid -->
-            <div class="grid grid-cols-[repeat(2,1fr)] gap-3 text-center">
-              <div class="bg-umber-850 p-4 rounded-md">
-                <div class="text-[24px] font-semibold text-umber-50"><%= @binder_layout.progress.owned %></div>
-                <div class="text-umber-400 text-[11px]">Unique Cards</div>
-              </div>
-              <div class="bg-umber-850 p-4 rounded-md">
-                <div class="text-[24px] font-semibold text-umber-400"><%= @binder_layout.progress.total %></div>
-                <div class="text-umber-400 text-[11px]">Total in Set</div>
-              </div>
-              <div class="bg-umber-850 p-4 rounded-md">
-                <div class="text-[24px] font-semibold text-umber-50"><%= @binder_layout.regular_copies %></div>
-                <div class="text-umber-400 text-[11px]">Regular Copies</div>
-              </div>
-              <div class="bg-umber-850 p-4 rounded-md">
-                <div class="text-[24px] font-semibold text-accent-bright"><%= @binder_layout.foil_copies %></div>
-                <div class="text-umber-400 text-[11px]">Foil Copies</div>
-              </div>
+            <div>
+              <div class="binder-plate-figure font-display"><%= @binder_layout.progress.total %></div>
+              <div>Total in Set</div>
             </div>
-            
-            <!-- Binder Info -->
-            <div class="mt-5 text-umber-500 text-[12px]">
-              <%= @binder_layout.rows %>&times;<%= @binder_layout.columns %> layout &middot; <%= @binder_layout.pages.count %> pages<% if @binder_layout.total_binders > 1 %> &middot; <%= @binder_layout.total_binders %> binders<% end %>
+            <div>
+              <div class="binder-plate-figure font-display"><%= @binder_layout.regular_copies %></div>
+              <div>Regular Copies</div>
+            </div>
+            <div>
+              <div class="binder-plate-figure font-display"><%= @binder_layout.foil_copies %></div>
+              <div>Foil Copies</div>
             </div>
           </div>
+
+          <p class="binder-plate-note">
+            <%= @binder_layout.rows %>&times;<%= @binder_layout.columns %> layout &middot; <%= @binder_layout.pages.count %> pages<% if @binder_layout.total_binders > 1 %> &middot; <%= @binder_layout.total_binders %> binders<% end %>
+          </p>
         </div>
-        
+
         <!-- Page 1: First page of cards -->
         <% if @binder_layout.first_page %>
           <%= render "card_sets/binder_page", page: @binder_layout.first_page, layout: @binder_layout, card_set: @card_set, include_subsets: @include_subsets, align: :right %>
         <% else %>
-          <div class="flex-1 bg-umber-900 rounded-md p-4 min-h-[400px] flex items-center justify-center">
-            <div class="text-umber-500 text-center">
-              <div class="text-[48px] mb-3">&#128235;</div>
-              <div>No cards in this set yet</div>
-            </div>
+          <div class="binder-page binder-page--right binder-page--plate">
+            <p class="binder-plate-caption">No cards in this set yet</p>
           </div>
         <% end %>
       </div>
-      
+
       <!-- Remaining Spreads -->
       <% @binder_layout.spread_pages.each_with_index do |spread_pair, spread_index| %>
-        <div data-binder-target="spread" class="gap-2 [perspective:2000px]" style="display:none;">
+        <div data-binder-target="spread" class="binder-spread" style="display:none;">
           <% spread_pair.each_with_index do |page_data, page_in_spread| %>
+            <% side = page_in_spread == 0 ? :left : :right %>
             <% if page_data[:type] == :cards %>
-              <%= render "card_sets/binder_page", page: page_data, layout: @binder_layout, card_set: @card_set, include_subsets: @include_subsets, align: (page_in_spread == 0 ? :left : :right) %>
+              <%= render "card_sets/binder_page", page: page_data, layout: @binder_layout, card_set: @card_set, include_subsets: @include_subsets, align: side %>
             <% elsif page_data[:type] == :binder_end %>
               <!-- Back Cover of Binder <%= page_data[:binder] %> -->
-              <div class="flex-1 bg-umber-900 rounded-md p-6 min-h-[400px] flex flex-col justify-center">
-                <div class="text-center">
-                  <div class="text-[64px] mb-4 opacity-30">&#128218;</div>
-                  <div class="text-umber-500 text-[16px] font-medium">End of Binder <%= page_data[:binder] %></div>
-                  <div class="text-umber-700 text-[12px] mt-2">Back Cover</div>
-                </div>
+              <div class="binder-page binder-page--<%= side %> binder-page--plate">
+                <h2 class="binder-plate-title">End of Binder <%= page_data[:binder] %></h2>
+                <p class="binder-plate-caption">Back Cover</p>
               </div>
             <% elsif page_data[:type] == :binder_start %>
               <!-- Front Cover of Binder <%= page_data[:binder] %> -->
-              <div class="flex-1 bg-umber-900 rounded-md p-6 min-h-[400px] flex flex-col justify-center">
-                <div class="text-center">
-                  <div class="text-[64px] mb-4 opacity-30">&#128214;</div>
-                  <div class="text-umber-500 text-[16px] font-medium">Binder <%= page_data[:binder] %></div>
-                  <div class="text-umber-700 text-[12px] mt-2">Inside Front Cover</div>
-                </div>
+              <div class="binder-page binder-page--<%= side %> binder-page--plate">
+                <h2 class="binder-plate-title">Binder <%= page_data[:binder] %></h2>
+                <p class="binder-plate-caption">Inside Front Cover</p>
               </div>
             <% end %>
           <% end %>
-          
+
           <% # Add empty right page if spread has only one page %>
           <% if spread_pair.count == 1 && spread_pair[0][:type] == :cards %>
-            <div class="flex-1 bg-umber-900 rounded-md p-4 min-h-[400px] flex flex-col">
-              <div class="text-umber-500 text-[12px] mb-3 text-right">
-                Empty
+            <div class="binder-page binder-page--right">
+              <div class="binder-page-head">
+                <span class="binder-page-number font-display">Empty</span>
               </div>
-              <div class="grid gap-2 flex-1" style="grid-template-columns:repeat(<%= @binder_layout.columns %>,1fr);">
+              <div class="binder-page-grid" style="grid-template-columns:repeat(<%= @binder_layout.columns %>,minmax(0,1fr));">
                 <% @binder_layout.cards_per_page.times do %>
-                  <div class="aspect-[5/7] bg-umber-950 rounded-sm border border-dashed border-umber-800"></div>
+                  <div class="binder-pocket-empty"></div>
                 <% end %>
-              </div>
-              <!-- Empty Page Status Bar -->
-              <div class="mt-3 pt-2 border-t border-t-umber-800">
-                <div class="flex justify-between items-center mb-1">
-                  <span class="text-umber-500 text-[11px] font-semibold">Empty page</span>
-                  <span class="text-umber-400 text-[11px]">-</span>
-                </div>
-                <div class="h-1 bg-umber-800 rounded-xs overflow-hidden">
-                  <div class="h-full w-[0%] bg-umber-500 rounded-xs"></div>
-                </div>
               </div>
             </div>
           <% end %>
@@ -722,12 +690,12 @@
                   <span><strong>Placement badge</strong> - Click to mark card as placed in your physical binder</span>
                 </div>
                 <div class="flex items-center gap-2 mb-2">
-                  <span class="bg-wax-600 py-0.5 px-1.5 rounded-[3px] text-[11px] text-wax-100">x2</span>
-                  <span><strong>Quantity badge</strong> - Shows how many regular copies you own</span>
+                  <span class="binder-seal">&times;2</span>
+                  <span><strong>Wax seal</strong> - Shows how many regular copies you own</span>
                 </div>
                 <div class="flex items-center gap-2">
-                  <span class="bg-accent py-0.5 px-1.5 rounded-[3px] text-[11px] text-umber-950">x1</span>
-                  <span><strong>Foil badge</strong> - Shows how many foil copies you own</span>
+                  <span class="binder-seal binder-seal--foil">&times;1</span>
+                  <span><strong>Gilt seal</strong> - Shows how many foil copies you own</span>
                 </div>
               </div>
             </div>
@@ -739,15 +707,15 @@
                 <p class="mt-0 mr-0 mb-2 ml-0">Click any page number button to jump directly to that page.</p>
                 <div class="flex gap-3 flex-wrap">
                   <div class="flex items-center gap-1.5">
-                    <span class="binder-page-tab--complete py-1 px-2 rounded-sm text-[11px]">5</span>
+                    <span class="binder-page-tab binder-page-tab--complete">5</span>
                     <span>Complete page</span>
                   </div>
                   <div class="flex items-center gap-1.5">
-                    <span class="binder-page-tab--partial py-1 px-2 rounded-sm text-[11px]">12</span>
+                    <span class="binder-page-tab binder-page-tab--partial">12</span>
                     <span>Partial page</span>
                   </div>
                   <div class="flex items-center gap-1.5">
-                    <span class="binder-page-tab--empty py-1 px-2 rounded-sm text-[11px]">23</span>
+                    <span class="binder-page-tab binder-page-tab--empty">23</span>
                     <span>Empty page</span>
                   </div>
                 </div>
@@ -774,7 +742,7 @@
               <div class="text-[13px] text-umber-200 leading-[1.6]">
                 <ul class="m-0 pl-5 text-umber-350">
                   <li><strong>Bright cards</strong> - Cards you own</li>
-                  <li><strong>Dimmed/grayscale cards</strong> - Cards you don't own (hover to see full image)</li>
+                  <li><strong>Faded cards marked Wanted</strong> - Cards you don't own (hover to see full image)</li>
                   <li><strong>Card number</strong> - Shown at bottom-left of each card</li>
                   <li><strong>Position number</strong> - Shown at bottom-right (#1, #2, etc. on the page)</li>
                 </ul>

@@ -1,22 +1,393 @@
-/* The binder view of a set */
+/* The binder view of a set: an open book of parchment pages */
 
-/* A card that is not owned is dimmed and grey; hovering shows it in full */
-.binder-card--unowned .binder-card-front { opacity: 0.5; transition: opacity 0.2s; }
-.binder-card--unowned .binder-card-img { filter: grayscale(100%); transition: filter 0.2s; }
+/* Previous, where you are, next and help */
+.binder-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px 16px;
+  margin-bottom: 10px;
+}
 
-/* !important: the binder card controller sets these two inline when a quantity changes */
-.binder-card--unowned:hover .binder-card-front { opacity: 1 !important; }
-.binder-card--unowned:hover .binder-card-img { filter: none !important; }
+.binder-nav-where {
+  min-width: 130px;
+  text-align: center;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 24px;
+  color: var(--color-umber-50);
+}
 
-/* The row of page buttons, coloured by how much of the page is owned */
+.binder-nav-next {
+  min-height: 44px;
+  padding: 0 20px;
+  background: var(--color-accent);
+  border: 1px solid var(--color-accent);
+  border-radius: 4px;
+  color: var(--color-umber-950);
+  font-weight: 700;
+}
+
+.binder-nav-help {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--color-umber-600);
+  border-radius: 50%;
+  color: var(--color-umber-300);
+  font-weight: 700;
+}
+
+.binder-nav-hint {
+  margin: 0 0 18px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--color-umber-500);
+}
+
+.binder-nav-hint kbd {
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--color-umber-800);
+  color: var(--color-umber-300);
+  font-family: monospace;
+}
+
+/* The page tabs stand on the top edge of the book. 7px is the width of the
+   book's binding, so the tabs touch it. */
+.binder-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 6px 5px;
+  margin: 0 20px 7px;
+}
+
+.binder-tabs-gap { width: 14px; }
+
+.binder-page-tab {
+  min-width: 40px;
+  min-height: 38px;
+  padding: 0 10px;
+  border-radius: 4px 4px 0 0;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* Coloured by how much of the page is owned */
 .binder-page-tab--complete { background: var(--color-moss-600); color: var(--color-umber-50); border: 1px solid var(--color-moss-600); }
 .binder-page-tab--partial { background: var(--color-umber-800); color: var(--color-accent-bright); border: 1px solid var(--color-accent); }
 .binder-page-tab--empty { background: var(--color-umber-900); color: var(--color-umber-500); border: 1px solid var(--color-umber-700); }
 
-/* The ownership line under each page */
-.binder-progress--complete .binder-progress-label { color: var(--color-moss-300); }
-.binder-progress--complete .binder-progress-fill { background: var(--color-moss-600); }
-.binder-progress--partial .binder-progress-label { color: var(--color-accent-bright); }
-.binder-progress--partial .binder-progress-fill { background: var(--color-accent); }
-.binder-progress--empty .binder-progress-label { color: var(--color-umber-500); }
-.binder-progress--empty .binder-progress-fill { background: var(--color-umber-500); }
+/* The tabs of the pages that are open are parchment, like the pages */
+.binder-page-tab[aria-current] {
+  min-height: 44px;
+  background: var(--color-parchment-200);
+  border-color: var(--color-parchment-200);
+  color: var(--color-ink);
+}
+
+/* The open book: two pages in a leather binding with a gilt line around it */
+.binder-spread {
+  position: relative;
+  margin: 0 6px;
+  border-radius: 6px;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.55), 0 0 0 6px var(--color-umber-750), 0 0 0 7px var(--color-accent);
+}
+
+/* A wax-red ribbon down the fold */
+.binder-spread::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 7px);
+  top: -14px;
+  width: 14px;
+  height: 120px;
+  background: var(--color-wax-600);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.4);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 88%, 0 100%);
+  pointer-events: none;
+}
+
+/* A page is shaded towards the fold */
+.binder-page {
+  flex: 1;
+  min-width: 0;
+  min-height: 400px;
+  padding: 20px 26px 26px;
+  display: flex;
+  flex-direction: column;
+  color: var(--color-ink);
+}
+
+.binder-page--left {
+  background: linear-gradient(90deg, var(--color-parchment-200) 0%, var(--color-parchment-300) 88%, var(--color-parchment-400) 100%);
+  border-radius: 4px 0 0 4px;
+}
+
+.binder-page--right {
+  background: linear-gradient(270deg, var(--color-parchment-200) 0%, var(--color-parchment-300) 88%, var(--color-parchment-400) 100%);
+  border-radius: 0 4px 4px 0;
+}
+
+/* Page number at the outer edge, what is owned towards the fold */
+.binder-page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.binder-page--right .binder-page-head { flex-direction: row-reverse; }
+
+.binder-page-number {
+  font-style: italic;
+  font-weight: 500;
+  font-size: 22px;
+}
+
+.binder-page-owned { color: var(--color-ink-soft); }
+.binder-page-owned--complete { color: var(--color-moss-600); font-weight: 700; }
+
+.binder-page-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.binder-pocket-empty {
+  aspect-ratio: 5 / 7;
+  border: 1.5px dashed var(--color-parchment-500);
+  border-radius: 7px;
+}
+
+/* A page without cards: the title page and the covers between binders */
+.binder-page--plate {
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.binder-plate-volume {
+  margin: 0;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 20px;
+  color: var(--color-ink-soft);
+}
+
+.binder-plate-title {
+  margin: 0;
+  font-size: 44px;
+  line-height: 1;
+}
+
+.binder-plate-caption {
+  margin: 0;
+  color: var(--color-ink-soft);
+}
+
+.binder-plate-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 40px;
+  margin-top: 10px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-parchment-500);
+  color: var(--color-ink-soft);
+}
+
+.binder-plate-figure {
+  font-weight: 700;
+  font-size: 34px;
+  line-height: 1;
+  color: var(--color-ink);
+}
+
+.binder-plate-note {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--color-ink-soft);
+}
+
+.wax-seal--large {
+  width: 132px;
+  height: 132px;
+  margin-top: 8px;
+  font-size: 34px;
+}
+
+/* A card: a row of small buttons, then the card in its pocket */
+.binder-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+/* The right end is left free for the seals that stick up from the card */
+.binder-card-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+}
+
+.binder-card-button {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--color-parchment-500);
+  border-radius: 4px;
+  color: var(--color-ink-soft);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.binder-card-button:hover {
+  background: var(--color-parchment-100);
+  color: var(--color-ink);
+  filter: none;
+}
+
+/* The flip button while the back of the card is showing */
+.binder-card-button[data-showing="back"] {
+  background: var(--color-accent);
+  border-color: var(--color-umber-600);
+  color: var(--color-umber-950);
+}
+
+.binder-card-button--download {
+  background: var(--color-moss-600);
+  border-color: var(--color-moss-700);
+  color: var(--color-umber-50);
+}
+
+.binder-card-button--download:hover { background: var(--color-moss-700); color: var(--color-umber-50); }
+
+/* Marks a card that was imported and is not in the real binder yet */
+.binder-card-new {
+  padding: 3px 8px;
+  background: var(--color-ink);
+  border: none;
+  border-radius: 3px;
+  color: var(--color-umber-50);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.binder-card-slot {
+  position: relative;
+  aspect-ratio: 5 / 7;
+  border-radius: 7px;
+  container-type: inline-size;
+}
+
+.binder-card-front {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 7px;
+  background: var(--color-ink);
+  box-shadow: 0 3px 7px rgb(60 35 10 / 0.5);
+  transition: opacity 0.2s;
+}
+
+.binder-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: filter 0.2s;
+}
+
+.binder-card-wanted {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 38%;
+  padding: 0 6px;
+  text-align: center;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(13px, 13cqw, 24px);
+  line-height: 1.1;
+  pointer-events: none;
+}
+
+/* A card that is not owned: an empty pocket with a faded picture of what
+   belongs in it. Hovering shows the card in full. */
+.binder-card--unowned .binder-card-slot { outline: 1.5px dashed var(--color-umber-500); outline-offset: -1.5px; }
+.binder-card--unowned .binder-card-front { opacity: 0.35; background: transparent; box-shadow: none; }
+.binder-card--unowned .binder-card-img { filter: grayscale(1) sepia(0.6); }
+.binder-card--unowned .binder-card-wanted { display: block; }
+
+.binder-card--unowned:hover .binder-card-front { opacity: 1; }
+.binder-card--unowned:hover .binder-card-img { filter: none; }
+.binder-card--unowned:hover .binder-card-wanted { display: none; }
+
+/* Copies owned, pressed on the top corner of the card */
+.binder-card-seals {
+  position: absolute;
+  right: -8px;
+  top: -12px;
+  z-index: 2;
+  display: flex;
+  gap: 3px;
+}
+
+.binder-seal {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 15px;
+  background: var(--color-wax-600);
+  box-shadow: 0 2px 0 var(--color-wax-800);
+  color: var(--color-wax-100);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.binder-seal--foil {
+  background: var(--color-accent);
+  box-shadow: 0 2px 0 var(--color-umber-600);
+  color: var(--color-umber-950);
+}
+
+/* The card's number and its place on the page, in the bottom corners */
+.binder-card-chip {
+  position: absolute;
+  bottom: 4px;
+  padding: 3px 6px;
+  border-radius: 3px;
+  font-size: 10px;
+}
+
+.binder-card-chip--number { left: 4px; background: rgb(from var(--color-umber-950) r g b / 0.9); color: var(--color-umber-50); font-weight: 500; }
+.binder-card-chip--position { right: 4px; background: rgb(from var(--color-umber-950) r g b / 0.75); color: var(--color-umber-350); }
+
+/* On a narrow screen the two pages are one above the other */
+@media (max-width: 760px) {
+  .binder-spread { flex-direction: column; }
+  .binder-spread::after { display: none; }
+  .binder-page { padding: 16px 14px 20px; min-height: 0; }
+  .binder-page--left { border-radius: 4px 4px 0 0; background: var(--color-parchment-200); }
+  .binder-page--right { border-radius: 0 0 4px 4px; background: var(--color-parchment-200); border-top: 1px solid var(--color-parchment-500); }
+  .binder-page--right .binder-page-head { flex-direction: row; }
+  .binder-page-grid { gap: 12px 10px; }
+  .binder-tabs { margin: 0 8px 7px; }
+  .binder-plate-title { font-size: 34px; }
+}
