@@ -274,6 +274,7 @@ rescue ActiveRecord::RecordNotFound
 
 #### Views
 - Style with Tailwind utility classes. The app's own CSS lives in `vault/app/assets/tailwind/`: `application.css` imports `base`, `layout`, `card_sets_index`, `chat` and `binder` into the `components` layer, so a utility class overrides them
+- Two typefaces, served from `vault/app/assets/fonts/` (never from another site): Alegreya Sans for everything, and Cormorant Garamond for `h1` to `h3` and anything with the class `font-display`. A new weight or style needs its `.woff2` files and an `@font-face` rule in `app/assets/tailwind/fonts.css`
 - Use the named colours from the `@theme` block in `application.css`: the brown scale `umber-950` (darkest) to `umber-50`, `accent` and `accent-bright`, `moss` (complete, saved) and `wax` (owned copies, deleting, errors). Write `bg-umber-800`, not `bg-[#3a2418]`; in a stylesheet write `var(--color-umber-800)`. Text on an `accent` background is `umber-950`. A script that sets a colour writes `var(--color-moss-300)`, never a hex value
 - Use an inline `style` only for a value computed from data (a colour, a width), and for `display:none` on a panel that JavaScript opens (the controllers read `element.style.display`)
 - No `<style>` elements in views, except the mailer layout
