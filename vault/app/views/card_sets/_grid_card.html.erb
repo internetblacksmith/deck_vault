@@ -20,7 +20,7 @@
        data-grid-card-flip-is-dfc-value="<%= is_dfc %>"
        data-grid-card-flip-front-image-value="<%= front_image %>"
        data-grid-card-flip-back-image-value="<%= back_image %>"
-       class="bg-ash-900 rounded-md overflow-hidden">
+       class="bg-umber-900 rounded-md overflow-hidden">
     <div class="relative">
       <img data-controller="image-fallback"
            data-action="error->image-fallback#show"
@@ -40,18 +40,18 @@
     </div>
     
     <div class="p-3">
-      <div class="text-white text-[14px] font-medium whitespace-nowrap overflow-hidden text-ellipsis"><%= card.name %></div>
-      <div class="text-ash-500 text-[12px] mt-0.5"><%= formatted_collector_number(card.collector_number, card.card_set.code) %></div>
+      <div class="text-umber-50 text-[14px] font-medium whitespace-nowrap overflow-hidden text-ellipsis"><%= card.name %></div>
+      <div class="text-umber-500 text-[12px] mt-0.5"><%= formatted_collector_number(card.collector_number, card.card_set.code) %></div>
       
       <div class="flex gap-1 mt-2.5">
         <div class="w-[50%] min-w-0">
-          <label class="block text-ash-400 text-[10px] mb-0.5">Qty</label>
+          <label class="block text-umber-400 text-[10px] mb-0.5">Qty</label>
           <input type="number" min="0" 
                  data-card-update-target="quantity" 
                  data-card-id="<%= card.id %>"
                  value="<%= card.collection_card&.quantity || 0 %>" 
                  title="Regular quantity"
-                 class="w-full bg-ash-850 text-ash-100 border border-ash-700 py-1.5 px-0.5 rounded-[3px] text-center text-[13px] box-border">
+                 class="w-full bg-umber-850 text-umber-100 border border-umber-700 py-1.5 px-0.5 rounded-[3px] text-center text-[13px] box-border">
         </div>
         <div class="w-[50%] min-w-0">
           <label class="block text-[#a8f] text-[10px] mb-0.5">Foil</label>
@@ -60,7 +60,7 @@
                  data-card-id="<%= card.id %>"
                  value="<%= card.collection_card&.foil_quantity || 0 %>" 
                  title="Foil quantity"
-                 class="w-full [background:linear-gradient(135deg,_#2a2a3a_0%,_#1a1a2a_100%)] text-ash-100 border border-ash-600 py-1.5 px-0.5 rounded-[3px] text-center text-[13px] box-border">
+                 class="w-full [background:linear-gradient(135deg,_#2a2a3a_0%,_#1a1a2a_100%)] text-umber-100 border border-umber-600 py-1.5 px-0.5 rounded-[3px] text-center text-[13px] box-border">
         </div>
       </div>
       <input type="hidden" data-card-update-target="notes" value="<%= card.collection_card&.notes || '' %>" data-card-id="<%= card.id %>">

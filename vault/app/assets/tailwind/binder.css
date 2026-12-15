@@ -11,12 +11,12 @@
 /* The row of page buttons, coloured by how much of the page is owned */
 .binder-page-tab--complete { background: #2a4a2a; color: #6c6; border: 1px solid #4a4; }
 .binder-page-tab--partial { background: #4a3a1a; color: #eb0; border: 1px solid #c90; }
-.binder-page-tab--empty { background: var(--color-ash-800); color: var(--color-ash-400); border: 1px solid var(--color-ash-600); }
+.binder-page-tab--empty { background: var(--color-umber-800); color: var(--color-umber-400); border: 1px solid var(--color-umber-600); }
 
 /* The ownership line under each page */
 .binder-progress--complete .binder-progress-label { color: #4a4; }
 .binder-progress--complete .binder-progress-fill { background: #4a4; }
 .binder-progress--partial .binder-progress-label { color: #c90; }
 .binder-progress--partial .binder-progress-fill { background: #c90; }
-.binder-progress--empty .binder-progress-label { color: var(--color-ash-500); }
-.binder-progress--empty .binder-progress-fill { background: var(--color-ash-500); }
+.binder-progress--empty .binder-progress-label { color: var(--color-umber-500); }
+.binder-progress--empty .binder-progress-fill { background: var(--color-umber-500); }

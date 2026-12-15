@@ -169,13 +169,7 @@ export default class extends Controller {
     this.currentStatus = status
 
     this.tabTargets.forEach(tab => {
-      if (tab.dataset.status === status) {
-        tab.style.background = "#29f"
-        tab.style.color = "#fff"
-      } else {
-        tab.style.background = "#333"
-        tab.style.color = "#888"
-      }
+      tab.classList.toggle("filter-tab--active", tab.dataset.status === status)
     })
 
     this.filter()
