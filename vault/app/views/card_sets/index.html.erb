@@ -1,19 +1,19 @@
 <div data-controller="collection-progress set-filter" data-set-filter-url-value="<%= available_sets_path %>">
-  <!-- Stats Row -->
-  <div class="stats-grid">
-    <div class="stat-card">
-      <div class="stat-label">Sets</div>
-      <div class="stat-value"><%= @downloaded_sets.count %></div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Total Cards</div>
-      <div class="stat-value"><%= @downloaded_sets.sum(&:cards_count) %></div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Owned</div>
-      <div class="stat-value stat-value--green"><%= @downloaded_sets.sum(&:owned_cards_count) %></div>
-    </div>
-  </div>
+  <header class="library-header">
+    <h1 class="library-title">The library</h1>
+    <p class="library-summary font-display"><%= library_summary(@downloaded_sets) %></p>
+  </header>
+
+  <!-- The shelf: every downloaded set and how much of it is owned -->
+  <section class="shelf" aria-label="Your sets">
+    <% if @downloaded_sets.any? %>
+      <div class="shelf-volumes">
+        <%= render partial: "card_sets/volume", collection: @downloaded_sets, as: :set %>
+      </div>
+    <% else %>
+      <div class="empty-state">No sets downloaded yet</div>
+    <% end %>
+  </section>
 
   <div class="main-grid">
     <!-- Available Sets -->
@@ -99,10 +99,10 @@
       </div>
     </div>
 
-    <!-- My Collection -->
+    <!-- Backups and imports -->
     <div class="collection-section">
-      <h2 class="section-title">My Collection</h2>
-      
+      <h2 class="section-title">Backups and imports</h2>
+
       <!-- Backup/Restore Controls -->
       <div class="backup-controls" data-controller="backup">
         <div class="backup-buttons">
@@ -189,37 +189,6 @@
         </div>
       </div>
       
-      <div class="collection-list">
-        <% if @downloaded_sets.any? %>
-          <% @downloaded_sets.each do |set| %>
-            <div class="collection-item">
-              <div class="collection-item-header">
-                <div class="collection-item-info">
-                  <a href="<%= card_set_path(set) %>" class="collection-item-name"><%= set.name %></a>
-                  <div class="collection-item-count">
-                    <%= set.owned_cards_count %>/<%= set.cards_count %> owned
-                  </div>
-                </div>
-                <% unless set.downloading? || set.pending? %>
-                  <%= button_to card_set_path(set), method: :delete, data: { turbo_confirm: "Delete #{set.name}? This will remove all cards and images." }, class: "delete-btn" do %>
-                    <span class="delete-text">Delete</span>
-                  <% end %>
-                <% end %>
-              </div>
-              <% if set.downloading? || set.pending? %>
-                <div class="progress-container">
-                  <div class="progress-bar">
-                    <div class="progress-fill" style="width:<%= set.download_progress_percentage %>%;"></div>
-                  </div>
-                  <div class="progress-text"><%= set.download_progress_percentage %>%</div>
-                </div>
-              <% end %>
-            </div>
-          <% end %>
-        <% else %>
-          <div class="empty-state">No sets downloaded yet</div>
-        <% end %>
-      </div>
     </div>
   </div>
 </div>

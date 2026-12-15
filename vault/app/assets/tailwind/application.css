@@ -10,7 +10,8 @@
    600 is a solid fill, 300 is text on a dark background, wax-100 is text on
    wax. Foil is marked with the accent.
    parchment is a page laid on the leather: 200 and 300 are the page and its
-   shaded edge, 100 is a field on it. Text on parchment is ink, or ink-soft
+   shaded edge, 100 is a field on it, 400 the empty part of a bar and 500
+   a ruled line. Text on parchment is ink, or ink-soft
    for less important text. umber-750 is the binding around a page, wax-800
    the edge under a wax button.
    static: scripts use these as var(--color-...), which the build cannot see.
@@ -51,6 +52,8 @@
   --color-parchment-100: #f6eedb;
   --color-parchment-200: #eadcbd;
   --color-parchment-300: #e2d2ad;
+  --color-parchment-400: #cdb98c;
+  --color-parchment-500: #b9a273;
   --color-ink: #2b1d12;
   --color-ink-soft: #5a4329;
 }
