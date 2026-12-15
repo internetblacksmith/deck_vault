@@ -41,8 +41,8 @@
             <th class="bg-umber-825 py-3 px-4 text-center">
               <div class="text-umber-400 text-[12px] uppercase tracking-[0.5px]">Normal</div>
             </th>
-            <th class="[background:linear-gradient(135deg,_#2a2a3a_0%,_#252525_100%)] py-3 px-4 text-center">
-              <div class="text-[#a8f] text-[12px] uppercase tracking-[0.5px]">Foil</div>
+            <th class="bg-umber-825 py-3 px-4 text-center">
+              <div class="text-accent-bright text-[12px] uppercase tracking-[0.5px]">Foil</div>
             </th>
             <th class="bg-umber-825 py-3 px-4 text-center rounded-tr-md">
               <div class="text-umber-400 text-[12px] uppercase tracking-[0.5px]">Images</div>
@@ -63,7 +63,7 @@
               <div class="text-[18px] font-semibold text-umber-50"><%= @main_stats.normal_owned %>/<%= @main_stats.normal_total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@main_stats.normal_completion) %>;"><%= @main_stats.normal_completion %>%</div>
             </td>
-            <td class="[background:linear-gradient(135deg,_#1a1a2a_0%,_#1a1a1a_100%)] py-3 px-4 text-center">
+            <td class="bg-umber-900 py-3 px-4 text-center">
               <div class="text-[18px] font-semibold text-umber-50"><%= @main_stats.foil_owned %>/<%= @main_stats.foil_total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@main_stats.foil_completion) %>;"><%= @main_stats.foil_completion %>%</div>
             </td>
@@ -89,7 +89,7 @@
               <div class="text-[18px] font-semibold text-umber-50"><%= @related_stats.normal_owned %>/<%= @related_stats.normal_total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@related_stats.normal_completion) %>;"><%= @related_stats.normal_completion %>%</div>
             </td>
-            <td class="[background:linear-gradient(135deg,_#1a1a2a_0%,_#1a1a1a_100%)] py-3 px-4 text-center">
+            <td class="bg-umber-900 py-3 px-4 text-center">
               <div class="text-[18px] font-semibold text-umber-50"><%= @related_stats.foil_owned %>/<%= @related_stats.foil_total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@related_stats.foil_completion) %>;"><%= @related_stats.foil_completion %>%</div>
             </td>
@@ -116,7 +116,7 @@
                 <div class="text-[16px] font-semibold text-umber-50"><%= stats.normal_owned %>/<%= stats.normal_total %></div>
                 <div class="text-[11px]" style="color:<%= percentage_color(stats.normal_completion) %>;"><%= stats.normal_completion %>%</div>
               </td>
-              <td class="[background:linear-gradient(135deg,_#15151f_0%,_#151515_100%)] py-2.5 px-4 text-center">
+              <td class="bg-umber-925 py-2.5 px-4 text-center">
                 <div class="text-[16px] font-semibold text-umber-50"><%= stats.foil_owned %>/<%= stats.foil_total %></div>
                 <div class="text-[11px]" style="color:<%= percentage_color(stats.foil_completion) %>;"><%= stats.foil_completion %>%</div>
               </td>
@@ -129,22 +129,22 @@
           
           <!-- Combined Row -->
           <tr>
-            <td class="py-3 px-4 rounded-bl-md <%= @include_subsets ? 'bg-[#1a2a1a] border-l-2 border-l-[#4a4]' : 'bg-umber-900' %>">
+            <td class="py-3 px-4 rounded-bl-md <%= @include_subsets ? 'bg-moss-900 border-l-2 border-l-moss-600' : 'bg-umber-900' %>">
               <div class="text-umber-50 text-[13px] font-medium">Combined<%= ' *' if @include_subsets %></div>
             </td>
-            <td class="py-3 px-4 text-center <%= @include_subsets ? 'bg-[#1a2a1a]' : 'bg-umber-900' %>">
+            <td class="py-3 px-4 text-center <%= @include_subsets ? 'bg-moss-900' : 'bg-umber-900' %>">
               <div class="text-[18px] font-semibold text-umber-50"><%= @combined_stats.owned %>/<%= @combined_stats.total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@combined_stats.completion) %>;"><%= @combined_stats.completion %>%</div>
             </td>
-            <td class="py-3 px-4 text-center <%= @include_subsets ? 'bg-[#1a2a1a]' : 'bg-umber-900' %>">
+            <td class="py-3 px-4 text-center <%= @include_subsets ? 'bg-moss-900' : 'bg-umber-900' %>">
               <div class="text-[18px] font-semibold text-umber-50"><%= @combined_stats.normal_owned %>/<%= @combined_stats.normal_total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@combined_stats.normal_completion) %>;"><%= @combined_stats.normal_completion %>%</div>
             </td>
-            <td class="py-3 px-4 text-center <%= @include_subsets ? '[background:linear-gradient(135deg,_#1a2a2a_0%,_#1a2a1a_100%)]' : '[background:linear-gradient(135deg,_#1a1a2a_0%,_#1a1a1a_100%)]' %>">
+            <td class="py-3 px-4 text-center <%= @include_subsets ? 'bg-moss-900' : 'bg-umber-900' %>">
               <div class="text-[18px] font-semibold text-umber-50"><%= @combined_stats.foil_owned %>/<%= @combined_stats.foil_total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@combined_stats.foil_completion) %>;"><%= @combined_stats.foil_completion %>%</div>
             </td>
-            <td class="py-3 px-4 text-center rounded-br-md <%= @include_subsets ? 'bg-[#1a2a1a]' : 'bg-umber-900' %>">
+            <td class="py-3 px-4 text-center rounded-br-md <%= @include_subsets ? 'bg-moss-900' : 'bg-umber-900' %>">
               <div class="text-[18px] font-semibold text-umber-50"><%= @combined_stats.images_downloaded %>/<%= @combined_stats.total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@combined_stats.images_completion) %>;"><%= @combined_stats.images_completion %>%</div>
             </td>
@@ -168,8 +168,8 @@
         <div class="text-[24px] font-semibold text-umber-50"><%= @main_stats.normal_owned %>/<%= @main_stats.normal_total %></div>
         <div class="text-[13px] mt-1" style="color:<%= percentage_color(@main_stats.normal_completion) %>;"><%= @main_stats.normal_completion %>%</div>
       </div>
-      <div class="[background:linear-gradient(135deg,_#1a1a2a_0%,_#1a1a1a_100%)] p-4 rounded-md">
-        <div class="text-[#a8f] text-[13px]">Foil</div>
+      <div class="bg-umber-900 p-4 rounded-md">
+        <div class="text-accent-bright text-[13px]">Foil</div>
         <div class="text-[24px] font-semibold text-umber-50"><%= @main_stats.foil_owned %>/<%= @main_stats.foil_total %></div>
         <div class="text-[13px] mt-1" style="color:<%= percentage_color(@main_stats.foil_completion) %>;"><%= @main_stats.foil_completion %>%</div>
       </div>
@@ -285,7 +285,7 @@
           <!-- Include Related Sets Toggle -->
           <a href="<%= card_set_path(@card_set, view_type: @view_type, include_subsets: !@include_subsets || nil, group_by_set: @group_by_set || nil) %>"
              title="Include cards from related sets like tokens, promos, and commander decks"
-             class="flex items-center gap-1.5 py-2 px-3 rounded-sm no-underline text-[13px] border-l border-l-umber-700 pl-4 ml-1 <%= @include_subsets ? 'bg-[#4a3] text-white' : 'bg-umber-800 text-umber-400' %>">
+             class="flex items-center gap-1.5 py-2 px-3 rounded-sm no-underline text-[13px] border-l border-l-umber-700 pl-4 ml-1 <%= @include_subsets ? 'bg-accent text-umber-950' : 'bg-umber-800 text-umber-400' %>">
             <span class="text-[14px]"><%= @include_subsets ? "☑" : "☐" %></span>
             Include Related
           </a>
@@ -295,7 +295,7 @@
           <!-- Group by Set Toggle (grid and table views with subsets) -->
           <a href="<%= card_set_path(@card_set, view_type: @view_type, include_subsets: @include_subsets || nil, group_by_set: !@group_by_set || nil) %>"
              title="Group cards by their set with section headers"
-             class="flex items-center gap-1.5 py-2 px-3 rounded-sm no-underline text-[13px] <%= @group_by_set ? 'bg-[#369] text-white' : 'bg-umber-800 text-umber-400' %>">
+             class="flex items-center gap-1.5 py-2 px-3 rounded-sm no-underline text-[13px] <%= @group_by_set ? 'bg-accent text-umber-950' : 'bg-umber-800 text-umber-400' %>">
             <span class="text-[14px]"><%= @group_by_set ? "☑" : "☐" %></span>
             Group by Set
           </a>
@@ -419,7 +419,7 @@
                   placement_count: @binder_layout.needs_placement_count,
                   turbo_confirm: "Clear all #{@binder_layout.needs_placement_count} placement markers? This marks all NEW cards as placed in your binder."
                 },
-                class: "bg-[#d4a017] text-umber-900 border border-[#b8860b] py-1 px-2.5 rounded-sm cursor-pointer text-[12px] font-semibold flex items-center gap-1.5" do %>
+                class: "bg-accent text-umber-950 border border-umber-600 py-1 px-2.5 rounded-sm cursor-pointer text-[12px] font-semibold flex items-center gap-1.5" do %>
               Clear All (<span data-count><%= @binder_layout.needs_placement_count %></span>)
             <% end %>
           <% end %>
@@ -573,14 +573,14 @@
       <!-- Cover Spread (Page 0 - Stats + Page 1 - First cards) -->
       <div data-binder-target="spread" data-spread-type="cover" class="flex gap-2 [perspective:2000px]">
         <!-- Page 0: Inside Cover with Stats -->
-        <div class="flex-1 [background:linear-gradient(135deg,_#1a1a2a_0%,_#1a1a1a_100%)] rounded-md p-6 min-h-[400px] flex flex-col justify-center">
+        <div class="flex-1 bg-umber-900 rounded-md p-6 min-h-[400px] flex flex-col justify-center">
           <div class="text-center">
             <h2 class="text-umber-50 text-[24px] font-semibold mt-0 mr-0 mb-2 ml-0"><%= @card_set.name %></h2>
             <div class="text-umber-500 text-[14px] mb-6"><%= @card_set.code.upcase %></div>
             
             <!-- Collection Progress -->
             <div class="bg-umber-850 rounded-lg p-5 mb-5">
-              <div class="text-[48px] font-bold text-[#4f8] mb-1"><%= @binder_layout.progress.percent(1) %>%</div>
+              <div class="text-[48px] font-bold text-moss-300 mb-1"><%= @binder_layout.progress.percent(1) %>%</div>
               <div class="text-umber-400 text-[13px]">Collection Complete</div>
             </div>
             
@@ -595,11 +595,11 @@
                 <div class="text-umber-400 text-[11px]">Total in Set</div>
               </div>
               <div class="bg-umber-850 p-4 rounded-md">
-                <div class="text-[24px] font-semibold text-[#6cf]"><%= @binder_layout.regular_copies %></div>
+                <div class="text-[24px] font-semibold text-umber-50"><%= @binder_layout.regular_copies %></div>
                 <div class="text-umber-400 text-[11px]">Regular Copies</div>
               </div>
               <div class="bg-umber-850 p-4 rounded-md">
-                <div class="text-[24px] font-semibold text-[#c9f]"><%= @binder_layout.foil_copies %></div>
+                <div class="text-[24px] font-semibold text-accent-bright"><%= @binder_layout.foil_copies %></div>
                 <div class="text-umber-400 text-[11px]">Foil Copies</div>
               </div>
             </div>
@@ -632,7 +632,7 @@
               <%= render "card_sets/binder_page", page: page_data, layout: @binder_layout, card_set: @card_set, include_subsets: @include_subsets, align: (page_in_spread == 0 ? :left : :right) %>
             <% elsif page_data[:type] == :binder_end %>
               <!-- Back Cover of Binder <%= page_data[:binder] %> -->
-              <div class="flex-1 [background:linear-gradient(135deg,_#2a1a1a_0%,_#1a1a1a_100%)] rounded-md p-6 min-h-[400px] flex flex-col justify-center">
+              <div class="flex-1 bg-umber-900 rounded-md p-6 min-h-[400px] flex flex-col justify-center">
                 <div class="text-center">
                   <div class="text-[64px] mb-4 opacity-30">&#128218;</div>
                   <div class="text-umber-500 text-[16px] font-medium">End of Binder <%= page_data[:binder] %></div>
@@ -641,7 +641,7 @@
               </div>
             <% elsif page_data[:type] == :binder_start %>
               <!-- Front Cover of Binder <%= page_data[:binder] %> -->
-              <div class="flex-1 [background:linear-gradient(135deg,_#1a2a1a_0%,_#1a1a1a_100%)] rounded-md p-6 min-h-[400px] flex flex-col justify-center">
+              <div class="flex-1 bg-umber-900 rounded-md p-6 min-h-[400px] flex flex-col justify-center">
                 <div class="text-center">
                   <div class="text-[64px] mb-4 opacity-30">&#128214;</div>
                   <div class="text-umber-500 text-[16px] font-medium">Binder <%= page_data[:binder] %></div>
@@ -681,7 +681,7 @@
       <!-- Help Modal -->
       <div data-binder-target="helpModal"
            data-action="click->binder#hideHelpFromBackdrop"
-           class="fixed inset-0 bg-[rgba(0,0,0,0.85)] z-[10000] items-center justify-center p-5" style="display:none;">
+           class="fixed inset-0 bg-black/85 z-[10000] items-center justify-center p-5" style="display:none;">
         <div class="bg-umber-900 border border-umber-800 rounded-lg max-w-[600px] w-full max-h-[90vh] overflow-y-auto">
           <div class="flex justify-between items-center py-4 px-5 border-b border-b-umber-800">
             <h3 class="m-0 text-umber-50 text-[18px]">Binder View Help</h3>
@@ -691,7 +691,7 @@
           <div class="p-5">
             <!-- Keyboard Shortcuts -->
             <div class="mb-6">
-              <h4 class="text-[#4cf] text-[14px] mt-0 mr-0 mb-3 ml-0">Keyboard Shortcuts</h4>
+              <h4 class="text-accent-bright text-[14px] mt-0 mr-0 mb-3 ml-0">Keyboard Shortcuts</h4>
               <div class="grid [grid-template-columns:auto_1fr] [gap:8px_16px] text-[13px]">
                 <kbd class="bg-umber-800 py-1 px-2 rounded-[3px] text-umber-50 [font-family:monospace]">&larr;</kbd>
                 <span class="text-umber-200">Previous spread (page pair)</span>
@@ -702,7 +702,7 @@
 
             <!-- Card Controls -->
             <div class="mb-6">
-              <h4 class="text-[#4cf] text-[14px] mt-0 mr-0 mb-3 ml-0">Card Controls</h4>
+              <h4 class="text-accent-bright text-[14px] mt-0 mr-0 mb-3 ml-0">Card Controls</h4>
               <div class="text-[13px] text-umber-200 leading-[1.8]">
                 <div class="flex items-center gap-2 mb-2">
                   <span class="bg-umber-800 py-0.5 px-1.5 rounded-[3px] text-[11px]">&#9881;</span>
@@ -713,19 +713,19 @@
                   <span><strong>Flip button</strong> - For double-faced cards, flip between front and back</span>
                 </div>
                 <div class="flex items-center gap-2 mb-2">
-                  <span class="bg-[#28a745] py-0.5 px-1.5 rounded-[3px] text-[11px] text-white">&#x2193;</span>
+                  <span class="bg-moss-600 py-0.5 px-1.5 rounded-[3px] text-[11px] text-umber-50">&#x2193;</span>
                   <span><strong>Download button</strong> - Download missing card image from Scryfall</span>
                 </div>
                 <div class="flex items-center gap-2 mb-2">
-                  <span class="bg-[#d4a017] py-0.5 px-1.5 rounded-[3px] text-[10px] font-bold text-umber-900">NEW</span>
+                  <span class="bg-accent py-0.5 px-1.5 rounded-[3px] text-[10px] font-bold text-umber-950">NEW</span>
                   <span><strong>Placement badge</strong> - Click to mark card as placed in your physical binder</span>
                 </div>
                 <div class="flex items-center gap-2 mb-2">
-                  <span class="bg-[#1a3a1a] py-0.5 px-1.5 rounded-[3px] text-[11px] text-[#4f8]">x2</span>
+                  <span class="bg-wax-600 py-0.5 px-1.5 rounded-[3px] text-[11px] text-wax-100">x2</span>
                   <span><strong>Quantity badge</strong> - Shows how many regular copies you own</span>
                 </div>
                 <div class="flex items-center gap-2">
-                  <span class="[background:linear-gradient(135deg,_#2a2a3a_0%,_#1a1a2a_100%)] py-0.5 px-1.5 rounded-[3px] text-[11px] text-[#c9f]">x1</span>
+                  <span class="bg-accent py-0.5 px-1.5 rounded-[3px] text-[11px] text-umber-950">x1</span>
                   <span><strong>Foil badge</strong> - Shows how many foil copies you own</span>
                 </div>
               </div>
@@ -733,20 +733,20 @@
 
             <!-- Page Indicators -->
             <div class="mb-6">
-              <h4 class="text-[#4cf] text-[14px] mt-0 mr-0 mb-3 ml-0">Page Navigation</h4>
+              <h4 class="text-accent-bright text-[14px] mt-0 mr-0 mb-3 ml-0">Page Navigation</h4>
               <div class="text-[13px] text-umber-200 leading-[1.8]">
                 <p class="mt-0 mr-0 mb-2 ml-0">Click any page number button to jump directly to that page.</p>
                 <div class="flex gap-3 flex-wrap">
                   <div class="flex items-center gap-1.5">
-                    <span class="bg-[#2a4a2a] border border-[#4a4] py-1 px-2 rounded-sm text-[11px] text-[#6c6]">5</span>
+                    <span class="binder-page-tab--complete py-1 px-2 rounded-sm text-[11px]">5</span>
                     <span>Complete page</span>
                   </div>
                   <div class="flex items-center gap-1.5">
-                    <span class="bg-[#4a3a1a] border border-[#c90] py-1 px-2 rounded-sm text-[11px] text-[#eb0]">12</span>
+                    <span class="binder-page-tab--partial py-1 px-2 rounded-sm text-[11px]">12</span>
                     <span>Partial page</span>
                   </div>
                   <div class="flex items-center gap-1.5">
-                    <span class="bg-umber-800 border border-umber-600 py-1 px-2 rounded-sm text-[11px] text-umber-400">23</span>
+                    <span class="binder-page-tab--empty py-1 px-2 rounded-sm text-[11px]">23</span>
                     <span>Empty page</span>
                   </div>
                 </div>
@@ -755,7 +755,7 @@
 
             <!-- Binder Settings -->
             <div class="mb-6">
-              <h4 class="text-[#4cf] text-[14px] mt-0 mr-0 mb-3 ml-0">Binder Settings</h4>
+              <h4 class="text-accent-bright text-[14px] mt-0 mr-0 mb-3 ml-0">Binder Settings</h4>
               <div class="text-[13px] text-umber-200 leading-[1.6]">
                 <p class="mt-0 mr-0 mb-2 ml-0">Click the <span class="bg-umber-800 py-0.5 px-1.5 rounded-[3px]">&#9881;</span> gear icon above the binder to access settings:</p>
                 <ul class="m-0 pl-5 text-umber-350">
@@ -769,7 +769,7 @@
 
             <!-- Card Appearance -->
             <div>
-              <h4 class="text-[#4cf] text-[14px] mt-0 mr-0 mb-3 ml-0">Card Appearance</h4>
+              <h4 class="text-accent-bright text-[14px] mt-0 mr-0 mb-3 ml-0">Card Appearance</h4>
               <div class="text-[13px] text-umber-200 leading-[1.6]">
                 <ul class="m-0 pl-5 text-umber-350">
                   <li><strong>Bright cards</strong> - Cards you own</li>

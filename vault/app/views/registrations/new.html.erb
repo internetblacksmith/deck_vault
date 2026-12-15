@@ -3,7 +3,7 @@
   <p class="text-umber-400 mb-6">Start managing your MTG collection</p>
 
   <% if @user.errors.any? %>
-    <div class="bg-[#3a1a1a] border border-[#5a2a2a] text-[#f88] p-3 rounded-sm mb-4 text-[14px]">
+    <div class="bg-wax-900 border border-wax-700 text-wax-300 p-3 rounded-sm mb-4 text-[14px]">
       <div class="font-medium mb-1"><%= pluralize(@user.errors.count, "error") %> prevented signup:</div>
       <% @user.errors.full_messages.each do |msg| %>
         <div><%= msg %></div>

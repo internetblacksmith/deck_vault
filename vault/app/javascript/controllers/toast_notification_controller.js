@@ -48,10 +48,10 @@ export default class extends Controller {
 
   getToastStyles(type) {
     const colors = {
-      success: { bg: "#1a3a1a", border: "#2a5a2a", text: "#8f8" },
-      error: { bg: "#3a1a1a", border: "#5a2a2a", text: "#f88" },
-      info: { bg: "#1a2a3a", border: "#2a4a6a", text: "#8cf" },
-      warning: { bg: "#3a3a1a", border: "#5a5a2a", text: "#ff8" }
+      success: { bg: "var(--color-moss-900)", border: "var(--color-moss-700)", text: "var(--color-moss-300)" },
+      error: { bg: "var(--color-wax-900)", border: "var(--color-wax-700)", text: "var(--color-wax-300)" },
+      info: { bg: "var(--color-umber-825)", border: "var(--color-umber-600)", text: "var(--color-umber-100)" },
+      warning: { bg: "var(--color-umber-825)", border: "var(--color-accent)", text: "var(--color-accent-bright)" }
     }
     const c = colors[type] || colors.info
 

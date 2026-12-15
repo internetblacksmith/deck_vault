@@ -92,7 +92,7 @@ export default class extends Controller {
       // Grid/Binder card - add spinner to the card
       const spinner = document.createElement("div")
       spinner.className = "absolute inset-0 flex items-center justify-center bg-black/20 rounded-lg spinner-overlay"
-      spinner.innerHTML = '<div class="animate-spin text-purple-400">⚙️</div>'
+      spinner.innerHTML = '<div class="animate-spin text-accent-bright">⚙️</div>'
       this.element.style.position = "relative"
       this.element.appendChild(spinner)
     }
@@ -116,20 +116,20 @@ export default class extends Controller {
 
   showSuccess() {
     // Remove any previous error/loading states
-    this.element.classList.remove("bg-red-500/20")
+    this.element.classList.remove("bg-wax-700!")
     // Show brief success visual feedback
-    this.element.classList.add("bg-green-500/20")
-    setTimeout(() => this.element.classList.remove("bg-green-500/20"), 1500)
+    this.element.classList.add("bg-moss-700!")
+    setTimeout(() => this.element.classList.remove("bg-moss-700!"), 1500)
     
     // Dispatch toast notification
     this.dispatchToast("Card updated successfully", "success")
   }
 
   showError(message) {
-    this.element.classList.remove("bg-green-500/20")
-    this.element.classList.add("bg-red-500/20")
+    this.element.classList.remove("bg-moss-700!")
+    this.element.classList.add("bg-wax-700!")
     console.error(message)
-    setTimeout(() => this.element.classList.remove("bg-red-500/20"), 1500)
+    setTimeout(() => this.element.classList.remove("bg-wax-700!"), 1500)
     
     // Dispatch toast notification
     this.dispatchToast(message || "Failed to update card", "error")

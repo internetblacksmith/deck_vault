@@ -4,8 +4,12 @@
    umber is the brown scale: 950 to 800 are the leather the pages sit on,
    700 and 600 are borders, 500 to 50 are text, palest at 50. The numbers
    leave room between steps. accent is the gilt of buttons and links; text on
-   an accent background is umber-950. */
-@theme {
+   an accent background is umber-950. moss says complete or saved, wax says
+   owned copies, deleting and errors: 900 and 700 are a panel and its border,
+   600 is a solid fill, 300 is text on a dark background, wax-100 is text on
+   wax. Foil is marked with the accent.
+   static: scripts use these as var(--color-...), which the build cannot see. */
+@theme static {
   --color-umber-950: #1b100a;
   --color-umber-925: #1f130c;
   --color-umber-900: #24160d;
@@ -24,6 +28,15 @@
   --color-umber-50: #f5e3ae;
   --color-accent: #c9a24a;
   --color-accent-bright: #e3c476;
+  --color-moss-900: #1f2a17;
+  --color-moss-700: #3a5230;
+  --color-moss-600: #4c6b3a;
+  --color-moss-300: #a9cb8c;
+  --color-wax-900: #2e1210;
+  --color-wax-700: #5c1a1a;
+  --color-wax-600: #7a1f1f;
+  --color-wax-300: #e59b86;
+  --color-wax-100: #f8dcc8;
 }
 
 /*

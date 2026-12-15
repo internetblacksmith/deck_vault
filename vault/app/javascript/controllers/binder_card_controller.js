@@ -145,14 +145,14 @@ export default class extends Controller {
       
       if (qty > 0) {
         const normalBadge = document.createElement("div")
-        normalBadge.style.cssText = "background:#1a3a1a;color:#4f8;padding:1px 5px;border-radius:3px;font-size:10px;font-weight:600;border:1px solid #2a4a2a;"
+        normalBadge.className = "bg-wax-600 text-wax-100 py-px px-[5px] rounded-[3px] text-[10px] font-semibold border border-wax-700"
         normalBadge.textContent = `x${qty}`
         this.badgesTarget.appendChild(normalBadge)
       }
       
       if (foilQty > 0) {
         const foilBadge = document.createElement("div")
-        foilBadge.style.cssText = "background:linear-gradient(135deg, #2a2a3a 0%, #1a1a2a 100%);color:#c9f;padding:1px 5px;border-radius:3px;font-size:10px;font-weight:600;border:1px solid #3a3a4a;"
+        foilBadge.className = "bg-accent text-umber-950 py-px px-[5px] rounded-[3px] text-[10px] font-semibold border border-umber-600"
         foilBadge.textContent = `x${foilQty}`
         this.badgesTarget.appendChild(foilBadge)
       }
@@ -164,7 +164,7 @@ export default class extends Controller {
     if (this.hasEditorTarget) {
       const el = this.editorTarget
       el.style.transition = "box-shadow 0.3s ease-in-out"
-      el.style.boxShadow = "inset 0 0 20px rgba(68, 255, 136, 0.4)"
+      el.style.boxShadow = "inset 0 0 20px var(--color-moss-300)"
       
       setTimeout(() => {
         el.style.boxShadow = "none"
@@ -181,7 +181,7 @@ export default class extends Controller {
     if (this.hasEditorTarget) {
       const el = this.editorTarget
       el.style.transition = "box-shadow 0.3s ease-in-out"
-      el.style.boxShadow = "inset 0 0 20px rgba(255, 68, 68, 0.4)"
+      el.style.boxShadow = "inset 0 0 20px var(--color-wax-300)"
       
       setTimeout(() => {
         el.style.boxShadow = "none"
@@ -205,8 +205,8 @@ export default class extends Controller {
 
     // Visual feedback - show loading state with orange glow
     button.innerHTML = "&#8635;"
-    button.style.background = "#ffc107"
-    button.style.borderColor = "#e0a800"
+    button.style.background = "var(--color-accent-bright)"
+    button.style.borderColor = "var(--color-accent)"
     button.disabled = true
     this.showDownloadingState()
 
@@ -305,7 +305,7 @@ export default class extends Controller {
     if (this.hasFrontTarget) {
       const el = this.frontTarget
       el.style.transition = "box-shadow 0.3s ease-in-out"
-      el.style.boxShadow = "0 0 15px rgba(255, 193, 7, 0.8)"
+      el.style.boxShadow = "0 0 15px var(--color-accent-bright)"
       el.classList.add("downloading")
     }
   }
@@ -323,7 +323,7 @@ export default class extends Controller {
     if (this.hasFrontTarget) {
       const el = this.frontTarget
       el.style.transition = "box-shadow 0.3s ease-in-out"
-      el.style.boxShadow = "0 0 20px rgba(68, 255, 136, 0.6)"
+      el.style.boxShadow = "0 0 20px var(--color-moss-300)"
 
       setTimeout(() => {
         el.style.boxShadow = "none"
@@ -340,7 +340,7 @@ export default class extends Controller {
     if (this.hasFrontTarget) {
       const el = this.frontTarget
       el.style.transition = "box-shadow 0.3s ease-in-out"
-      el.style.boxShadow = "0 0 20px rgba(255, 68, 68, 0.6)"
+      el.style.boxShadow = "0 0 20px var(--color-wax-300)"
 
       setTimeout(() => {
         el.style.boxShadow = "none"
@@ -416,7 +416,7 @@ export default class extends Controller {
     if (this.hasNewBadgeTarget) {
       const el = this.newBadgeTarget
       const originalBg = el.style.background
-      el.style.background = "#c44"
+      el.style.background = "var(--color-wax-600)"
       setTimeout(() => {
         el.style.background = originalBg
       }, 600)
