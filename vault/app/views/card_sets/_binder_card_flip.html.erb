@@ -20,7 +20,7 @@
 %>
 <div data-controller="binder-card"
      id="<%= card_uid %>"
-     class="<%= 'binder-card--unowned' unless is_owned %> flex flex-col gap-1"
+     class="binder-card <%= 'binder-card--unowned' unless is_owned %>"
      data-card-id="<%= card.id %>"
      data-binder-card-card-set-id-value="<%= card_set.id %>"
      data-binder-card-is-dfc-value="<%= is_dfc %>"
@@ -30,88 +30,77 @@
      data-card-name="<%= card.name.downcase %>"
      data-card-number="<%= card.collector_number.downcase %>"
      data-card-type="<%= card.type_line&.downcase %>">
-  
-   <!-- Control Bar (above card) -->
-   <div class="flex justify-between items-center py-0 px-0.5">
-     <!-- Left: Download button (if missing image) + Flip button (DFC only) + Quantity badges -->
-     <div class="flex items-center gap-1">
-       <% if card.image_path.blank? %>
-         <button data-action="click->binder-card#downloadImage"
-                 data-binder-card-target="downloadButton"
-                 class="w-5.5 h-5.5 rounded-[3px] bg-moss-600 hover:bg-moss-700 border border-moss-700 text-umber-50 text-[12px] cursor-pointer flex items-center justify-center [transition:background_0.2s]"
-                 title="Download missing image">
-           &#x2193;
-         </button>
-       <% end %>
-       <% if is_dfc %>
-         <button data-action="click->binder-card#flipCard"
-                 data-binder-card-target="flipButton"
-                 class="w-5.5 h-5.5 rounded-[3px] bg-umber-800 data-[showing=back]:bg-accent hover:bg-umber-700 data-[showing=back]:hover:bg-accent-bright border border-umber-700 text-umber-50 data-[showing=back]:text-umber-950 text-[12px] cursor-pointer flex items-center justify-center [transition:background_0.2s]"
-                 title="Flip card (double-faced)"
-                 data-showing="front">
-           &#8644;
-         </button>
-       <% end %>
-       <% if needs_placement %>
-         <button data-action="click->binder-card#markPlaced"
-                 data-binder-card-target="newBadge"
-                 class="py-px px-1.5 rounded-[3px] bg-accent hover:bg-accent-bright hover:scale-105 text-umber-950 text-[9px] font-bold border border-umber-600 cursor-pointer [transition:all_0.2s]"
-                 title="Click to mark as placed in binder">
-           NEW
-         </button>
-       <% end %>
-      <% if is_owned %>
-        <div class="quantity-badges flex gap-[3px]" data-binder-card-target="badges">
-          <% if quantity > 0 %>
-            <div data-binder-card-target="normalBadge" class="bg-wax-600 text-wax-100 py-px px-[5px] rounded-[3px] text-[10px] font-semibold border border-wax-700">
-              x<%= quantity %>
-            </div>
-          <% end %>
-          <% if foil_quantity > 0 %>
-            <div data-binder-card-target="foilBadge" class="bg-accent text-umber-950 py-px px-[5px] rounded-[3px] text-[10px] font-semibold border border-umber-600">
-              x<%= foil_quantity %>
-            </div>
-          <% end %>
-        </div>
-      <% else %>
-        <div class="quantity-badges flex gap-[3px]" data-binder-card-target="badges"></div>
-      <% end %>
-    </div>
-    
-    <!-- Right: Edit button -->
+  <!-- Buttons above the card -->
+  <div class="binder-card-bar">
     <button data-action="click->binder-card#toggleEditor"
             data-binder-card-target="editButton"
-            class="w-5.5 h-5.5 rounded-[3px] bg-umber-800 hover:bg-umber-700 border border-umber-700 text-umber-50 text-[11px] cursor-pointer flex items-center justify-center [transition:background_0.2s]"
+            class="binder-card-button"
             title="Edit quantities">
       &#9881;
     </button>
+    <% if is_dfc %>
+      <button data-action="click->binder-card#flipCard"
+              data-binder-card-target="flipButton"
+              class="binder-card-button"
+              title="Flip card (double-faced)"
+              data-showing="front">
+        &#8644;
+      </button>
+    <% end %>
+    <% if card.image_path.blank? %>
+      <button data-action="click->binder-card#downloadImage"
+              data-binder-card-target="downloadButton"
+              class="binder-card-button binder-card-button--download"
+              title="Download missing image">
+        &#x2193;
+      </button>
+    <% end %>
+    <% if needs_placement %>
+      <button data-action="click->binder-card#markPlaced"
+              data-binder-card-target="newBadge"
+              class="binder-card-new"
+              title="Click to mark as placed in binder">
+        NEW
+      </button>
+    <% end %>
   </div>
 
-  <!-- Card Container -->
-  <div data-binder-card-target="card" class="relative aspect-[5/7]">
-    
-    <!-- Card Image -->
-    <div data-binder-card-target="front"
-         class="binder-card-front absolute inset-0 rounded-sm overflow-hidden bg-umber-850">
+  <!-- The card in its pocket -->
+  <div data-binder-card-target="card" class="binder-card-slot">
+
+    <div data-binder-card-target="front" class="binder-card-front">
       <img data-controller="image-fallback"
            data-action="error->image-fallback#show"
            data-binder-card-target="cardImage"
-           src="<%= card.image_path.present? ? "/#{card.image_path}" : '/card_placeholder.webp' %>" 
-           alt="<%= card.name %>" 
-           class="binder-card-img w-full h-full object-cover">
+           src="<%= card.image_path.present? ? "/#{card.image_path}" : '/card_placeholder.webp' %>"
+           alt="<%= card.name %>"
+           class="binder-card-img">
     </div>
-    
+
+    <!-- Shown while the card is not owned -->
+    <div class="binder-card-wanted font-display">Wanted, No. <%= card.collector_number %></div>
+
+    <!-- Copies owned, as seals pressed on the corner: foil in gilt, regular in wax -->
+    <div class="quantity-badges binder-card-seals" data-binder-card-target="badges">
+      <% if foil_quantity > 0 %>
+        <div data-binder-card-target="foilBadge" class="binder-seal binder-seal--foil" title="Foil copies">&times;<%= foil_quantity %></div>
+      <% end %>
+      <% if quantity > 0 %>
+        <div data-binder-card-target="normalBadge" class="binder-seal" title="Regular copies">&times;<%= quantity %></div>
+      <% end %>
+    </div>
+
     <!-- Card number & position badges (on card) -->
-    <div class="absolute bottom-1 left-1 bg-umber-950/90 text-umber-50 py-[3px] px-[7px] rounded-[3px] text-[10px] font-medium">
+    <div class="binder-card-chip binder-card-chip--number">
       <%= formatted_collector_number(card.collector_number, card_set.code) %>
     </div>
-    <div class="absolute bottom-1 right-1 bg-umber-950/75 text-umber-350 py-[3px] px-1.5 rounded-[3px] text-[9px]">
+    <div class="binder-card-chip binder-card-chip--position">
       #<%= position %>
     </div>
     
     <!-- Editor Overlay (shown/hidden, not flipped) -->
     <div data-binder-card-target="editor"
-         class="absolute inset-0 rounded-sm bg-umber-900/95 p-2.5 flex-col justify-center" style="display:none;">
+         class="absolute inset-0 z-10 rounded-[7px] bg-umber-900/95 p-2.5 flex-col justify-center" style="display:none;">
       
       <!-- Close Button -->
       <button data-action="click->binder-card#toggleEditor"

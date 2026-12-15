@@ -127,36 +127,25 @@ export default class extends Controller {
     const foilQty = parseInt(foilQuantity) || 0
     const isOwned = qty > 0 || foilQty > 0
 
-    // Update card appearance (opacity/grayscale)
-    const frontEl = this.frontTarget
-    const img = frontEl.querySelector("img")
-    
-    if (isOwned) {
-      frontEl.style.opacity = "1"
-      if (img) img.style.filter = "none"
-    } else {
-      frontEl.style.opacity = "0.5"
-      if (img) img.style.filter = "grayscale(100%)"
-    }
+    // The stylesheet fades a card that is not owned and marks it as wanted
+    this.element.classList.toggle("binder-card--unowned", !isOwned)
 
-    // Update quantity badges in the control bar
+    // Update the seals on the card's corner: foil first, as in the view
     if (this.hasBadgesTarget) {
       this.badgesTarget.innerHTML = ""
-      
-      if (qty > 0) {
-        const normalBadge = document.createElement("div")
-        normalBadge.className = "bg-wax-600 text-wax-100 py-px px-[5px] rounded-[3px] text-[10px] font-semibold border border-wax-700"
-        normalBadge.textContent = `x${qty}`
-        this.badgesTarget.appendChild(normalBadge)
-      }
-      
-      if (foilQty > 0) {
-        const foilBadge = document.createElement("div")
-        foilBadge.className = "bg-accent text-umber-950 py-px px-[5px] rounded-[3px] text-[10px] font-semibold border border-umber-600"
-        foilBadge.textContent = `x${foilQty}`
-        this.badgesTarget.appendChild(foilBadge)
-      }
+      this.addSeal(foilQty, "binder-seal binder-seal--foil", "Foil copies")
+      this.addSeal(qty, "binder-seal", "Regular copies")
     }
+  }
+
+  addSeal(copies, className, title) {
+    if (copies <= 0) return
+
+    const seal = document.createElement("div")
+    seal.className = className
+    seal.title = title
+    seal.textContent = `×${copies}`
+    this.badgesTarget.appendChild(seal)
   }
 
   showSaveSuccess() {
@@ -167,7 +156,7 @@ export default class extends Controller {
       el.style.boxShadow = "inset 0 0 20px var(--color-moss-300)"
       
       setTimeout(() => {
-        el.style.boxShadow = "none"
+        el.style.boxShadow = ""
       }, 600)
       
       setTimeout(() => {
@@ -184,7 +173,7 @@ export default class extends Controller {
       el.style.boxShadow = "inset 0 0 20px var(--color-wax-300)"
       
       setTimeout(() => {
-        el.style.boxShadow = "none"
+        el.style.boxShadow = ""
       }, 800)
       
       setTimeout(() => {
@@ -313,7 +302,7 @@ export default class extends Controller {
   clearDownloadingState() {
     if (this.hasFrontTarget) {
       const el = this.frontTarget
-      el.style.boxShadow = "none"
+      el.style.boxShadow = ""
       el.classList.remove("downloading")
     }
   }
@@ -326,7 +315,7 @@ export default class extends Controller {
       el.style.boxShadow = "0 0 20px var(--color-moss-300)"
 
       setTimeout(() => {
-        el.style.boxShadow = "none"
+        el.style.boxShadow = ""
       }, 600)
 
       setTimeout(() => {
@@ -343,7 +332,7 @@ export default class extends Controller {
       el.style.boxShadow = "0 0 20px var(--color-wax-300)"
 
       setTimeout(() => {
-        el.style.boxShadow = "none"
+        el.style.boxShadow = ""
       }, 800)
 
       setTimeout(() => {

@@ -1,27 +1,19 @@
-<%# One page of the binder: its cards, empty slots and how much of it is owned.
+<%# One page of the binder: its cards, empty pockets and how much of it is owned.
     Locals: page (a BinderLayout page), layout, card_set, include_subsets, align (:left or :right) %>
 <% progress = page[:progress] %>
-<div class="flex-1 bg-umber-900 rounded-md p-4 min-h-[400px] flex flex-col">
-  <div class="text-umber-500 text-[12px] mb-3 <%= align == :left ? 'text-left' : 'text-right' %>">
-    Page <%= page[:page_num] %><%= " (Binder #{page[:binder]})" if layout.total_binders > 1 %>
+<div class="binder-page binder-page--<%= align %>">
+  <div class="binder-page-head">
+    <span class="binder-page-number font-display">Page <%= page[:page_num] %><%= " (Binder #{page[:binder]})" if layout.total_binders > 1 %></span>
+    <span class="binder-page-owned binder-page-owned--<%= progress.status %>">
+      <%= progress.complete? ? "✓ Complete" : "#{progress.owned} of #{progress.total} owned" %>
+    </span>
   </div>
-  <div class="grid gap-2 flex-1" style="grid-template-columns:repeat(<%= layout.columns %>,1fr);">
+  <div class="binder-page-grid" style="grid-template-columns:repeat(<%= layout.columns %>,minmax(0,1fr));">
     <% page[:cards].each_with_index do |card, card_index| %>
       <%= render "card_sets/binder_card_flip", card: card, card_set: (include_subsets ? card.card_set : card_set), position: card_index + 1 %>
     <% end %>
     <% (layout.cards_per_page - page[:cards].count).times do %>
-      <div class="aspect-[5/7] bg-umber-950 rounded-sm border border-dashed border-umber-800"></div>
+      <div class="binder-pocket-empty"></div>
     <% end %>
-  </div>
-  <div class="binder-progress--<%= progress.status %> mt-3 pt-2 border-t border-t-umber-800">
-    <div class="flex justify-between items-center mb-1">
-      <span class="binder-progress-label text-[11px] font-semibold">
-        <%= progress.complete? ? "✓ Complete" : "#{progress.owned}/#{progress.total} owned" %>
-      </span>
-      <span class="text-umber-400 text-[11px]"><%= progress.percent %>%</span>
-    </div>
-    <div class="h-1 bg-umber-800 rounded-xs overflow-hidden">
-      <div class="binder-progress-fill h-full rounded-xs [transition:width_0.3s]" style="width:<%= progress.percent %>%;"></div>
-    </div>
   </div>
 </div>
