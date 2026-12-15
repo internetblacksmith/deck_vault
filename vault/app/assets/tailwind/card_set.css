@@ -1,0 +1,108 @@
+/* The page of one set (card_sets/show): its heading and toolbar */
+.set-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 40px;
+  margin-bottom: 24px;
+}
+
+.set-head-title {
+  flex: 1 1 360px;
+  min-width: 0;
+}
+
+.set-head-back {
+  display: inline-block;
+  padding: 6px 0;
+  color: var(--color-umber-300);
+  text-decoration: none;
+}
+
+.set-head-volume {
+  margin: 6px 0 0;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 20px;
+  color: var(--color-umber-300);
+}
+
+.set-head-name {
+  margin: 2px 0 0;
+  font-size: 60px;
+  line-height: 1;
+  color: var(--color-umber-50);
+}
+
+.set-head-side {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+/* A round seal of red wax with a figure pressed into it */
+.wax-seal {
+  flex: none;
+  width: 76px;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--color-wax-500), var(--color-wax-600) 70%);
+  box-shadow: 0 3px 0 var(--color-wax-800), inset 0 0 0 4px rgb(255 255 255 / 0.08);
+  color: var(--color-wax-100);
+  font-weight: 700;
+  font-size: 24px;
+}
+
+/* A button that does not ask for attention: an outline on the leather */
+.quiet-button {
+  min-height: 44px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid var(--color-umber-600);
+  border-radius: 4px;
+  color: var(--color-umber-100);
+  cursor: pointer;
+}
+
+.quiet-button:hover {
+  border-color: var(--color-accent);
+  color: var(--color-umber-50);
+}
+
+/* Table, grid or binder: three joined options, the current one in gilt */
+.view-switch {
+  display: flex;
+  border: 1px solid var(--color-umber-600);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.view-switch-option {
+  min-height: 44px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  color: var(--color-umber-300);
+  text-decoration: none;
+}
+
+.view-switch-option + .view-switch-option { border-left: 1px solid var(--color-umber-600); }
+.view-switch-option:hover { color: var(--color-umber-50); }
+
+.view-switch-option[aria-current="page"] {
+  background: var(--color-accent);
+  color: var(--color-umber-950);
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .set-head-name { font-size: 42px; }
+  .wax-seal { width: 64px; height: 64px; font-size: 20px; }
+}

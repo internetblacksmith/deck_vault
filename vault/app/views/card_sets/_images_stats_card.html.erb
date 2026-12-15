@@ -8,7 +8,7 @@
 <% if as_td %>
   <!-- Table cell mode for stats table -->
   <td class="bg-umber-900 py-3 px-4 text-center">
-    <div class="text-[18px] font-semibold text-umber-50"><%= progress.downloaded %>/<%= progress.total %></div>
+    <div class="font-display text-[24px] font-bold leading-[1.1] text-umber-50"><%= progress.downloaded %>/<%= progress.total %></div>
     <% if progress.downloading? %>
       <div class="bg-umber-800 h-[3px] rounded-xs overflow-hidden my-1 mx-0">
         <div class="h-full [transition:width_0.3s]" style="background:<%= pct_color %>;width:<%= progress.percent %>%;"></div>
@@ -29,7 +29,7 @@
 <% elsif compact %>
   <!-- Compact mode for grid layout -->
   <div class="bg-umber-900 py-3 px-4 text-center">
-    <div class="text-[18px] font-semibold text-umber-50"><%= progress.downloaded %>/<%= progress.total %></div>
+    <div class="font-display text-[24px] font-bold leading-[1.1] text-umber-50"><%= progress.downloaded %>/<%= progress.total %></div>
     <% if progress.downloading? %>
       <div class="bg-umber-800 h-[3px] rounded-xs overflow-hidden my-1 mx-0">
         <div class="h-full [transition:width_0.3s]" style="background:<%= pct_color %>;width:<%= progress.percent %>%;"></div>
@@ -51,7 +51,7 @@
   <!-- Standard mode for standalone card -->
   <div class="bg-umber-900 p-4 rounded-md">
     <div class="text-umber-400 text-[13px]">Images</div>
-    <div class="text-[24px] font-semibold text-umber-50">
+    <div class="font-display text-[32px] font-bold leading-[1.1] text-umber-50">
       <%= progress.downloaded %>/<%= progress.total %>
     </div>
     <% if progress.downloading? %>
