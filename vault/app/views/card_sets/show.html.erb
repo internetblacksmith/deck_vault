@@ -1,30 +1,30 @@
 <%= turbo_stream_from "card_set_#{@card_set.id}_progress" %>
 
 <div>
-  <!-- Header -->
-  <div class="mb-6">
-    <div class="flex justify-between items-start">
-      <div>
-        <a href="<%= card_sets_path %>" class="text-umber-400 text-[14px] no-underline">&larr; Back to Sets</a>
-        <h1 class="text-[28px] font-semibold text-umber-50 mt-2"><%= @card_set.name %></h1>
-        <div class="text-umber-500 mt-1">
-          <%= @card_set.code.upcase %>
-          <% if @card_set.released_at %>
-            &middot; <%= @card_set.released_at.strftime("%B %Y") %>
-          <% end %>
-        </div>
-      </div>
-      
-      <!-- Refresh Button -->
-      <%= button_to card_set_refresh_path(@card_set), 
+  <%
+    shown_stats = @include_subsets ? @combined_stats : @main_stats
+    percent_owned = owned_percent(shown_stats.owned, shown_stats.total)
+  %>
+  <header class="set-head">
+    <div class="set-head-title">
+      <a href="<%= card_sets_path %>" class="set-head-back">&larr; Back to Sets</a>
+      <p class="set-head-volume font-display">
+        Volume <%= @card_set.code.upcase %><% if @card_set.released_at %>, released <%= @card_set.released_at.strftime("%B %Y") %><% end %>
+      </p>
+      <h1 class="set-head-name"><%= @card_set.name %></h1>
+    </div>
+
+    <div class="set-head-side">
+      <%= button_to card_set_refresh_path(@card_set),
           method: :post,
-          class: "bg-umber-800 text-umber-200 border-none py-2 px-3.5 rounded-sm cursor-pointer text-[13px] flex items-center gap-1.5",
+          class: "quiet-button",
           title: "Refresh cards from Scryfall (adds new cards without losing collection data)",
           data: { turbo_confirm: "Refresh cards from Scryfall? This will add any new cards and update existing card data. Your collection quantities will be preserved." } do %>
-        <span class="text-[16px]">&#8635;</span> Refresh
+        <span aria-hidden="true">&#8635;</span> Refresh
       <% end %>
+      <div class="wax-seal font-display" role="img" aria-label="<%= percent_owned %> percent owned"><%= percent_owned %>%</div>
     </div>
-  </div>
+  </header>
 
   <!-- Stats -->
   <% if @child_sets.any? %>
@@ -36,16 +36,16 @@
           <tr>
             <th class="bg-umber-825 py-3 px-4 text-left rounded-tl-md"></th>
             <th class="bg-umber-825 py-3 px-4 text-center">
-              <div class="text-umber-400 text-[12px] uppercase tracking-[0.5px]">Total</div>
+              <div class="text-umber-300 text-[13px]">Total</div>
             </th>
             <th class="bg-umber-825 py-3 px-4 text-center">
-              <div class="text-umber-400 text-[12px] uppercase tracking-[0.5px]">Normal</div>
+              <div class="text-umber-300 text-[13px]">Normal</div>
             </th>
             <th class="bg-umber-825 py-3 px-4 text-center">
-              <div class="text-accent-bright text-[12px] uppercase tracking-[0.5px]">Foil</div>
+              <div class="text-accent-bright text-[13px]">Foil</div>
             </th>
             <th class="bg-umber-825 py-3 px-4 text-center rounded-tr-md">
-              <div class="text-umber-400 text-[12px] uppercase tracking-[0.5px]">Images</div>
+              <div class="text-umber-300 text-[13px]">Images</div>
             </th>
           </tr>
         </thead>
@@ -56,15 +56,15 @@
               <div class="text-umber-50 text-[13px] font-medium">Main Set</div>
             </td>
             <td class="bg-umber-900 py-3 px-4 text-center">
-              <div class="text-[18px] font-semibold text-umber-50"><%= @main_stats.owned %>/<%= @main_stats.total %></div>
+              <div class="font-display text-[24px] font-bold leading-[1.1] text-umber-50"><%= @main_stats.owned %>/<%= @main_stats.total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@main_stats.completion) %>;"><%= @main_stats.completion %>%</div>
             </td>
             <td class="bg-umber-900 py-3 px-4 text-center">
-              <div class="text-[18px] font-semibold text-umber-50"><%= @main_stats.normal_owned %>/<%= @main_stats.normal_total %></div>
+              <div class="font-display text-[24px] font-bold leading-[1.1] text-umber-50"><%= @main_stats.normal_owned %>/<%= @main_stats.normal_total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@main_stats.normal_completion) %>;"><%= @main_stats.normal_completion %>%</div>
             </td>
             <td class="bg-umber-900 py-3 px-4 text-center">
-              <div class="text-[18px] font-semibold text-umber-50"><%= @main_stats.foil_owned %>/<%= @main_stats.foil_total %></div>
+              <div class="font-display text-[24px] font-bold leading-[1.1] text-umber-50"><%= @main_stats.foil_owned %>/<%= @main_stats.foil_total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@main_stats.foil_completion) %>;"><%= @main_stats.foil_completion %>%</div>
             </td>
             <%= turbo_frame_tag "progress-#{@card_set.id}" do %>
@@ -82,19 +82,19 @@
               </button>
             </td>
             <td class="bg-umber-900 py-3 px-4 text-center">
-              <div class="text-[18px] font-semibold text-umber-50"><%= @related_stats.owned %>/<%= @related_stats.total %></div>
+              <div class="font-display text-[24px] font-bold leading-[1.1] text-umber-50"><%= @related_stats.owned %>/<%= @related_stats.total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@related_stats.completion) %>;"><%= @related_stats.completion %>%</div>
             </td>
             <td class="bg-umber-900 py-3 px-4 text-center">
-              <div class="text-[18px] font-semibold text-umber-50"><%= @related_stats.normal_owned %>/<%= @related_stats.normal_total %></div>
+              <div class="font-display text-[24px] font-bold leading-[1.1] text-umber-50"><%= @related_stats.normal_owned %>/<%= @related_stats.normal_total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@related_stats.normal_completion) %>;"><%= @related_stats.normal_completion %>%</div>
             </td>
             <td class="bg-umber-900 py-3 px-4 text-center">
-              <div class="text-[18px] font-semibold text-umber-50"><%= @related_stats.foil_owned %>/<%= @related_stats.foil_total %></div>
+              <div class="font-display text-[24px] font-bold leading-[1.1] text-umber-50"><%= @related_stats.foil_owned %>/<%= @related_stats.foil_total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@related_stats.foil_completion) %>;"><%= @related_stats.foil_completion %>%</div>
             </td>
             <td class="bg-umber-900 py-3 px-4 text-center">
-              <div class="text-[18px] font-semibold text-umber-50"><%= @related_stats.images_downloaded %>/<%= @related_stats.total %></div>
+              <div class="font-display text-[24px] font-bold leading-[1.1] text-umber-50"><%= @related_stats.images_downloaded %>/<%= @related_stats.total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@related_stats.images_completion) %>;"><%= @related_stats.images_completion %>%</div>
             </td>
           </tr>
@@ -109,19 +109,19 @@
                 </a>
               </td>
               <td class="bg-umber-925 py-2.5 px-4 text-center">
-                <div class="text-[16px] font-semibold text-umber-50"><%= stats.owned %>/<%= stats.total %></div>
+                <div class="font-display text-[20px] font-bold leading-[1.1] text-umber-50"><%= stats.owned %>/<%= stats.total %></div>
                 <div class="text-[11px]" style="color:<%= percentage_color(stats.completion) %>;"><%= stats.completion %>%</div>
               </td>
               <td class="bg-umber-925 py-2.5 px-4 text-center">
-                <div class="text-[16px] font-semibold text-umber-50"><%= stats.normal_owned %>/<%= stats.normal_total %></div>
+                <div class="font-display text-[20px] font-bold leading-[1.1] text-umber-50"><%= stats.normal_owned %>/<%= stats.normal_total %></div>
                 <div class="text-[11px]" style="color:<%= percentage_color(stats.normal_completion) %>;"><%= stats.normal_completion %>%</div>
               </td>
               <td class="bg-umber-925 py-2.5 px-4 text-center">
-                <div class="text-[16px] font-semibold text-umber-50"><%= stats.foil_owned %>/<%= stats.foil_total %></div>
+                <div class="font-display text-[20px] font-bold leading-[1.1] text-umber-50"><%= stats.foil_owned %>/<%= stats.foil_total %></div>
                 <div class="text-[11px]" style="color:<%= percentage_color(stats.foil_completion) %>;"><%= stats.foil_completion %>%</div>
               </td>
               <td class="bg-umber-925 py-2.5 px-4 text-center">
-                <div class="text-[16px] font-semibold text-umber-50"><%= stats.images_downloaded %>/<%= stats.total %></div>
+                <div class="font-display text-[20px] font-bold leading-[1.1] text-umber-50"><%= stats.images_downloaded %>/<%= stats.total %></div>
                 <div class="text-[11px]" style="color:<%= percentage_color(stats.images_completion) %>;"><%= stats.images_completion %>%</div>
               </td>
             </tr>
@@ -133,19 +133,19 @@
               <div class="text-umber-50 text-[13px] font-medium">Combined<%= ' *' if @include_subsets %></div>
             </td>
             <td class="py-3 px-4 text-center <%= @include_subsets ? 'bg-moss-900' : 'bg-umber-900' %>">
-              <div class="text-[18px] font-semibold text-umber-50"><%= @combined_stats.owned %>/<%= @combined_stats.total %></div>
+              <div class="font-display text-[24px] font-bold leading-[1.1] text-umber-50"><%= @combined_stats.owned %>/<%= @combined_stats.total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@combined_stats.completion) %>;"><%= @combined_stats.completion %>%</div>
             </td>
             <td class="py-3 px-4 text-center <%= @include_subsets ? 'bg-moss-900' : 'bg-umber-900' %>">
-              <div class="text-[18px] font-semibold text-umber-50"><%= @combined_stats.normal_owned %>/<%= @combined_stats.normal_total %></div>
+              <div class="font-display text-[24px] font-bold leading-[1.1] text-umber-50"><%= @combined_stats.normal_owned %>/<%= @combined_stats.normal_total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@combined_stats.normal_completion) %>;"><%= @combined_stats.normal_completion %>%</div>
             </td>
             <td class="py-3 px-4 text-center <%= @include_subsets ? 'bg-moss-900' : 'bg-umber-900' %>">
-              <div class="text-[18px] font-semibold text-umber-50"><%= @combined_stats.foil_owned %>/<%= @combined_stats.foil_total %></div>
+              <div class="font-display text-[24px] font-bold leading-[1.1] text-umber-50"><%= @combined_stats.foil_owned %>/<%= @combined_stats.foil_total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@combined_stats.foil_completion) %>;"><%= @combined_stats.foil_completion %>%</div>
             </td>
             <td class="py-3 px-4 text-center rounded-br-md <%= @include_subsets ? 'bg-moss-900' : 'bg-umber-900' %>">
-              <div class="text-[18px] font-semibold text-umber-50"><%= @combined_stats.images_downloaded %>/<%= @combined_stats.total %></div>
+              <div class="font-display text-[24px] font-bold leading-[1.1] text-umber-50"><%= @combined_stats.images_downloaded %>/<%= @combined_stats.total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@combined_stats.images_completion) %>;"><%= @combined_stats.images_completion %>%</div>
             </td>
           </tr>
@@ -157,25 +157,25 @@
     </div>
   <% else %>
     <!-- Simple stats (no child sets) -->
-    <div class="grid grid-cols-[repeat(5,1fr)] gap-4 my-6 mx-0">
+    <div class="grid [grid-template-columns:repeat(auto-fit,minmax(150px,1fr))] gap-4 my-6 mx-0">
       <div class="bg-umber-900 p-4 rounded-md">
         <div class="text-umber-400 text-[13px]">Cards</div>
-        <div class="text-[24px] font-semibold text-umber-50"><%= @main_stats.owned %>/<%= @main_stats.total %></div>
+        <div class="font-display text-[32px] font-bold leading-[1.1] text-umber-50"><%= @main_stats.owned %>/<%= @main_stats.total %></div>
         <div class="text-[13px] mt-1" style="color:<%= percentage_color(@main_stats.completion) %>;"><%= @main_stats.completion %>%</div>
       </div>
       <div class="bg-umber-900 p-4 rounded-md">
         <div class="text-umber-400 text-[13px]">Normal</div>
-        <div class="text-[24px] font-semibold text-umber-50"><%= @main_stats.normal_owned %>/<%= @main_stats.normal_total %></div>
+        <div class="font-display text-[32px] font-bold leading-[1.1] text-umber-50"><%= @main_stats.normal_owned %>/<%= @main_stats.normal_total %></div>
         <div class="text-[13px] mt-1" style="color:<%= percentage_color(@main_stats.normal_completion) %>;"><%= @main_stats.normal_completion %>%</div>
       </div>
       <div class="bg-umber-900 p-4 rounded-md">
         <div class="text-accent-bright text-[13px]">Foil</div>
-        <div class="text-[24px] font-semibold text-umber-50"><%= @main_stats.foil_owned %>/<%= @main_stats.foil_total %></div>
+        <div class="font-display text-[32px] font-bold leading-[1.1] text-umber-50"><%= @main_stats.foil_owned %>/<%= @main_stats.foil_total %></div>
         <div class="text-[13px] mt-1" style="color:<%= percentage_color(@main_stats.foil_completion) %>;"><%= @main_stats.foil_completion %>%</div>
       </div>
       <div class="bg-umber-900 p-4 rounded-md">
         <div class="text-umber-400 text-[13px]">Unique</div>
-        <div class="text-[24px] font-semibold text-umber-50"><%= @main_stats.owned %></div>
+        <div class="font-display text-[32px] font-bold leading-[1.1] text-umber-50"><%= @main_stats.owned %></div>
         <div class="text-umber-500 text-[13px] mt-1">cards owned</div>
       </div>
       <%= turbo_frame_tag "progress-#{@card_set.id}" do %>
@@ -191,26 +191,27 @@
   <% end %>
   
   <!-- View Toggle and Sort Controls -->
-  <div class="flex justify-between items-center gap-4 mb-6">
-    <div class="flex gap-2 items-center">
+  <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+    <div class="flex flex-wrap gap-3 items-center">
       <% view_tooltips = {
            "table" => "List view with card details, quantities, and page numbers",
            "grid" => "Visual grid showing card images with hover-to-edit",
            "binder" => "Physical binder simulation with page navigation"
          } %>
-      <% ["table", "grid", "binder"].each do |view| %>
-        <a href="<%= card_set_path(@card_set, view_type: view, include_subsets: (@view_type != "binder" && @include_subsets) || nil) %>"
-           class="py-2 px-4 rounded-sm no-underline text-[14px] <%= @view_type == view ? 'bg-accent text-umber-950' : 'bg-umber-800 text-umber-200' %>"
-           title="<%= view_tooltips[view] %>">
-          <%= view.capitalize %>
-        </a>
-      <% end %>
-      
+      <div class="view-switch" role="group" aria-label="View">
+        <% ["table", "grid", "binder"].each do |view| %>
+          <%= link_to view.capitalize,
+                card_set_path(@card_set, view_type: view, include_subsets: (@view_type != "binder" && @include_subsets) || nil),
+                class: "view-switch-option", title: view_tooltips[view],
+                aria: { current: ("page" if @view_type == view) } %>
+        <% end %>
+      </div>
+
       <!-- Import CSV Button -->
-      <div class="ml-4" data-controller="csv-import">
+      <div data-controller="csv-import">
         <button data-action="click->csv-import#toggle"
                 title="Import card quantities from a CSV file (tab or comma separated)"
-                class="bg-umber-800 text-umber-200 border-none py-2 px-4 rounded-sm cursor-pointer text-[14px]">
+                class="quiet-button">
           Import CSV
         </button>
         <div data-csv-import-target="panel" class="absolute bg-umber-900 border border-umber-700 rounded-md p-4 mt-2 z-[100] min-w-[300px]" style="display:none;">
@@ -234,7 +235,7 @@
       </div>
     </div>
     
-    <div class="flex gap-3 items-center">
+    <div class="flex flex-wrap gap-3 items-center">
       <% if @view_type == "binder" %>
         <!-- Binder: Search only (other controls in settings panel) -->
         <input type="text" 

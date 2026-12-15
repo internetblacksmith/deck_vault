@@ -8,7 +8,7 @@
    an accent background is umber-950. moss says complete or saved, wax says
    owned copies, deleting and errors: 900 and 700 are a panel and its border,
    600 is a solid fill, 300 is text on a dark background, wax-100 is text on
-   wax. Foil is marked with the accent.
+   wax and wax-500 the lit side of a wax seal. Foil is marked with the accent.
    parchment is a page laid on the leather: 200 and 300 are the page and its
    shaded edge, 100 is a field on it, 400 the empty part of a bar and 500
    a ruled line. Text on parchment is ink, or ink-soft
@@ -47,6 +47,7 @@
   --color-wax-800: #3d0c0c;
   --color-wax-700: #5c1a1a;
   --color-wax-600: #7a1f1f;
+  --color-wax-500: #a83232;
   --color-wax-300: #e59b86;
   --color-wax-100: #f8dcc8;
   --color-parchment-100: #f6eedb;
@@ -68,4 +69,5 @@
 @import "./bookplate.css" layer(components);
 @import "./card_sets_index.css" layer(components);
 @import "./chat.css" layer(components);
+@import "./card_set.css" layer(components);
 @import "./binder.css" layer(components);
