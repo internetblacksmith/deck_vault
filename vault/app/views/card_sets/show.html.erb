@@ -5,9 +5,9 @@
   <div class="mb-6">
     <div class="flex justify-between items-start">
       <div>
-        <a href="<%= card_sets_path %>" class="text-ash-400 text-[14px] no-underline">&larr; Back to Sets</a>
-        <h1 class="text-[28px] font-semibold text-white mt-2"><%= @card_set.name %></h1>
-        <div class="text-ash-500 mt-1">
+        <a href="<%= card_sets_path %>" class="text-umber-400 text-[14px] no-underline">&larr; Back to Sets</a>
+        <h1 class="text-[28px] font-semibold text-umber-50 mt-2"><%= @card_set.name %></h1>
+        <div class="text-umber-500 mt-1">
           <%= @card_set.code.upcase %>
           <% if @card_set.released_at %>
             &middot; <%= @card_set.released_at.strftime("%B %Y") %>
@@ -18,7 +18,7 @@
       <!-- Refresh Button -->
       <%= button_to card_set_refresh_path(@card_set), 
           method: :post,
-          class: "bg-ash-800 text-ash-200 border-none py-2 px-3.5 rounded-sm cursor-pointer text-[13px] flex items-center gap-1.5",
+          class: "bg-umber-800 text-umber-200 border-none py-2 px-3.5 rounded-sm cursor-pointer text-[13px] flex items-center gap-1.5",
           title: "Refresh cards from Scryfall (adds new cards without losing collection data)",
           data: { turbo_confirm: "Refresh cards from Scryfall? This will add any new cards and update existing card data. Your collection quantities will be preserved." } do %>
         <span class="text-[16px]">&#8635;</span> Refresh
@@ -30,41 +30,41 @@
   <% if @child_sets.any? %>
     <!-- Stats Table with Main/Related/Combined rows and Total/Normal/Foil/Images columns -->
     <div data-controller="collapsible" class="my-6 mx-0">
-      <table class="w-full border-separate [border-spacing:2px] bg-ash-800 rounded-md">
+      <table class="w-full border-separate [border-spacing:2px] bg-umber-800 rounded-md">
         <!-- Header Row -->
         <thead>
           <tr>
-            <th class="bg-ash-825 py-3 px-4 text-left rounded-tl-md"></th>
-            <th class="bg-ash-825 py-3 px-4 text-center">
-              <div class="text-ash-400 text-[12px] uppercase tracking-[0.5px]">Total</div>
+            <th class="bg-umber-825 py-3 px-4 text-left rounded-tl-md"></th>
+            <th class="bg-umber-825 py-3 px-4 text-center">
+              <div class="text-umber-400 text-[12px] uppercase tracking-[0.5px]">Total</div>
             </th>
-            <th class="bg-ash-825 py-3 px-4 text-center">
-              <div class="text-ash-400 text-[12px] uppercase tracking-[0.5px]">Normal</div>
+            <th class="bg-umber-825 py-3 px-4 text-center">
+              <div class="text-umber-400 text-[12px] uppercase tracking-[0.5px]">Normal</div>
             </th>
             <th class="[background:linear-gradient(135deg,_#2a2a3a_0%,_#252525_100%)] py-3 px-4 text-center">
               <div class="text-[#a8f] text-[12px] uppercase tracking-[0.5px]">Foil</div>
             </th>
-            <th class="bg-ash-825 py-3 px-4 text-center rounded-tr-md">
-              <div class="text-ash-400 text-[12px] uppercase tracking-[0.5px]">Images</div>
+            <th class="bg-umber-825 py-3 px-4 text-center rounded-tr-md">
+              <div class="text-umber-400 text-[12px] uppercase tracking-[0.5px]">Images</div>
             </th>
           </tr>
         </thead>
         <tbody>
           <!-- Main Set Row -->
           <tr>
-            <td class="bg-ash-900 py-3 px-4">
-              <div class="text-white text-[13px] font-medium">Main Set</div>
+            <td class="bg-umber-900 py-3 px-4">
+              <div class="text-umber-50 text-[13px] font-medium">Main Set</div>
             </td>
-            <td class="bg-ash-900 py-3 px-4 text-center">
-              <div class="text-[18px] font-semibold text-white"><%= @main_stats.owned %>/<%= @main_stats.total %></div>
+            <td class="bg-umber-900 py-3 px-4 text-center">
+              <div class="text-[18px] font-semibold text-umber-50"><%= @main_stats.owned %>/<%= @main_stats.total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@main_stats.completion) %>;"><%= @main_stats.completion %>%</div>
             </td>
-            <td class="bg-ash-900 py-3 px-4 text-center">
-              <div class="text-[18px] font-semibold text-white"><%= @main_stats.normal_owned %>/<%= @main_stats.normal_total %></div>
+            <td class="bg-umber-900 py-3 px-4 text-center">
+              <div class="text-[18px] font-semibold text-umber-50"><%= @main_stats.normal_owned %>/<%= @main_stats.normal_total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@main_stats.normal_completion) %>;"><%= @main_stats.normal_completion %>%</div>
             </td>
             <td class="[background:linear-gradient(135deg,_#1a1a2a_0%,_#1a1a1a_100%)] py-3 px-4 text-center">
-              <div class="text-[18px] font-semibold text-white"><%= @main_stats.foil_owned %>/<%= @main_stats.foil_total %></div>
+              <div class="text-[18px] font-semibold text-umber-50"><%= @main_stats.foil_owned %>/<%= @main_stats.foil_total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@main_stats.foil_completion) %>;"><%= @main_stats.foil_completion %>%</div>
             </td>
             <%= turbo_frame_tag "progress-#{@card_set.id}" do %>
@@ -74,27 +74,27 @@
           
           <!-- Related Sets Row (Clickable to expand) -->
           <tr>
-            <td class="bg-ash-900 p-0">
+            <td class="bg-umber-900 p-0">
               <button data-action="click->collapsible#toggle" 
-                      class="bg-ash-900 py-3 px-4 border-none cursor-pointer text-left flex items-center gap-2 w-full">
-                <span data-collapsible-target="icon" class="text-ash-400 text-[12px] w-3">+</span>
-                <div class="text-white text-[13px] font-medium">Related <span class="text-ash-500 font-normal">(<%= @child_sets.count %>)</span></div>
+                      class="bg-umber-900 py-3 px-4 border-none cursor-pointer text-left flex items-center gap-2 w-full">
+                <span data-collapsible-target="icon" class="text-umber-400 text-[12px] w-3">+</span>
+                <div class="text-umber-50 text-[13px] font-medium">Related <span class="text-umber-500 font-normal">(<%= @child_sets.count %>)</span></div>
               </button>
             </td>
-            <td class="bg-ash-900 py-3 px-4 text-center">
-              <div class="text-[18px] font-semibold text-white"><%= @related_stats.owned %>/<%= @related_stats.total %></div>
+            <td class="bg-umber-900 py-3 px-4 text-center">
+              <div class="text-[18px] font-semibold text-umber-50"><%= @related_stats.owned %>/<%= @related_stats.total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@related_stats.completion) %>;"><%= @related_stats.completion %>%</div>
             </td>
-            <td class="bg-ash-900 py-3 px-4 text-center">
-              <div class="text-[18px] font-semibold text-white"><%= @related_stats.normal_owned %>/<%= @related_stats.normal_total %></div>
+            <td class="bg-umber-900 py-3 px-4 text-center">
+              <div class="text-[18px] font-semibold text-umber-50"><%= @related_stats.normal_owned %>/<%= @related_stats.normal_total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@related_stats.normal_completion) %>;"><%= @related_stats.normal_completion %>%</div>
             </td>
             <td class="[background:linear-gradient(135deg,_#1a1a2a_0%,_#1a1a1a_100%)] py-3 px-4 text-center">
-              <div class="text-[18px] font-semibold text-white"><%= @related_stats.foil_owned %>/<%= @related_stats.foil_total %></div>
+              <div class="text-[18px] font-semibold text-umber-50"><%= @related_stats.foil_owned %>/<%= @related_stats.foil_total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@related_stats.foil_completion) %>;"><%= @related_stats.foil_completion %>%</div>
             </td>
-            <td class="bg-ash-900 py-3 px-4 text-center">
-              <div class="text-[18px] font-semibold text-white"><%= @related_stats.images_downloaded %>/<%= @related_stats.total %></div>
+            <td class="bg-umber-900 py-3 px-4 text-center">
+              <div class="text-[18px] font-semibold text-umber-50"><%= @related_stats.images_downloaded %>/<%= @related_stats.total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@related_stats.images_completion) %>;"><%= @related_stats.images_completion %>%</div>
             </td>
           </tr>
@@ -102,26 +102,26 @@
           <!-- Child Sets Rows (Hidden by default) -->
           <% @child_set_stats.each do |child_set, stats| %>
             <tr data-collapsible-target="content" style="display:none;">
-              <td class="bg-ash-925 pt-2.5 pr-4 pb-2.5 pl-8">
+              <td class="bg-umber-925 pt-2.5 pr-4 pb-2.5 pl-8">
                 <a href="<%= card_set_path(child_set) %>" class="no-underline flex items-center gap-2">
-                  <div class="text-ash-200 text-[12px] font-normal"><%= child_set.name %></div>
-                  <div class="text-ash-500 text-[11px]">(<%= child_set.code.upcase %>)</div>
+                  <div class="text-umber-200 text-[12px] font-normal"><%= child_set.name %></div>
+                  <div class="text-umber-500 text-[11px]">(<%= child_set.code.upcase %>)</div>
                 </a>
               </td>
-              <td class="bg-ash-925 py-2.5 px-4 text-center">
-                <div class="text-[16px] font-semibold text-white"><%= stats.owned %>/<%= stats.total %></div>
+              <td class="bg-umber-925 py-2.5 px-4 text-center">
+                <div class="text-[16px] font-semibold text-umber-50"><%= stats.owned %>/<%= stats.total %></div>
                 <div class="text-[11px]" style="color:<%= percentage_color(stats.completion) %>;"><%= stats.completion %>%</div>
               </td>
-              <td class="bg-ash-925 py-2.5 px-4 text-center">
-                <div class="text-[16px] font-semibold text-white"><%= stats.normal_owned %>/<%= stats.normal_total %></div>
+              <td class="bg-umber-925 py-2.5 px-4 text-center">
+                <div class="text-[16px] font-semibold text-umber-50"><%= stats.normal_owned %>/<%= stats.normal_total %></div>
                 <div class="text-[11px]" style="color:<%= percentage_color(stats.normal_completion) %>;"><%= stats.normal_completion %>%</div>
               </td>
               <td class="[background:linear-gradient(135deg,_#15151f_0%,_#151515_100%)] py-2.5 px-4 text-center">
-                <div class="text-[16px] font-semibold text-white"><%= stats.foil_owned %>/<%= stats.foil_total %></div>
+                <div class="text-[16px] font-semibold text-umber-50"><%= stats.foil_owned %>/<%= stats.foil_total %></div>
                 <div class="text-[11px]" style="color:<%= percentage_color(stats.foil_completion) %>;"><%= stats.foil_completion %>%</div>
               </td>
-              <td class="bg-ash-925 py-2.5 px-4 text-center">
-                <div class="text-[16px] font-semibold text-white"><%= stats.images_downloaded %>/<%= stats.total %></div>
+              <td class="bg-umber-925 py-2.5 px-4 text-center">
+                <div class="text-[16px] font-semibold text-umber-50"><%= stats.images_downloaded %>/<%= stats.total %></div>
                 <div class="text-[11px]" style="color:<%= percentage_color(stats.images_completion) %>;"><%= stats.images_completion %>%</div>
               </td>
             </tr>
@@ -129,54 +129,54 @@
           
           <!-- Combined Row -->
           <tr>
-            <td class="py-3 px-4 rounded-bl-md <%= @include_subsets ? 'bg-[#1a2a1a] border-l-2 border-l-[#4a4]' : 'bg-ash-900' %>">
-              <div class="text-white text-[13px] font-medium">Combined<%= ' *' if @include_subsets %></div>
+            <td class="py-3 px-4 rounded-bl-md <%= @include_subsets ? 'bg-[#1a2a1a] border-l-2 border-l-[#4a4]' : 'bg-umber-900' %>">
+              <div class="text-umber-50 text-[13px] font-medium">Combined<%= ' *' if @include_subsets %></div>
             </td>
-            <td class="py-3 px-4 text-center <%= @include_subsets ? 'bg-[#1a2a1a]' : 'bg-ash-900' %>">
-              <div class="text-[18px] font-semibold text-white"><%= @combined_stats.owned %>/<%= @combined_stats.total %></div>
+            <td class="py-3 px-4 text-center <%= @include_subsets ? 'bg-[#1a2a1a]' : 'bg-umber-900' %>">
+              <div class="text-[18px] font-semibold text-umber-50"><%= @combined_stats.owned %>/<%= @combined_stats.total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@combined_stats.completion) %>;"><%= @combined_stats.completion %>%</div>
             </td>
-            <td class="py-3 px-4 text-center <%= @include_subsets ? 'bg-[#1a2a1a]' : 'bg-ash-900' %>">
-              <div class="text-[18px] font-semibold text-white"><%= @combined_stats.normal_owned %>/<%= @combined_stats.normal_total %></div>
+            <td class="py-3 px-4 text-center <%= @include_subsets ? 'bg-[#1a2a1a]' : 'bg-umber-900' %>">
+              <div class="text-[18px] font-semibold text-umber-50"><%= @combined_stats.normal_owned %>/<%= @combined_stats.normal_total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@combined_stats.normal_completion) %>;"><%= @combined_stats.normal_completion %>%</div>
             </td>
             <td class="py-3 px-4 text-center <%= @include_subsets ? '[background:linear-gradient(135deg,_#1a2a2a_0%,_#1a2a1a_100%)]' : '[background:linear-gradient(135deg,_#1a1a2a_0%,_#1a1a1a_100%)]' %>">
-              <div class="text-[18px] font-semibold text-white"><%= @combined_stats.foil_owned %>/<%= @combined_stats.foil_total %></div>
+              <div class="text-[18px] font-semibold text-umber-50"><%= @combined_stats.foil_owned %>/<%= @combined_stats.foil_total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@combined_stats.foil_completion) %>;"><%= @combined_stats.foil_completion %>%</div>
             </td>
-            <td class="py-3 px-4 text-center rounded-br-md <%= @include_subsets ? 'bg-[#1a2a1a]' : 'bg-ash-900' %>">
-              <div class="text-[18px] font-semibold text-white"><%= @combined_stats.images_downloaded %>/<%= @combined_stats.total %></div>
+            <td class="py-3 px-4 text-center rounded-br-md <%= @include_subsets ? 'bg-[#1a2a1a]' : 'bg-umber-900' %>">
+              <div class="text-[18px] font-semibold text-umber-50"><%= @combined_stats.images_downloaded %>/<%= @combined_stats.total %></div>
               <div class="text-[12px]" style="color:<%= percentage_color(@combined_stats.images_completion) %>;"><%= @combined_stats.images_completion %>%</div>
             </td>
           </tr>
         </tbody>
       </table>
       <% if @include_subsets %>
-        <div class="text-ash-500 text-[12px] mt-2">* Currently showing combined view</div>
+        <div class="text-umber-500 text-[12px] mt-2">* Currently showing combined view</div>
       <% end %>
     </div>
   <% else %>
     <!-- Simple stats (no child sets) -->
     <div class="grid grid-cols-[repeat(5,1fr)] gap-4 my-6 mx-0">
-      <div class="bg-ash-900 p-4 rounded-md">
-        <div class="text-ash-400 text-[13px]">Cards</div>
-        <div class="text-[24px] font-semibold text-white"><%= @main_stats.owned %>/<%= @main_stats.total %></div>
+      <div class="bg-umber-900 p-4 rounded-md">
+        <div class="text-umber-400 text-[13px]">Cards</div>
+        <div class="text-[24px] font-semibold text-umber-50"><%= @main_stats.owned %>/<%= @main_stats.total %></div>
         <div class="text-[13px] mt-1" style="color:<%= percentage_color(@main_stats.completion) %>;"><%= @main_stats.completion %>%</div>
       </div>
-      <div class="bg-ash-900 p-4 rounded-md">
-        <div class="text-ash-400 text-[13px]">Normal</div>
-        <div class="text-[24px] font-semibold text-white"><%= @main_stats.normal_owned %>/<%= @main_stats.normal_total %></div>
+      <div class="bg-umber-900 p-4 rounded-md">
+        <div class="text-umber-400 text-[13px]">Normal</div>
+        <div class="text-[24px] font-semibold text-umber-50"><%= @main_stats.normal_owned %>/<%= @main_stats.normal_total %></div>
         <div class="text-[13px] mt-1" style="color:<%= percentage_color(@main_stats.normal_completion) %>;"><%= @main_stats.normal_completion %>%</div>
       </div>
       <div class="[background:linear-gradient(135deg,_#1a1a2a_0%,_#1a1a1a_100%)] p-4 rounded-md">
         <div class="text-[#a8f] text-[13px]">Foil</div>
-        <div class="text-[24px] font-semibold text-white"><%= @main_stats.foil_owned %>/<%= @main_stats.foil_total %></div>
+        <div class="text-[24px] font-semibold text-umber-50"><%= @main_stats.foil_owned %>/<%= @main_stats.foil_total %></div>
         <div class="text-[13px] mt-1" style="color:<%= percentage_color(@main_stats.foil_completion) %>;"><%= @main_stats.foil_completion %>%</div>
       </div>
-      <div class="bg-ash-900 p-4 rounded-md">
-        <div class="text-ash-400 text-[13px]">Unique</div>
-        <div class="text-[24px] font-semibold text-white"><%= @main_stats.owned %></div>
-        <div class="text-ash-500 text-[13px] mt-1">cards owned</div>
+      <div class="bg-umber-900 p-4 rounded-md">
+        <div class="text-umber-400 text-[13px]">Unique</div>
+        <div class="text-[24px] font-semibold text-umber-50"><%= @main_stats.owned %></div>
+        <div class="text-umber-500 text-[13px] mt-1">cards owned</div>
       </div>
       <%= turbo_frame_tag "progress-#{@card_set.id}" do %>
         <%= render "card_sets/images_stats_card", card_set: @card_set, total_cards: @main_stats.total %>
@@ -200,7 +200,7 @@
          } %>
       <% ["table", "grid", "binder"].each do |view| %>
         <a href="<%= card_set_path(@card_set, view_type: view, include_subsets: (@view_type != "binder" && @include_subsets) || nil) %>"
-           class="py-2 px-4 rounded-sm no-underline text-[14px] <%= @view_type == view ? 'bg-accent text-white' : 'bg-ash-800 text-ash-200' %>"
+           class="py-2 px-4 rounded-sm no-underline text-[14px] <%= @view_type == view ? 'bg-accent text-umber-950' : 'bg-umber-800 text-umber-200' %>"
            title="<%= view_tooltips[view] %>">
           <%= view.capitalize %>
         </a>
@@ -210,23 +210,23 @@
       <div class="ml-4" data-controller="csv-import">
         <button data-action="click->csv-import#toggle"
                 title="Import card quantities from a CSV file (tab or comma separated)"
-                class="bg-ash-800 text-ash-200 border-none py-2 px-4 rounded-sm cursor-pointer text-[14px]">
+                class="bg-umber-800 text-umber-200 border-none py-2 px-4 rounded-sm cursor-pointer text-[14px]">
           Import CSV
         </button>
-        <div data-csv-import-target="panel" class="absolute bg-ash-900 border border-ash-700 rounded-md p-4 mt-2 z-[100] min-w-[300px]" style="display:none;">
+        <div data-csv-import-target="panel" class="absolute bg-umber-900 border border-umber-700 rounded-md p-4 mt-2 z-[100] min-w-[300px]" style="display:none;">
           <%= form_tag card_set_csv_import_path(@card_set), method: :post, multipart: true do %>
             <div class="mb-3">
-              <label class="block text-ash-400 text-[12px] mb-1.5">Select CSV file from scanner app</label>
-              <%= file_field_tag :csv_file, accept: ".csv,.txt", class: "w-full bg-ash-850 text-ash-100 border border-ash-700 p-2 rounded-sm text-[13px]" %>
+              <label class="block text-umber-400 text-[12px] mb-1.5">Select CSV file from scanner app</label>
+              <%= file_field_tag :csv_file, accept: ".csv,.txt", class: "w-full bg-umber-850 text-umber-100 border border-umber-700 p-2 rounded-sm text-[13px]" %>
             </div>
             <div class="flex gap-2">
-              <%= submit_tag "Import", class: "flex-1 bg-accent text-white border-none py-2 px-4 rounded-sm cursor-pointer text-[14px]" %>
+              <%= submit_tag "Import", class: "flex-1 bg-accent text-umber-950 border-none py-2 px-4 rounded-sm cursor-pointer text-[14px]" %>
               <button type="button" data-action="click->csv-import#toggle" 
-                      class="bg-ash-800 text-ash-200 border-none py-2 px-4 rounded-sm cursor-pointer text-[14px]">
+                      class="bg-umber-800 text-umber-200 border-none py-2 px-4 rounded-sm cursor-pointer text-[14px]">
                 Cancel
               </button>
             </div>
-            <p class="text-ash-500 text-[11px] mt-3 mr-0 mb-0 ml-0">
+            <p class="text-umber-500 text-[11px] mt-3 mr-0 mb-0 ml-0">
               Supports tab or comma-separated CSV files. Cards are matched by collector number or name.
             </p>
           <% end %>
@@ -242,7 +242,7 @@
                placeholder="Search cards..."
                data-controller="binder-search"
                data-action="input->binder-search#filter"
-               class="bg-ash-850 text-ash-100 border border-ash-700 py-2 px-3 rounded-sm w-45">
+               class="bg-umber-850 text-umber-100 border border-umber-700 py-2 px-3 rounded-sm w-45">
       <% else %>
         <!-- Table/Grid: Search (supports wildcards: * for any chars, ? for single char) -->
         <input type="text" 
@@ -250,12 +250,12 @@
                data-action="input->card-sort#search"
                placeholder="Search (? * wildcards)..."
                title="Wildcards: ? = one char, * = any chars. Examples: 22? matches 220-229, 22* matches 22+, *dragon matches ends with dragon"
-               class="bg-ash-850 text-ash-100 border border-ash-700 py-2 px-3 rounded-sm w-45">
+               class="bg-umber-850 text-umber-100 border border-umber-700 py-2 px-3 rounded-sm w-45">
         
         <!-- Filter -->
         <div class="flex gap-2 items-center">
-          <span class="text-ash-400 text-[13px]">Show:</span>
-          <select data-card-sort-target="filterField" data-action="change->card-sort#filter" class="bg-ash-850 text-ash-100 border border-ash-700 py-2 px-3 rounded-sm cursor-pointer">
+          <span class="text-umber-400 text-[13px]">Show:</span>
+          <select data-card-sort-target="filterField" data-action="change->card-sort#filter" class="bg-umber-850 text-umber-100 border border-umber-700 py-2 px-3 rounded-sm cursor-pointer">
             <option value="all">All Cards</option>
             <option value="owned">Owned</option>
             <option value="missing">Missing</option>
@@ -266,8 +266,8 @@
         
         <!-- Sort -->
         <div class="flex gap-2 items-center">
-          <span class="text-ash-400 text-[13px]">Sort by:</span>
-          <select data-card-sort-target="sortField" data-action="change->card-sort#sort" class="bg-ash-850 text-ash-100 border border-ash-700 py-2 px-3 rounded-sm cursor-pointer">
+          <span class="text-umber-400 text-[13px]">Sort by:</span>
+          <select data-card-sort-target="sortField" data-action="change->card-sort#sort" class="bg-umber-850 text-umber-100 border border-umber-700 py-2 px-3 rounded-sm cursor-pointer">
             <option value="number">Set/Number</option>
             <option value="name">Name</option>
             <option value="rarity">Rarity</option>
@@ -275,7 +275,7 @@
             <option value="mana">Mana Value</option>
             <option value="type">Type</option>
           </select>
-          <select data-card-sort-target="sortDirection" data-action="change->card-sort#sort" class="bg-ash-850 text-ash-100 border border-ash-700 py-2 px-3 rounded-sm cursor-pointer">
+          <select data-card-sort-target="sortDirection" data-action="change->card-sort#sort" class="bg-umber-850 text-umber-100 border border-umber-700 py-2 px-3 rounded-sm cursor-pointer">
             <option value="asc">Asc</option>
             <option value="desc">Desc</option>
           </select>
@@ -285,7 +285,7 @@
           <!-- Include Related Sets Toggle -->
           <a href="<%= card_set_path(@card_set, view_type: @view_type, include_subsets: !@include_subsets || nil, group_by_set: @group_by_set || nil) %>"
              title="Include cards from related sets like tokens, promos, and commander decks"
-             class="flex items-center gap-1.5 py-2 px-3 rounded-sm no-underline text-[13px] border-l border-l-ash-700 pl-4 ml-1 <%= @include_subsets ? 'bg-[#4a3] text-white' : 'bg-ash-800 text-ash-400' %>">
+             class="flex items-center gap-1.5 py-2 px-3 rounded-sm no-underline text-[13px] border-l border-l-umber-700 pl-4 ml-1 <%= @include_subsets ? 'bg-[#4a3] text-white' : 'bg-umber-800 text-umber-400' %>">
             <span class="text-[14px]"><%= @include_subsets ? "☑" : "☐" %></span>
             Include Related
           </a>
@@ -295,7 +295,7 @@
           <!-- Group by Set Toggle (grid and table views with subsets) -->
           <a href="<%= card_set_path(@card_set, view_type: @view_type, include_subsets: @include_subsets || nil, group_by_set: !@group_by_set || nil) %>"
              title="Group cards by their set with section headers"
-             class="flex items-center gap-1.5 py-2 px-3 rounded-sm no-underline text-[13px] <%= @group_by_set ? 'bg-[#369] text-white' : 'bg-ash-800 text-ash-400' %>">
+             class="flex items-center gap-1.5 py-2 px-3 rounded-sm no-underline text-[13px] <%= @group_by_set ? 'bg-[#369] text-white' : 'bg-umber-800 text-umber-400' %>">
             <span class="text-[14px]"><%= @group_by_set ? "☑" : "☐" %></span>
             Group by Set
           </a>
@@ -318,21 +318,21 @@
       <% @cards_by_set.each do |set, set_cards| %>
         <div data-card-sort-target="setGroup" class="mb-6">
           <div class="flex items-center gap-3 mb-3">
-            <h3 class="text-[16px] font-medium text-white m-0"><%= set.name %></h3>
-            <span class="text-ash-500 text-[13px]"><%= set.code.upcase %></span>
-            <span class="text-ash-400 text-[13px]"><%= set_cards.count %> cards</span>
+            <h3 class="text-[16px] font-medium text-umber-50 m-0"><%= set.name %></h3>
+            <span class="text-umber-500 text-[13px]"><%= set.code.upcase %></span>
+            <span class="text-umber-400 text-[13px]"><%= set_cards.count %> cards</span>
           </div>
-          <div class="bg-ash-900 rounded-md overflow-hidden">
+          <div class="bg-umber-900 rounded-md overflow-hidden">
             <table class="w-full">
               <thead>
-                <tr class="border-b border-b-ash-800">
-                  <th class="py-3 px-4 text-ash-400 font-medium text-left">Name</th>
-                  <th class="py-3 px-4 text-ash-400 font-medium text-left">Type</th>
-                  <th class="py-3 px-4 text-ash-400 font-medium text-left">Rarity</th>
-                  <th class="py-3 px-4 text-ash-400 font-medium text-center">Page</th>
-                  <th class="py-3 px-4 text-ash-400 font-medium text-center">Qty</th>
-                  <th class="py-3 px-4 text-ash-400 font-medium text-center">Foil</th>
-                  <th class="py-3 px-4 text-ash-400 font-medium text-left">Notes</th>
+                <tr class="border-b border-b-umber-800">
+                  <th class="py-3 px-4 text-umber-400 font-medium text-left">Name</th>
+                  <th class="py-3 px-4 text-umber-400 font-medium text-left">Type</th>
+                  <th class="py-3 px-4 text-umber-400 font-medium text-left">Rarity</th>
+                  <th class="py-3 px-4 text-umber-400 font-medium text-center">Page</th>
+                  <th class="py-3 px-4 text-umber-400 font-medium text-center">Qty</th>
+                  <th class="py-3 px-4 text-umber-400 font-medium text-center">Foil</th>
+                  <th class="py-3 px-4 text-umber-400 font-medium text-left">Notes</th>
                 </tr>
               </thead>
               <tbody data-card-sort-target="container">
@@ -349,17 +349,17 @@
       <% end %>
     <% else %>
       <!-- Single Set -->
-      <div class="bg-ash-900 rounded-md overflow-hidden">
+      <div class="bg-umber-900 rounded-md overflow-hidden">
         <table class="w-full">
           <thead>
-            <tr class="border-b border-b-ash-800">
-              <th class="py-3 px-4 text-ash-400 font-medium text-left">Name</th>
-              <th class="py-3 px-4 text-ash-400 font-medium text-left">Type</th>
-              <th class="py-3 px-4 text-ash-400 font-medium text-left">Rarity</th>
-              <th class="py-3 px-4 text-ash-400 font-medium text-center">Page</th>
-              <th class="py-3 px-4 text-ash-400 font-medium text-center">Qty</th>
-              <th class="py-3 px-4 text-ash-400 font-medium text-center">Foil</th>
-              <th class="py-3 px-4 text-ash-400 font-medium text-left">Notes</th>
+            <tr class="border-b border-b-umber-800">
+              <th class="py-3 px-4 text-umber-400 font-medium text-left">Name</th>
+              <th class="py-3 px-4 text-umber-400 font-medium text-left">Type</th>
+              <th class="py-3 px-4 text-umber-400 font-medium text-left">Rarity</th>
+              <th class="py-3 px-4 text-umber-400 font-medium text-center">Page</th>
+              <th class="py-3 px-4 text-umber-400 font-medium text-center">Qty</th>
+              <th class="py-3 px-4 text-umber-400 font-medium text-center">Foil</th>
+              <th class="py-3 px-4 text-umber-400 font-medium text-left">Notes</th>
             </tr>
           </thead>
           <tbody data-card-sort-target="container">
@@ -380,9 +380,9 @@
       <% @cards_by_set.each do |set, set_cards| %>
         <div data-card-sort-target="setGroup" class="mb-6">
           <div class="flex items-center gap-3 mb-3">
-            <h3 class="text-[16px] font-medium text-white m-0"><%= set.name %></h3>
-            <span class="text-ash-500 text-[13px]"><%= set.code.upcase %></span>
-            <span class="text-ash-400 text-[13px]"><%= set_cards.count %> cards</span>
+            <h3 class="text-[16px] font-medium text-umber-50 m-0"><%= set.name %></h3>
+            <span class="text-umber-500 text-[13px]"><%= set.code.upcase %></span>
+            <span class="text-umber-400 text-[13px]"><%= set_cards.count %> cards</span>
           </div>
           <div data-card-sort-target="container" class="grid [grid-template-columns:repeat(auto-fill,minmax(200px,1fr))] gap-4">
             <% set_cards.each do |card| %>
@@ -409,7 +409,7 @@
       <!-- Info Bar with Settings -->
       <div class="flex justify-between items-center gap-4">
         <div class="flex items-center gap-4">
-          <div class="text-ash-400 text-[13px]">
+          <div class="text-umber-400 text-[13px]">
             <%= @binder_layout.rows %>&times;<%= @binder_layout.columns %> layout &middot; <%= @binder_layout.cards_per_page %> cards/page &middot; <%= @binder_layout.pages.count %> pages
           </div>
           <% if @binder_layout.needs_placement_count > 0 %>
@@ -419,7 +419,7 @@
                   placement_count: @binder_layout.needs_placement_count,
                   turbo_confirm: "Clear all #{@binder_layout.needs_placement_count} placement markers? This marks all NEW cards as placed in your binder."
                 },
-                class: "bg-[#d4a017] text-ash-900 border border-[#b8860b] py-1 px-2.5 rounded-sm cursor-pointer text-[12px] font-semibold flex items-center gap-1.5" do %>
+                class: "bg-[#d4a017] text-umber-900 border border-[#b8860b] py-1 px-2.5 rounded-sm cursor-pointer text-[12px] font-semibold flex items-center gap-1.5" do %>
               Clear All (<span data-count><%= @binder_layout.needs_placement_count %></span>)
             <% end %>
           <% end %>
@@ -428,25 +428,25 @@
         <!-- Settings Cog Button -->
         <button data-action="click->binder-settings#toggle" 
                 title="Binder Settings"
-                class="bg-ash-800 text-ash-200 border-none w-9 h-9 rounded-sm cursor-pointer text-[18px] flex items-center justify-center">
+                class="bg-umber-800 text-umber-200 border-none w-9 h-9 rounded-sm cursor-pointer text-[18px] flex items-center justify-center">
           &#9881;
         </button>
       </div>
       
       <!-- Settings Panel (hidden by default) -->
       <div data-binder-settings-target="panel" 
-           class="bg-ash-900 rounded-md p-4 mt-4" style="display:none;">
+           class="bg-umber-900 rounded-md p-4 mt-4" style="display:none;">
         <div class="flex justify-between items-center mb-4">
-          <h4 class="text-white text-[14px] font-medium m-0">Binder Settings</h4>
+          <h4 class="text-umber-50 text-[14px] font-medium m-0">Binder Settings</h4>
           <button data-action="click->binder-settings#toggle" 
-                  class="bg-transparent border-none text-ash-500 cursor-pointer text-[18px] leading-none">
+                  class="bg-transparent border-none text-umber-500 cursor-pointer text-[18px] leading-none">
             &times;
           </button>
         </div>
         <div class="flex flex-wrap gap-4 items-center">
           <div class="flex gap-2 items-center">
-            <span class="text-ash-400 text-[13px]">Rows:</span>
-            <select data-binder-settings-target="rows" data-action="change->binder-settings#save" class="bg-ash-850 text-ash-100 border border-ash-700 py-1.5 px-2.5 rounded-sm cursor-pointer">
+            <span class="text-umber-400 text-[13px]">Rows:</span>
+            <select data-binder-settings-target="rows" data-action="change->binder-settings#save" class="bg-umber-850 text-umber-100 border border-umber-700 py-1.5 px-2.5 rounded-sm cursor-pointer">
               <% CardSet::BINDER_GRID_SIZES.each do |n| %>
                 <option value="<%= n %>" <%= n == @binder_layout.rows ? 'selected' : '' %>><%= n %></option>
               <% end %>
@@ -454,8 +454,8 @@
           </div>
           
           <div class="flex gap-2 items-center">
-            <span class="text-ash-400 text-[13px]">Columns:</span>
-            <select data-binder-settings-target="columns" data-action="change->binder-settings#save" class="bg-ash-850 text-ash-100 border border-ash-700 py-1.5 px-2.5 rounded-sm cursor-pointer">
+            <span class="text-umber-400 text-[13px]">Columns:</span>
+            <select data-binder-settings-target="columns" data-action="change->binder-settings#save" class="bg-umber-850 text-umber-100 border border-umber-700 py-1.5 px-2.5 rounded-sm cursor-pointer">
               <% CardSet::BINDER_GRID_SIZES.each do |n| %>
                 <option value="<%= n %>" <%= n == @binder_layout.columns ? 'selected' : '' %>><%= n %></option>
               <% end %>
@@ -463,8 +463,8 @@
           </div>
           
           <div class="flex gap-2 items-center">
-            <span class="text-ash-400 text-[13px]">Sort by:</span>
-            <select data-binder-settings-target="sortField" data-action="change->binder-settings#save" class="bg-ash-850 text-ash-100 border border-ash-700 py-1.5 px-2.5 rounded-sm cursor-pointer">
+            <span class="text-umber-400 text-[13px]">Sort by:</span>
+            <select data-binder-settings-target="sortField" data-action="change->binder-settings#save" class="bg-umber-850 text-umber-100 border border-umber-700 py-1.5 px-2.5 rounded-sm cursor-pointer">
               <option value="number" <%= @binder_layout.sort_field == "number" ? 'selected' : '' %>>Set/Number</option>
               <option value="name" <%= @binder_layout.sort_field == "name" ? 'selected' : '' %>>Name</option>
               <option value="rarity" <%= @binder_layout.sort_field == "rarity" ? 'selected' : '' %>>Rarity</option>
@@ -472,14 +472,14 @@
               <option value="mana" <%= @binder_layout.sort_field == "mana" ? 'selected' : '' %>>Mana Value</option>
               <option value="type" <%= @binder_layout.sort_field == "type" ? 'selected' : '' %>>Type</option>
             </select>
-            <select data-binder-settings-target="sortDirection" data-action="change->binder-settings#save" class="bg-ash-850 text-ash-100 border border-ash-700 py-1.5 px-2.5 rounded-sm cursor-pointer">
+            <select data-binder-settings-target="sortDirection" data-action="change->binder-settings#save" class="bg-umber-850 text-umber-100 border border-umber-700 py-1.5 px-2.5 rounded-sm cursor-pointer">
               <option value="asc" <%= @binder_layout.sort_direction == "asc" ? 'selected' : '' %>>Asc</option>
               <option value="desc" <%= @binder_layout.sort_direction == "desc" ? 'selected' : '' %>>Desc</option>
             </select>
           </div>
           
-          <div class="flex gap-2 items-center border-l border-l-ash-700 pl-4">
-            <span class="text-ash-400 text-[13px]">Pages/Binder:</span>
+          <div class="flex gap-2 items-center border-l border-l-umber-700 pl-4">
+            <span class="text-umber-400 text-[13px]">Pages/Binder:</span>
             <input type="number" 
                    data-binder-settings-target="pagesPerBinder" 
                    data-action="change->binder-settings#save"
@@ -487,12 +487,12 @@
                    placeholder="Unlimited"
                    min="1"
                    max="500"
-                   class="bg-ash-850 text-ash-100 border border-ash-700 py-1.5 px-2.5 rounded-sm w-22.5 text-center">
+                   class="bg-umber-850 text-umber-100 border border-umber-700 py-1.5 px-2.5 rounded-sm w-22.5 text-center">
           </div>
           
           <% if @child_sets.any? %>
-            <div class="flex gap-2 items-center border-l border-l-ash-700 pl-4">
-              <label class="flex items-center gap-2 cursor-pointer text-ash-400 text-[13px]">
+            <div class="flex gap-2 items-center border-l border-l-umber-700 pl-4">
+              <label class="flex items-center gap-2 cursor-pointer text-umber-400 text-[13px]">
                 <input type="checkbox" 
                        data-binder-settings-target="includeSubsets" 
                        data-action="change->binder-settings#save"
@@ -503,7 +503,7 @@
             </div>
           <% end %>
         </div>
-        <p class="text-ash-500 text-[12px] mt-3 mr-0 mb-0 ml-0">
+        <p class="text-umber-500 text-[12px] mt-3 mr-0 mb-0 ml-0">
           Changes are saved automatically and will reload the page.
         </p>
       </div>
@@ -521,19 +521,19 @@
       <!-- Navigation -->
       <div class="flex justify-center items-center gap-4 mb-5">
         <button data-binder-target="prevBtn" data-action="click->binder#previousSpread"
-                class="bg-ash-800 text-white border-none py-2.5 px-5 rounded-sm cursor-pointer text-[14px]">
+                class="bg-umber-800 text-umber-50 border-none py-2.5 px-5 rounded-sm cursor-pointer text-[14px]">
           &larr; Previous
         </button>
-        <span data-binder-target="pageIndicator" class="text-white text-[16px] min-w-[120px] text-center">
+        <span data-binder-target="pageIndicator" class="text-umber-50 text-[16px] min-w-[120px] text-center">
           Cover
         </span>
         <button data-binder-target="nextBtn" data-action="click->binder#nextSpread"
-                class="bg-ash-800 text-white border-none py-2.5 px-5 rounded-sm cursor-pointer text-[14px]">
+                class="bg-umber-800 text-umber-50 border-none py-2.5 px-5 rounded-sm cursor-pointer text-[14px]">
           Next &rarr;
         </button>
         <!-- Help Button -->
         <button data-action="click->binder#showHelp"
-                class="bg-ash-800 text-ash-400 border-none w-8 h-8 rounded-[50%] cursor-pointer text-[16px] font-bold ml-2"
+                class="bg-umber-800 text-umber-400 border-none w-8 h-8 rounded-[50%] cursor-pointer text-[16px] font-bold ml-2"
                 title="Show keyboard shortcuts and help">
           ?
         </button>
@@ -541,7 +541,7 @@
 
       <!-- Keyboard Shortcuts Hint -->
       <div class="text-center mb-4">
-        <span class="text-ash-600 text-[12px]">Use <kbd class="bg-ash-800 py-0.5 px-1.5 rounded-[3px] text-ash-400 [font-family:monospace]">&larr;</kbd> <kbd class="bg-ash-800 py-0.5 px-1.5 rounded-[3px] text-ash-400 [font-family:monospace]">&rarr;</kbd> arrow keys to navigate</span>
+        <span class="text-umber-600 text-[12px]">Use <kbd class="bg-umber-800 py-0.5 px-1.5 rounded-[3px] text-umber-400 [font-family:monospace]">&larr;</kbd> <kbd class="bg-umber-800 py-0.5 px-1.5 rounded-[3px] text-umber-400 [font-family:monospace]">&rarr;</kbd> arrow keys to navigate</span>
       </div>
       
       <!-- Page Navigation with Status -->
@@ -550,7 +550,7 @@
         <button data-action="click->binder#goToSpread" 
                 data-spread-index="0"
                 data-binder-target="pageIndicatorDot"
-                class="bg-ash-600 text-white border-none py-1.5 px-3 rounded-sm cursor-pointer text-[12px] font-medium [transition:all_0.2s]"
+                class="bg-umber-600 text-umber-50 border-none py-1.5 px-3 rounded-sm cursor-pointer text-[12px] font-medium [transition:all_0.2s]"
                 title="Cover page">
           Cover
         </button>
@@ -558,7 +558,7 @@
         <!-- Page buttons with status colors -->
         <% @binder_layout.page_tabs.each do |tab| %>
           <% if tab.starts_binder %>
-            <span class="text-ash-600 text-[11px] py-0 px-1">|</span>
+            <span class="text-umber-600 text-[11px] py-0 px-1">|</span>
           <% end %>
           <button data-action="click->binder#goToSpread"
                   data-spread-index="<%= tab.spread_index %>"
@@ -575,37 +575,37 @@
         <!-- Page 0: Inside Cover with Stats -->
         <div class="flex-1 [background:linear-gradient(135deg,_#1a1a2a_0%,_#1a1a1a_100%)] rounded-md p-6 min-h-[400px] flex flex-col justify-center">
           <div class="text-center">
-            <h2 class="text-white text-[24px] font-semibold mt-0 mr-0 mb-2 ml-0"><%= @card_set.name %></h2>
-            <div class="text-ash-500 text-[14px] mb-6"><%= @card_set.code.upcase %></div>
+            <h2 class="text-umber-50 text-[24px] font-semibold mt-0 mr-0 mb-2 ml-0"><%= @card_set.name %></h2>
+            <div class="text-umber-500 text-[14px] mb-6"><%= @card_set.code.upcase %></div>
             
             <!-- Collection Progress -->
-            <div class="bg-ash-850 rounded-lg p-5 mb-5">
+            <div class="bg-umber-850 rounded-lg p-5 mb-5">
               <div class="text-[48px] font-bold text-[#4f8] mb-1"><%= @binder_layout.progress.percent(1) %>%</div>
-              <div class="text-ash-400 text-[13px]">Collection Complete</div>
+              <div class="text-umber-400 text-[13px]">Collection Complete</div>
             </div>
             
             <!-- Stats Grid -->
             <div class="grid grid-cols-[repeat(2,1fr)] gap-3 text-center">
-              <div class="bg-ash-850 p-4 rounded-md">
-                <div class="text-[24px] font-semibold text-white"><%= @binder_layout.progress.owned %></div>
-                <div class="text-ash-400 text-[11px]">Unique Cards</div>
+              <div class="bg-umber-850 p-4 rounded-md">
+                <div class="text-[24px] font-semibold text-umber-50"><%= @binder_layout.progress.owned %></div>
+                <div class="text-umber-400 text-[11px]">Unique Cards</div>
               </div>
-              <div class="bg-ash-850 p-4 rounded-md">
-                <div class="text-[24px] font-semibold text-ash-400"><%= @binder_layout.progress.total %></div>
-                <div class="text-ash-400 text-[11px]">Total in Set</div>
+              <div class="bg-umber-850 p-4 rounded-md">
+                <div class="text-[24px] font-semibold text-umber-400"><%= @binder_layout.progress.total %></div>
+                <div class="text-umber-400 text-[11px]">Total in Set</div>
               </div>
-              <div class="bg-ash-850 p-4 rounded-md">
+              <div class="bg-umber-850 p-4 rounded-md">
                 <div class="text-[24px] font-semibold text-[#6cf]"><%= @binder_layout.regular_copies %></div>
-                <div class="text-ash-400 text-[11px]">Regular Copies</div>
+                <div class="text-umber-400 text-[11px]">Regular Copies</div>
               </div>
-              <div class="bg-ash-850 p-4 rounded-md">
+              <div class="bg-umber-850 p-4 rounded-md">
                 <div class="text-[24px] font-semibold text-[#c9f]"><%= @binder_layout.foil_copies %></div>
-                <div class="text-ash-400 text-[11px]">Foil Copies</div>
+                <div class="text-umber-400 text-[11px]">Foil Copies</div>
               </div>
             </div>
             
             <!-- Binder Info -->
-            <div class="mt-5 text-ash-500 text-[12px]">
+            <div class="mt-5 text-umber-500 text-[12px]">
               <%= @binder_layout.rows %>&times;<%= @binder_layout.columns %> layout &middot; <%= @binder_layout.pages.count %> pages<% if @binder_layout.total_binders > 1 %> &middot; <%= @binder_layout.total_binders %> binders<% end %>
             </div>
           </div>
@@ -615,8 +615,8 @@
         <% if @binder_layout.first_page %>
           <%= render "card_sets/binder_page", page: @binder_layout.first_page, layout: @binder_layout, card_set: @card_set, include_subsets: @include_subsets, align: :right %>
         <% else %>
-          <div class="flex-1 bg-ash-900 rounded-md p-4 min-h-[400px] flex items-center justify-center">
-            <div class="text-ash-500 text-center">
+          <div class="flex-1 bg-umber-900 rounded-md p-4 min-h-[400px] flex items-center justify-center">
+            <div class="text-umber-500 text-center">
               <div class="text-[48px] mb-3">&#128235;</div>
               <div>No cards in this set yet</div>
             </div>
@@ -635,8 +635,8 @@
               <div class="flex-1 [background:linear-gradient(135deg,_#2a1a1a_0%,_#1a1a1a_100%)] rounded-md p-6 min-h-[400px] flex flex-col justify-center">
                 <div class="text-center">
                   <div class="text-[64px] mb-4 opacity-30">&#128218;</div>
-                  <div class="text-ash-500 text-[16px] font-medium">End of Binder <%= page_data[:binder] %></div>
-                  <div class="text-ash-700 text-[12px] mt-2">Back Cover</div>
+                  <div class="text-umber-500 text-[16px] font-medium">End of Binder <%= page_data[:binder] %></div>
+                  <div class="text-umber-700 text-[12px] mt-2">Back Cover</div>
                 </div>
               </div>
             <% elsif page_data[:type] == :binder_start %>
@@ -644,8 +644,8 @@
               <div class="flex-1 [background:linear-gradient(135deg,_#1a2a1a_0%,_#1a1a1a_100%)] rounded-md p-6 min-h-[400px] flex flex-col justify-center">
                 <div class="text-center">
                   <div class="text-[64px] mb-4 opacity-30">&#128214;</div>
-                  <div class="text-ash-500 text-[16px] font-medium">Binder <%= page_data[:binder] %></div>
-                  <div class="text-ash-700 text-[12px] mt-2">Inside Front Cover</div>
+                  <div class="text-umber-500 text-[16px] font-medium">Binder <%= page_data[:binder] %></div>
+                  <div class="text-umber-700 text-[12px] mt-2">Inside Front Cover</div>
                 </div>
               </div>
             <% end %>
@@ -653,23 +653,23 @@
           
           <% # Add empty right page if spread has only one page %>
           <% if spread_pair.count == 1 && spread_pair[0][:type] == :cards %>
-            <div class="flex-1 bg-ash-900 rounded-md p-4 min-h-[400px] flex flex-col">
-              <div class="text-ash-500 text-[12px] mb-3 text-right">
+            <div class="flex-1 bg-umber-900 rounded-md p-4 min-h-[400px] flex flex-col">
+              <div class="text-umber-500 text-[12px] mb-3 text-right">
                 Empty
               </div>
               <div class="grid gap-2 flex-1" style="grid-template-columns:repeat(<%= @binder_layout.columns %>,1fr);">
                 <% @binder_layout.cards_per_page.times do %>
-                  <div class="aspect-[5/7] bg-ash-950 rounded-sm border border-dashed border-ash-800"></div>
+                  <div class="aspect-[5/7] bg-umber-950 rounded-sm border border-dashed border-umber-800"></div>
                 <% end %>
               </div>
               <!-- Empty Page Status Bar -->
-              <div class="mt-3 pt-2 border-t border-t-ash-800">
+              <div class="mt-3 pt-2 border-t border-t-umber-800">
                 <div class="flex justify-between items-center mb-1">
-                  <span class="text-ash-500 text-[11px] font-semibold">Empty page</span>
-                  <span class="text-ash-400 text-[11px]">-</span>
+                  <span class="text-umber-500 text-[11px] font-semibold">Empty page</span>
+                  <span class="text-umber-400 text-[11px]">-</span>
                 </div>
-                <div class="h-1 bg-ash-800 rounded-xs overflow-hidden">
-                  <div class="h-full w-[0%] bg-ash-500 rounded-xs"></div>
+                <div class="h-1 bg-umber-800 rounded-xs overflow-hidden">
+                  <div class="h-full w-[0%] bg-umber-500 rounded-xs"></div>
                 </div>
               </div>
             </div>
@@ -682,34 +682,34 @@
       <div data-binder-target="helpModal"
            data-action="click->binder#hideHelpFromBackdrop"
            class="fixed inset-0 bg-[rgba(0,0,0,0.85)] z-[10000] items-center justify-center p-5" style="display:none;">
-        <div class="bg-ash-900 border border-ash-800 rounded-lg max-w-[600px] w-full max-h-[90vh] overflow-y-auto">
-          <div class="flex justify-between items-center py-4 px-5 border-b border-b-ash-800">
-            <h3 class="m-0 text-white text-[18px]">Binder View Help</h3>
+        <div class="bg-umber-900 border border-umber-800 rounded-lg max-w-[600px] w-full max-h-[90vh] overflow-y-auto">
+          <div class="flex justify-between items-center py-4 px-5 border-b border-b-umber-800">
+            <h3 class="m-0 text-umber-50 text-[18px]">Binder View Help</h3>
             <button data-action="click->binder#hideHelp"
-                    class="[background:none] border-none text-ash-400 text-[24px] cursor-pointer p-0 leading-none">&times;</button>
+                    class="[background:none] border-none text-umber-400 text-[24px] cursor-pointer p-0 leading-none">&times;</button>
           </div>
           <div class="p-5">
             <!-- Keyboard Shortcuts -->
             <div class="mb-6">
               <h4 class="text-[#4cf] text-[14px] mt-0 mr-0 mb-3 ml-0">Keyboard Shortcuts</h4>
               <div class="grid [grid-template-columns:auto_1fr] [gap:8px_16px] text-[13px]">
-                <kbd class="bg-ash-800 py-1 px-2 rounded-[3px] text-white [font-family:monospace]">&larr;</kbd>
-                <span class="text-ash-200">Previous spread (page pair)</span>
-                <kbd class="bg-ash-800 py-1 px-2 rounded-[3px] text-white [font-family:monospace]">&rarr;</kbd>
-                <span class="text-ash-200">Next spread (page pair)</span>
+                <kbd class="bg-umber-800 py-1 px-2 rounded-[3px] text-umber-50 [font-family:monospace]">&larr;</kbd>
+                <span class="text-umber-200">Previous spread (page pair)</span>
+                <kbd class="bg-umber-800 py-1 px-2 rounded-[3px] text-umber-50 [font-family:monospace]">&rarr;</kbd>
+                <span class="text-umber-200">Next spread (page pair)</span>
               </div>
             </div>
 
             <!-- Card Controls -->
             <div class="mb-6">
               <h4 class="text-[#4cf] text-[14px] mt-0 mr-0 mb-3 ml-0">Card Controls</h4>
-              <div class="text-[13px] text-ash-200 leading-[1.8]">
+              <div class="text-[13px] text-umber-200 leading-[1.8]">
                 <div class="flex items-center gap-2 mb-2">
-                  <span class="bg-ash-800 py-0.5 px-1.5 rounded-[3px] text-[11px]">&#9881;</span>
+                  <span class="bg-umber-800 py-0.5 px-1.5 rounded-[3px] text-[11px]">&#9881;</span>
                   <span><strong>Edit button</strong> - Click to open quantity editor for the card</span>
                 </div>
                 <div class="flex items-center gap-2 mb-2">
-                  <span class="bg-ash-800 py-0.5 px-1.5 rounded-[3px] text-[11px]">&#8644;</span>
+                  <span class="bg-umber-800 py-0.5 px-1.5 rounded-[3px] text-[11px]">&#8644;</span>
                   <span><strong>Flip button</strong> - For double-faced cards, flip between front and back</span>
                 </div>
                 <div class="flex items-center gap-2 mb-2">
@@ -717,7 +717,7 @@
                   <span><strong>Download button</strong> - Download missing card image from Scryfall</span>
                 </div>
                 <div class="flex items-center gap-2 mb-2">
-                  <span class="bg-[#d4a017] py-0.5 px-1.5 rounded-[3px] text-[10px] font-bold text-ash-900">NEW</span>
+                  <span class="bg-[#d4a017] py-0.5 px-1.5 rounded-[3px] text-[10px] font-bold text-umber-900">NEW</span>
                   <span><strong>Placement badge</strong> - Click to mark card as placed in your physical binder</span>
                 </div>
                 <div class="flex items-center gap-2 mb-2">
@@ -734,7 +734,7 @@
             <!-- Page Indicators -->
             <div class="mb-6">
               <h4 class="text-[#4cf] text-[14px] mt-0 mr-0 mb-3 ml-0">Page Navigation</h4>
-              <div class="text-[13px] text-ash-200 leading-[1.8]">
+              <div class="text-[13px] text-umber-200 leading-[1.8]">
                 <p class="mt-0 mr-0 mb-2 ml-0">Click any page number button to jump directly to that page.</p>
                 <div class="flex gap-3 flex-wrap">
                   <div class="flex items-center gap-1.5">
@@ -746,7 +746,7 @@
                     <span>Partial page</span>
                   </div>
                   <div class="flex items-center gap-1.5">
-                    <span class="bg-ash-800 border border-ash-600 py-1 px-2 rounded-sm text-[11px] text-ash-400">23</span>
+                    <span class="bg-umber-800 border border-umber-600 py-1 px-2 rounded-sm text-[11px] text-umber-400">23</span>
                     <span>Empty page</span>
                   </div>
                 </div>
@@ -756,9 +756,9 @@
             <!-- Binder Settings -->
             <div class="mb-6">
               <h4 class="text-[#4cf] text-[14px] mt-0 mr-0 mb-3 ml-0">Binder Settings</h4>
-              <div class="text-[13px] text-ash-200 leading-[1.6]">
-                <p class="mt-0 mr-0 mb-2 ml-0">Click the <span class="bg-ash-800 py-0.5 px-1.5 rounded-[3px]">&#9881;</span> gear icon above the binder to access settings:</p>
-                <ul class="m-0 pl-5 text-ash-350">
+              <div class="text-[13px] text-umber-200 leading-[1.6]">
+                <p class="mt-0 mr-0 mb-2 ml-0">Click the <span class="bg-umber-800 py-0.5 px-1.5 rounded-[3px]">&#9881;</span> gear icon above the binder to access settings:</p>
+                <ul class="m-0 pl-5 text-umber-350">
                   <li><strong>Rows/Columns</strong> - Match your physical binder layout</li>
                   <li><strong>Sort by</strong> - How cards are ordered (number, name, rarity, etc.)</li>
                   <li><strong>Pages/Binder</strong> - Set page count to simulate multiple binders</li>
@@ -770,8 +770,8 @@
             <!-- Card Appearance -->
             <div>
               <h4 class="text-[#4cf] text-[14px] mt-0 mr-0 mb-3 ml-0">Card Appearance</h4>
-              <div class="text-[13px] text-ash-200 leading-[1.6]">
-                <ul class="m-0 pl-5 text-ash-350">
+              <div class="text-[13px] text-umber-200 leading-[1.6]">
+                <ul class="m-0 pl-5 text-umber-350">
                   <li><strong>Bright cards</strong> - Cards you own</li>
                   <li><strong>Dimmed/grayscale cards</strong> - Cards you don't own (hover to see full image)</li>
                   <li><strong>Card number</strong> - Shown at bottom-left of each card</li>

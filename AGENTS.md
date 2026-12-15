@@ -274,12 +274,12 @@ rescue ActiveRecord::RecordNotFound
 
 #### Views
 - Style with Tailwind utility classes. The app's own CSS lives in `vault/app/assets/tailwind/`: `application.css` imports `base`, `layout`, `card_sets_index`, `chat` and `binder` into the `components` layer, so a utility class overrides them
-- Use the named colours from the `@theme` block in `application.css`: the grey scale `ash-950` (darkest) to `ash-100`, and `accent`. Write `bg-ash-800`, not `bg-[#333]`; in a stylesheet write `var(--color-ash-800)`. Colours used once or twice (status greens, foil purple) are still hex values
+- Use the named colours from the `@theme` block in `application.css`: the brown scale `umber-950` (darkest) to `umber-50`, `accent` and `accent-bright`. Write `bg-umber-800`, not `bg-[#3a2418]`; in a stylesheet write `var(--color-umber-800)`. Text on an `accent` background is `umber-950`. Colours used once or twice (status greens, foil purple) are still hex values
 - Use an inline `style` only for a value computed from data (a colour, a width), and for `display:none` on a panel that JavaScript opens (the controllers read `element.style.display`)
 - No `<style>` elements in views, except the mailer layout
 - Escape every outside value that JavaScript writes into HTML (`escapeHtml` in `set_filter_controller.js`)
 - Use data attributes for JavaScript: `data-card-id="<%= card.id %>"`
-- No `on...` attributes and no `<script>` elements in views: behaviour goes in a Stimulus controller in `vault/app/javascript/controllers/`, registered in `application.js`. Hover and state colours are classes (`hover:bg-ash-700`, `data-[showing=back]:bg-[#2864b4]`), not script
+- No `on...` attributes and no `<script>` elements in views: behaviour goes in a Stimulus controller in `vault/app/javascript/controllers/`, registered in `application.js`. Hover and state colours are classes (`hover:bg-umber-700`, `data-[showing=back]:bg-[#2864b4]`), not script
 - Read a card's stored image addresses with `Card#front_image_uris` and `Card#back_face_image_uris`, never `JSON.parse` on the column
 - Prefer conditional operators: `@status == 'active' ? 'green' : 'red'`
 - Auto-escape variables (Rails default is safe)

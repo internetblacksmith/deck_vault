@@ -1,16 +1,16 @@
-/* Simple Dark Theme */
+/* Elements without a class: page, links, fields, buttons, tables */
 html, body {
-  background: var(--color-ash-950);
-  color: var(--color-ash-100);
+  background: var(--color-umber-950);
+  color: var(--color-umber-100);
 }
 
-a { color: #6cf; }
-a:hover { color: #9df; }
+a { color: var(--color-accent-bright); }
+a:hover { color: var(--color-umber-50); }
 
 input, select, textarea {
-  background: var(--color-ash-850);
-  color: var(--color-ash-100);
-  border: 1px solid var(--color-ash-700);
+  background: var(--color-umber-850);
+  color: var(--color-umber-100);
+  border: 1px solid var(--color-umber-700);
   border-radius: 4px;
   padding: 8px 12px;
 }
@@ -18,12 +18,12 @@ input, select, textarea {
 /* The focus state must show whatever border a field was given */
 input:focus, select:focus, textarea:focus {
   outline: none !important;
-  border-color: #6cf !important;
+  border-color: var(--color-accent-bright) !important;
 }
 
 button, .btn {
-  background: var(--color-ash-800);
-  color: var(--color-ash-100);
+  background: var(--color-umber-800);
+  color: var(--color-umber-100);
   border: none;
   border-radius: 4px;
   padding: 8px 16px;
@@ -37,7 +37,7 @@ button:hover, .btn:hover {
 
 .btn-primary {
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-umber-950);
 }
 
 table {
@@ -48,14 +48,14 @@ table {
 th, td {
   padding: 12px;
   text-align: left;
-  border-bottom: 1px solid var(--color-ash-800);
+  border-bottom: 1px solid var(--color-umber-800);
 }
 
 th {
-  color: var(--color-ash-350);
+  color: var(--color-umber-350);
   font-weight: 500;
 }
 
 tr:hover {
-  background: var(--color-ash-900);
+  background: var(--color-umber-900);
 }
