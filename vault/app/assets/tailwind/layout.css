@@ -1,6 +1,6 @@
 /* Page frame and navigation bar */
 * { box-sizing: border-box; }
-  body { background:var(--color-umber-950);color:var(--color-umber-100);min-height:100vh;font-family:system-ui,sans-serif;margin:0; }
+  body { background:var(--color-umber-950);color:var(--color-umber-100);min-height:100vh;font-family:var(--font-sans);margin:0; }
   .app-nav { background:var(--color-umber-900);border-bottom:1px solid var(--color-umber-800);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px; }
   .app-nav-brand { color: var(--color-umber-50);text-decoration:none;font-weight:600;font-size:16px;white-space:nowrap; }
   .app-nav-user { display:flex;align-items:center;gap:12px; }

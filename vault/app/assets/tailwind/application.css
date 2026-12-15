@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./fonts.css";
 
 /* The app's colours by name. Use these names, not hex values.
    umber is the brown scale: 950 to 800 are the leather the pages sit on,
@@ -8,8 +9,12 @@
    owned copies, deleting and errors: 900 and 700 are a panel and its border,
    600 is a solid fill, 300 is text on a dark background, wax-100 is text on
    wax. Foil is marked with the accent.
-   static: scripts use these as var(--color-...), which the build cannot see. */
+   static: scripts use these as var(--color-...), which the build cannot see.
+   font-sans is the typeface of the whole app, font-display that of headings
+   and large figures (class font-display). */
 @theme static {
+  --font-sans: "Alegreya Sans", system-ui, sans-serif;
+  --font-display: "Cormorant Garamond", Georgia, serif;
   --color-umber-950: #1b100a;
   --color-umber-925: #1f130c;
   --color-umber-900: #24160d;

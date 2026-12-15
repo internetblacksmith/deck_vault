@@ -4,6 +4,24 @@ html, body {
   color: var(--color-umber-100);
 }
 
+/* Alegreya Sans has small lower-case letters, and the app has a lot of text
+   at 12px and 13px. This draws them as tall as a common screen typeface would
+   at the same size. */
+body {
+  font-size-adjust: 0.5;
+}
+
+/* Headings and anything with the class font-display are in the serif, at its
+   own proportions */
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+  font-size-adjust: none;
+}
+
+h1, h2, h3 {
+  font-weight: 700;
+}
+
 a { color: var(--color-accent-bright); }
 a:hover { color: var(--color-umber-50); }
 
