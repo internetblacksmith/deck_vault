@@ -1,0 +1,28 @@
+<%# One set on the shelf of the sets page, drawn as a book. Locals: set %>
+<%
+  owned = set.owned_cards_count
+  total = set.cards_count
+  percent = owned_percent(owned, total)
+  downloading = set.downloading? || set.pending?
+%>
+<div class="volume">
+  <a href="<%= card_set_path(set) %>" class="volume-link">
+    <span class="volume-spine <%= spine_class(set) %>"><%= set.code.upcase %></span>
+    <span class="volume-body">
+      <span class="volume-name font-display"><%= set.name %></span>
+      <span class="volume-meta"><%= volume_note(set, percent) %></span>
+      <span class="volume-bar" role="img" aria-label="<%= percent %> percent owned">
+        <span class="volume-bar-fill" style="width:<%= percent %>%;"></span>
+      </span>
+    </span>
+    <span class="volume-figures">
+      <span class="volume-percent font-display"><%= percent %>%</span>
+      <span class="volume-count"><%= owned %> of <%= total %></span>
+    </span>
+  </a>
+  <% unless downloading %>
+    <%= button_to "Delete", card_set_path(set), method: :delete, class: "volume-delete",
+          form_class: "volume-delete-form",
+          data: { turbo_confirm: "Delete #{set.name}? This will remove all cards and images." } %>
+  <% end %>
+</div>
