@@ -245,6 +245,57 @@ RSpec.describe CardSet::ScryfallImport do
     end
   end
 
+  describe '.import_family_from_scryfall' do
+    let(:catalog) do
+      [ { code: 'fam', parent_set_code: nil }, { code: 'cfam', parent_set_code: 'fam', set_type: 'commander' },
+        { code: 'tcfam', parent_set_code: 'cfam', set_type: 'token' }, { code: 'tfam', parent_set_code: 'fam', set_type: 'token' } ]
+    end
+
+    before do
+      stub_request(:get, 'https://api.scryfall.com/sets')
+        .to_return(status: 200, body: { data: catalog }.to_json, headers: { 'Content-Type' => 'application/json' })
+      catalog.each do |set|
+        stub_request(:get, "https://api.scryfall.com/sets/#{set[:code]}")
+          .to_return(status: 200, body: { name: "Set #{set[:code]}", card_count: 0, **set }.to_json, headers: { 'Content-Type' => 'application/json' })
+      end
+      stub_request(:get, 'https://api.scryfall.com/cards/search').with(query: hash_including({})).to_return(status: 404)
+    end
+
+    it 'downloads the main set and every set under it from one token set code' do
+      added = CardSet.import_family_from_scryfall('TCFAM')
+
+      expect(added.map(&:code)).to eq(%w[fam cfam tcfam tfam])
+      expect(CardSet.find_by(code: 'fam')).to be_include_subsets
+      expect(CardSet.find_by(code: 'fam').related_sets.map(&:code)).to eq(%w[cfam tcfam tfam])
+    end
+
+    it 'adds only the sets that are missing and leaves the binder of a set that is here' do
+      create(:card_set, code: 'fam', include_subsets: false)
+      create(:card_set, code: 'tfam', parent_set_code: 'fam')
+
+      expect(CardSet.import_family_from_scryfall('tcfam').map(&:code)).to eq(%w[cfam tcfam])
+      expect(CardSet.find_by(code: 'fam')).not_to be_include_subsets
+      expect(a_request(:get, 'https://api.scryfall.com/sets/fam')).not_to have_been_made
+    end
+
+    it 'downloads the set alone when Scryfall does not list it' do
+      stub_request(:get, 'https://api.scryfall.com/sets/solo')
+        .to_return(status: 200, body: { code: 'solo', name: 'Solo', card_count: 0 }.to_json, headers: { 'Content-Type' => 'application/json' })
+
+      expect(CardSet.import_family_from_scryfall('solo').map(&:code)).to eq(%w[solo])
+    end
+
+    it 'keeps the sets it added when one of the family cannot be read' do
+      stub_request(:get, 'https://api.scryfall.com/sets/cfam').to_timeout
+
+      expect(CardSet.import_family_from_scryfall('tfam').map(&:code)).to eq(%w[fam tcfam tfam])
+    end
+
+    it 'adds nothing for a code that is not a set code' do
+      expect(CardSet.import_family_from_scryfall('../etc')).to eq([])
+    end
+  end
+
   describe '#refresh_from_scryfall' do
     let(:card_set) { create(:card_set, code: 'tst', name: 'Test Set', card_count: 1) }
     let(:json) { { 'Content-Type' => 'application/json' } }

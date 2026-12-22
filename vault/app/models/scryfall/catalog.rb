@@ -40,6 +40,15 @@ module Scryfall
       end
     end
 
+    # Code of the set at the top of the sets this one is filed under. The code
+    # itself when the set has no parent or Scryfall does not list it.
+    def main_code(code, seen = [])
+      parent_code = sets.find { |set| set[:code] == code }&.dig(:parent_set_code)
+      return code if parent_code.blank? || seen.include?(parent_code)
+
+      main_code(parent_code, seen << code)
+    end
+
     private
 
     attr_reader :client

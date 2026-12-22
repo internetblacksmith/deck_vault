@@ -1484,7 +1484,7 @@ RSpec.describe 'Card Sets', type: :request do
         # Mock the set import - set downloads but card still not found
         mock_set = create(:card_set, code: 'xxx', name: 'Unknown Set')
         # Don't create the card - so it will be skipped
-        allow(CardSet).to receive(:import_from_scryfall).with('xxx', include_children: false).and_return(mock_set)
+        allow(CardSet).to receive(:import_family_from_scryfall).and_return([])
 
         post collection_delver_csv_import_path, params: { csv_files: [ upload_csv_file(csv_content) ] }
 
@@ -1498,10 +1498,10 @@ RSpec.describe 'Card Sets', type: :request do
         expect(CardSet.find_by(code: 'newset')).to be_nil
 
         # Mock the set import to create the set when called
-        allow(CardSet).to receive(:import_from_scryfall).with('newset', include_children: false) do
+        allow(CardSet).to receive(:import_family_from_scryfall).with('newset', catalog: kind_of(Scryfall::Catalog)) do
           set = create(:card_set, code: 'newset', name: 'New Set From Scryfall')
           create(:card, card_set: set, name: 'Downloaded Card', collector_number: '1', id: 'downloaded-card-id')
-          set
+          [ set ]
         end
 
         csv_content = <<~CSV
