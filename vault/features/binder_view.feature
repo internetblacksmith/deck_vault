@@ -68,6 +68,15 @@ Feature: Binder View
     Then I should see page navigation showing "Cover"
 
   @javascript
+  Scenario: Binder settings are saved with the Save button, not on each change
+    When I visit the binder view for "Test Set"
+    And I open the binder settings
+    And I set the pages per binder to "12"
+    Then the set should have no pages per binder
+    When I save the binder settings
+    Then the set should have 12 pages per binder
+
+  @javascript
   Scenario: Binder stats reflect collection accurately
     Given I own 2 copies of "Fire Dragon"
     And I own 1 copies of "Water Serpent"

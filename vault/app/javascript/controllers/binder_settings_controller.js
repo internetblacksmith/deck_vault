@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["panel", "rows", "columns", "sortField", "sortDirection", "includeSubsets", "pagesPerBinder", "search"]
+  static targets = ["panel", "rows", "columns", "sortField", "sortDirection", "includeSubsets", "pagesPerBinder", "search", "saveButton", "status"]
   static values = { url: String }
 
   toggle() {
@@ -36,7 +36,10 @@ export default class extends Controller {
     })
   }
 
+  // Sends every setting at once, when the Save button is pressed
   async save() {
+    if (this.hasSaveButtonTarget) this.saveButtonTarget.disabled = true
+
     const data = new FormData()
     data.append("binder_rows", this.rowsTarget.value)
     data.append("binder_columns", this.columnsTarget.value)
@@ -67,10 +70,19 @@ export default class extends Controller {
         // Reload page to apply new binder settings
         window.location.reload()
       } else {
-        console.error("Failed to save binder settings")
+        this.saveFailed("The settings were not saved. Check the values and try again.")
       }
     } catch (error) {
       console.error("Error saving binder settings:", error)
+      this.saveFailed("The settings were not saved: the app could not be reached.")
+    }
+  }
+
+  saveFailed(message) {
+    if (this.hasSaveButtonTarget) this.saveButtonTarget.disabled = false
+    if (this.hasStatusTarget) {
+      this.statusTarget.textContent = message
+      this.statusTarget.style.color = "var(--color-wax-300)"
     }
   }
 

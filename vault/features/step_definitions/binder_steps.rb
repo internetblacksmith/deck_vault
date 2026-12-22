@@ -235,3 +235,32 @@ end
 When('I press the {word} arrow key') do |direction|
   page.driver.browser.action.send_keys(direction == 'right' ? :arrow_right : :arrow_left).perform
 end
+
+When('I open the binder settings') do
+  find("button[title='Binder Settings']").click
+end
+
+When('I set the pages per binder to {string}') do |pages|
+  field = find('[data-binder-settings-target="pagesPerBinder"]')
+  field.set(pages)
+  field.send_keys(:tab) # leaves the field, which used to save
+end
+
+Then('the set should have no pages per binder') do
+  sleep 0.5 # time for a request that must not happen
+  expect(@card_set.reload.binder_pages_per_binder).to be_nil
+end
+
+When('I save the binder settings') do
+  click_button 'Save settings'
+end
+
+Then('the set should have {int} pages per binder') do |pages|
+  # The save is a background request followed by a reload
+  20.times do
+    break if @card_set.reload.binder_pages_per_binder == pages
+
+    sleep 0.25
+  end
+  expect(@card_set.binder_pages_per_binder).to eq(pages)
+end

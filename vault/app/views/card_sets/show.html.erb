@@ -447,7 +447,7 @@
         <div class="flex flex-wrap gap-4 items-center">
           <div class="flex gap-2 items-center">
             <span class="text-umber-400 text-[13px]">Rows:</span>
-            <select data-binder-settings-target="rows" data-action="change->binder-settings#save" class="bg-umber-850 text-umber-100 border border-umber-700 py-1.5 px-2.5 rounded-sm cursor-pointer">
+            <select data-binder-settings-target="rows" class="bg-umber-850 text-umber-100 border border-umber-700 py-1.5 px-2.5 rounded-sm cursor-pointer">
               <% CardSet::BINDER_GRID_SIZES.each do |n| %>
                 <option value="<%= n %>" <%= n == @binder_layout.rows ? 'selected' : '' %>><%= n %></option>
               <% end %>
@@ -456,7 +456,7 @@
           
           <div class="flex gap-2 items-center">
             <span class="text-umber-400 text-[13px]">Columns:</span>
-            <select data-binder-settings-target="columns" data-action="change->binder-settings#save" class="bg-umber-850 text-umber-100 border border-umber-700 py-1.5 px-2.5 rounded-sm cursor-pointer">
+            <select data-binder-settings-target="columns" class="bg-umber-850 text-umber-100 border border-umber-700 py-1.5 px-2.5 rounded-sm cursor-pointer">
               <% CardSet::BINDER_GRID_SIZES.each do |n| %>
                 <option value="<%= n %>" <%= n == @binder_layout.columns ? 'selected' : '' %>><%= n %></option>
               <% end %>
@@ -465,7 +465,7 @@
           
           <div class="flex gap-2 items-center">
             <span class="text-umber-400 text-[13px]">Sort by:</span>
-            <select data-binder-settings-target="sortField" data-action="change->binder-settings#save" class="bg-umber-850 text-umber-100 border border-umber-700 py-1.5 px-2.5 rounded-sm cursor-pointer">
+            <select data-binder-settings-target="sortField" class="bg-umber-850 text-umber-100 border border-umber-700 py-1.5 px-2.5 rounded-sm cursor-pointer">
               <option value="number" <%= @binder_layout.sort_field == "number" ? 'selected' : '' %>>Set/Number</option>
               <option value="name" <%= @binder_layout.sort_field == "name" ? 'selected' : '' %>>Name</option>
               <option value="rarity" <%= @binder_layout.sort_field == "rarity" ? 'selected' : '' %>>Rarity</option>
@@ -473,7 +473,7 @@
               <option value="mana" <%= @binder_layout.sort_field == "mana" ? 'selected' : '' %>>Mana Value</option>
               <option value="type" <%= @binder_layout.sort_field == "type" ? 'selected' : '' %>>Type</option>
             </select>
-            <select data-binder-settings-target="sortDirection" data-action="change->binder-settings#save" class="bg-umber-850 text-umber-100 border border-umber-700 py-1.5 px-2.5 rounded-sm cursor-pointer">
+            <select data-binder-settings-target="sortDirection" class="bg-umber-850 text-umber-100 border border-umber-700 py-1.5 px-2.5 rounded-sm cursor-pointer">
               <option value="asc" <%= @binder_layout.sort_direction == "asc" ? 'selected' : '' %>>Asc</option>
               <option value="desc" <%= @binder_layout.sort_direction == "desc" ? 'selected' : '' %>>Desc</option>
             </select>
@@ -482,8 +482,7 @@
           <div class="flex gap-2 items-center border-l border-l-umber-700 pl-4">
             <span class="text-umber-400 text-[13px]">Pages/Binder:</span>
             <input type="number" 
-                   data-binder-settings-target="pagesPerBinder" 
-                   data-action="change->binder-settings#save"
+                   data-binder-settings-target="pagesPerBinder"
                    value="<%= @binder_layout.pages_per_binder %>"
                    placeholder="Unlimited"
                    min="1"
@@ -495,8 +494,7 @@
             <div class="flex gap-2 items-center border-l border-l-umber-700 pl-4">
               <label class="flex items-center gap-2 cursor-pointer text-umber-400 text-[13px]">
                 <input type="checkbox" 
-                       data-binder-settings-target="includeSubsets" 
-                       data-action="change->binder-settings#save"
+                       data-binder-settings-target="includeSubsets"
                        <%= @include_subsets ? 'checked' : '' %>
                        class="w-4 h-4 cursor-pointer">
                 Include Related Sets
@@ -504,9 +502,14 @@
             </div>
           <% end %>
         </div>
-        <p class="text-umber-500 text-[12px] mt-3 mr-0 mb-0 ml-0">
-          Changes are saved automatically and will reload the page.
-        </p>
+        <div class="flex flex-wrap items-center gap-3 mt-4">
+          <button type="button" data-action="click->binder-settings#save" data-binder-settings-target="saveButton" class="binder-settings-save">
+            Save settings
+          </button>
+          <p data-binder-settings-target="status" class="text-umber-500 text-[12px] m-0" role="status">
+            Nothing changes until you save. The page then reloads with the new layout.
+          </p>
+        </div>
 
         <% if @include_subsets && @child_sets.any? %>
           <%= render "card_sets/binder_set_order", card_set: @card_set %>
