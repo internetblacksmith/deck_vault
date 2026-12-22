@@ -52,6 +52,7 @@ Rails.application.routes.draw do
       resource :refresh, only: :create
       resource :binder_settings, only: :update
       resource :binder_position, only: :update
+      resource :binder_order, only: :update
       resource :placement_markers, only: :destroy
       resource :csv_import, only: :create
     end
