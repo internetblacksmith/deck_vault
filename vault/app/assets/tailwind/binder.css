@@ -1,5 +1,19 @@
 /* The binder view of a set: an open book of parchment pages */
 
+/* Saves the binder settings */
+.binder-settings-save {
+  min-height: 40px;
+  padding: 0 18px;
+  background: var(--color-accent);
+  border: 1px solid var(--color-accent);
+  border-radius: 4px;
+  color: var(--color-umber-950);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.binder-settings-save:disabled { opacity: 0.5; cursor: default; }
+
 /* The order of the sets in a binder that includes related sets */
 .binder-order {
   margin-top: 16px;
