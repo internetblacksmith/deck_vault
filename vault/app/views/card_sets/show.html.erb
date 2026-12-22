@@ -546,6 +546,25 @@
       <!-- Keyboard Shortcuts Hint -->
       <p class="binder-nav-hint">Use <kbd>&larr;</kbd> <kbd>&rarr;</kbd> arrow keys to navigate</p>
 
+      <% if @binder_layout.total_binders > 1 %>
+        <!-- One button per physical binder. The page tabs under them are those of the binder that is open. -->
+        <div class="binder-volumes" role="group" aria-label="Binders">
+          <% @binder_layout.binder_tabs.each do |binder| %>
+            <button data-action="click->binder#goToSpread"
+                    data-spread-index="<%= binder.spread_index %>"
+                    data-binder-target="binderTab"
+                    data-binder-num="<%= binder.number %>"
+                    class="binder-volume-tab">
+              <span class="binder-volume-name font-display">Binder <%= binder.number %></span>
+              <span class="binder-volume-pages">Pages <%= binder.first_page %> to <%= binder.last_page %></span>
+              <% if binder.needs_placement_count > 0 %>
+                <span class="binder-page-tab-new" data-new-count title="New cards to place in this binder"><%= binder.needs_placement_count %><span class="sr-only"> new to place</span></span>
+              <% end %>
+            </button>
+          <% end %>
+        </div>
+      <% end %>
+
       <!-- Page tabs, standing on the top edge of the book -->
       <div class="binder-tabs">
         <button data-action="click->binder#goToSpread"
@@ -557,14 +576,12 @@
         </button>
 
         <% @binder_layout.page_tabs.each do |tab| %>
-          <% if tab.starts_binder %>
-            <span class="binder-tabs-gap" aria-hidden="true"></span>
-          <% end %>
           <button data-action="click->binder#goToSpread"
                   data-spread-index="<%= tab.spread_index %>"
                   data-binder-target="pageIndicatorDot"
                   class="binder-page-tab binder-page-tab--<%= tab.progress.status %>"
                   data-page-num="<%= tab.page_num %>"
+                  data-binder-num="<%= tab.binder %>"
                   title="Page <%= tab.page_num %>: <%= tab.progress.owned %>/<%= tab.progress.total %> owned<%= ' (Complete!)' if tab.progress.complete? %><%= " (Binder #{tab.binder})" if @binder_layout.total_binders > 1 %>">
             <%= tab.page_num %>
             <% if tab.needs_placement_count > 0 %>

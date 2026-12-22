@@ -159,7 +159,45 @@
   padding-top: 9px;
 }
 
-.binder-tabs-gap { width: 14px; }
+/* One button per physical binder, above the page tabs of the open one */
+.binder-volumes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 10px;
+  margin: 0 20px 16px;
+  padding-top: 9px;
+}
+
+.binder-volume-tab {
+  position: relative;
+  min-height: 52px;
+  padding: 6px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  background: var(--color-umber-900);
+  border: 1px solid var(--color-umber-700);
+  border-radius: 4px;
+  color: var(--color-umber-300);
+  cursor: pointer;
+}
+
+.binder-volume-name {
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 1.1;
+  color: var(--color-umber-100);
+}
+
+.binder-volume-pages { font-size: 12px; }
+
+.binder-volume-tab[aria-current] {
+  background: var(--color-umber-800);
+  border-color: var(--color-accent);
+}
+
+.binder-volume-tab[aria-current] .binder-volume-name { color: var(--color-accent-bright); }
 
 .binder-page-tab {
   min-width: 40px;
@@ -504,5 +542,6 @@
   .binder-page--right .binder-page-head { flex-direction: row; }
   .binder-page-grid { gap: 12px 10px; }
   .binder-tabs { margin: 0 8px 7px; }
+  .binder-volumes { margin: 0 8px 14px; }
   .binder-plate-title { font-size: 34px; }
 }

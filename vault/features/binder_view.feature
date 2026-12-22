@@ -77,6 +77,18 @@ Feature: Binder View
     Then the set should have 12 pages per binder
 
   @javascript
+  Scenario: Page tabs show one binder at a time
+    Given the binder is configured for 1 rows and 1 columns
+    And the binder holds 2 pages
+    When I visit the binder view for "Test Set"
+    Then I should see the page tabs "1, 2"
+    When I click the binder button "Binder 2"
+    Then I should see the page tabs "3, 4"
+    When I press the left arrow key
+    And I press the left arrow key
+    Then I should see the page tabs "1, 2"
+
+  @javascript
   Scenario: Binder stats reflect collection accurately
     Given I own 2 copies of "Fire Dragon"
     And I own 1 copies of "Water Serpent"

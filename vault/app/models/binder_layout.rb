@@ -37,6 +37,8 @@ class BinderLayout
 
   PageTab = Struct.new(:page_num, :binder, :progress, :spread_index, :starts_binder, :needs_placement_count, keyword_init: true)
 
+  BinderTab = Struct.new(:number, :first_page, :last_page, :spread_index, :needs_placement_count, keyword_init: true)
+
   def initialize(card_set, cards, include_subsets: false)
     @card_set = card_set
     @cards = cards.to_a
@@ -103,6 +105,20 @@ class BinderLayout
         spread_index: spread_index_of(page[:page_num]),
         starts_binder: limited? && page[:page_num] > 1 && ((page[:page_num] - 1) % pages_per_binder).zero?,
         needs_placement_count: waiting_for_placement(page[:cards])
+      )
+    end
+  end
+
+  # One entry per physical binder: its pages, the spread it opens on and how
+  # many of its cards are still to be placed
+  def binder_tabs
+    page_tabs.group_by(&:binder).map do |number, tabs|
+      BinderTab.new(
+        number: number,
+        first_page: tabs.first.page_num,
+        last_page: tabs.last.page_num,
+        spread_index: tabs.first.spread_index,
+        needs_placement_count: tabs.sum(&:needs_placement_count)
       )
     end
   end

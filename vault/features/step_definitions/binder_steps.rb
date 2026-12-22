@@ -264,3 +264,17 @@ Then('the set should have {int} pages per binder') do |pages|
   end
   expect(@card_set.binder_pages_per_binder).to eq(pages)
 end
+
+Given('the binder holds {int} pages') do |pages|
+  @card_set.update(binder_pages_per_binder: pages)
+end
+
+When('I click the binder button {string}') do |label|
+  find('[data-binder-target="binderTab"]', text: label).click
+end
+
+# The numbered page tabs that are showing, without the Cover tab
+Then('I should see the page tabs {string}') do |numbers|
+  expect(page).to have_css('[data-binder-target="pageIndicatorDot"][data-page-num]', count: numbers.split(', ').size)
+  expect(all('[data-binder-target="pageIndicatorDot"][data-page-num]').map(&:text)).to eq(numbers.split(', '))
+end

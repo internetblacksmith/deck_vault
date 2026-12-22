@@ -170,6 +170,27 @@ RSpec.describe BinderLayout do
     end
   end
 
+  describe "#binder_tabs" do
+    it "gives each binder its pages, its first spread and its cards to place" do
+      card_set.update!(binder_pages_per_binder: 2)
+      add_cards(10)
+      Card.includes(:card_set).where(card_set: card_set, collector_number: %w[5 6 7]).each do |card|
+        create(:collection_card, card: card, quantity: 1, needs_placement_at: Time.current)
+      end
+
+      binders = layout.binder_tabs.map { |binder| [ binder.number, binder.first_page, binder.last_page, binder.needs_placement_count ] }
+
+      expect(binders).to eq([ [ 1, 1, 2, 0 ], [ 2, 3, 4, 3 ], [ 3, 5, 5, 0 ] ])
+      expect(layout.binder_tabs.map(&:spread_index)).to eq(layout.page_tabs.select { |tab| tab.page_num.odd? }.map(&:spread_index))
+    end
+
+    it "is one binder when there is no limit" do
+      add_cards(4)
+
+      expect(layout.binder_tabs.map(&:number)).to eq([ 1 ])
+    end
+  end
+
   describe "#page_tabs" do
     it "puts page 1 on the cover spread and pairs the pages after it" do
       add_cards(10)
