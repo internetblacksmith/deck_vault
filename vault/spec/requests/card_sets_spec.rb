@@ -18,6 +18,18 @@ RSpec.describe 'Card Sets', type: :request do
       end
     end
 
+    context 'with a related set' do
+      it 'lists it under its main set' do
+        main = create(:card_set, name: 'Main Volume')
+        create(:card_set, name: 'Its Tokens', parent_set_code: main.code)
+
+        get card_sets_path
+
+        expect(response.body).to include('Sets related to Main Volume')
+        expect(response.body.index('Main Volume')).to be < response.body.index('Its Tokens')
+      end
+    end
+
     context 'with cards waiting to be placed' do
       it 'says on the set how many' do
         card = create(:card, card_set: create(:card_set))
