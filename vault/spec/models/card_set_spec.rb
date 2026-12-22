@@ -240,6 +240,26 @@ RSpec.describe CardSet, type: :model do
     end
   end
 
+  describe '#needs_placement_count' do
+    let(:card_set) { create(:card_set) }
+
+    before do
+      waiting, placed, = create_list(:card, 3, card_set: card_set)
+      create(:collection_card, card: waiting, quantity: 1, needs_placement_at: Time.current)
+      create(:collection_card, card: placed, quantity: 1)
+    end
+
+    it 'counts the cards waiting to be placed' do
+      expect(card_set.needs_placement_count).to eq(1)
+    end
+
+    it 'gives the same count from preloaded cards' do
+      loaded = described_class.includes(cards: :collection_card).find(card_set.id)
+
+      expect(loaded.needs_placement_count).to eq(1)
+    end
+  end
+
   describe '#owned_cards_count' do
     subject { create(:card_set) }
 

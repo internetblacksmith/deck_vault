@@ -95,6 +95,18 @@
 
 .volume-meta { color: var(--color-ink-soft); }
 
+/* Cards of the set that are not in the real binder yet */
+.volume-new {
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 3px;
+  background: var(--color-ink);
+  color: var(--color-umber-50);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .volume-bar {
   display: block;
   height: 8px;

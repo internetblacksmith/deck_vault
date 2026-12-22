@@ -4,13 +4,19 @@
   total = set.cards_count
   percent = owned_percent(owned, total)
   downloading = set.downloading? || set.pending?
+  to_place = set.needs_placement_count
 %>
 <div class="volume">
   <a href="<%= card_set_path(set) %>" class="volume-link">
     <span class="volume-spine <%= spine_class(set) %>"><%= set.code.upcase %></span>
     <span class="volume-body">
       <span class="volume-name font-display"><%= set.name %></span>
-      <span class="volume-meta"><%= volume_note(set, percent) %></span>
+      <span class="volume-meta">
+        <%= volume_note(set, percent) %>
+        <% if to_place > 0 %>
+          <span class="volume-new"><%= to_place %> new to place</span>
+        <% end %>
+      </span>
       <span class="volume-bar" role="img" aria-label="<%= percent %> percent owned">
         <span class="volume-bar-fill" style="width:<%= percent %>%;"></span>
       </span>
