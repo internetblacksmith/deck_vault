@@ -226,3 +226,12 @@ When('I confirm and click {string}') do |button_text|
     click_on button_text
   end
 end
+
+When('I click the {string} page tab') do |label|
+  find('[data-binder-target="pageIndicatorDot"]', text: label, match: :first).click
+end
+
+# Typed into whatever has the focus, as a reader at the keyboard would
+When('I press the {word} arrow key') do |direction|
+  page.driver.browser.action.send_keys(direction == 'right' ? :arrow_right : :arrow_left).perform
+end

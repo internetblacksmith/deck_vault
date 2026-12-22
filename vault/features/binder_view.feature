@@ -58,6 +58,16 @@ Feature: Binder View
     Then I should see page navigation showing "Spread 2"
 
   @javascript
+  Scenario: An arrow key turns one spread, also after a click inside the binder
+    Given the binder is configured for 1 rows and 1 columns
+    When I visit the binder view for "Test Set"
+    And I click the "Cover" page tab
+    And I press the right arrow key
+    Then I should see page navigation showing "Spread 2"
+    When I press the left arrow key
+    Then I should see page navigation showing "Cover"
+
+  @javascript
   Scenario: Binder stats reflect collection accurately
     Given I own 2 copies of "Fire Dragon"
     And I own 1 copies of "Water Serpent"

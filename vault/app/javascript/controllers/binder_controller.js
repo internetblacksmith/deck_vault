@@ -11,7 +11,9 @@ export default class extends Controller {
   connect() {
     this.updateNavigation()
 
-    // Add global keyboard listener for arrow key navigation
+    // The one listener for the arrow keys. It is on the document so the keys
+    // work wherever the focus is; a second listener on the binder itself
+    // would turn two spreads when the focus is inside it.
     this.boundKeydown = this.globalKeydown.bind(this)
     document.addEventListener("keydown", this.boundKeydown)
   }
@@ -25,8 +27,8 @@ export default class extends Controller {
 
   // Global keyboard handler - works without focus on binder element
   globalKeydown(event) {
-    // Don't intercept if user is typing in an input/textarea
-    if (event.target.tagName === "INPUT" || event.target.tagName === "TEXTAREA") {
+    // Leave the keys to a field the user is typing in or a list they are choosing from
+    if ([ "INPUT", "TEXTAREA", "SELECT" ].includes(event.target.tagName)) {
       return
     }
 
@@ -116,14 +118,5 @@ export default class extends Controller {
   // A click on the dark area around the help, not inside it
   hideHelpFromBackdrop(event) {
     if (event.target === this.helpModalTarget) this.hideHelp()
-  }
-
-  // Keyboard navigation
-  keydown(event) {
-    if (event.key === "ArrowLeft") {
-      this.previousSpread()
-    } else if (event.key === "ArrowRight") {
-      this.nextSpread()
-    }
   }
 }
