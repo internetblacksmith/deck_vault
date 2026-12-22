@@ -20,8 +20,8 @@ class CardSetsController < ApplicationController
   def show
     @view_type = params[:view_type] || "table"
 
-    # Load child sets (subsets) for this set with eager-loaded cards
-    @child_sets = @card_set.child_sets.includes(cards: :collection_card).order(:name)
+    # Every set under this one, however deep, with eager-loaded cards
+    @child_sets = CardSet.includes(cards: :collection_card).where(id: @card_set.related_sets.map(&:id)).order(:name)
 
     # For binder view, use saved setting; for other views, use URL parameter
     if @view_type == "binder"

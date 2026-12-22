@@ -122,8 +122,8 @@ class BinderLayout
     cards.count { |card| card.collection_card&.needs_placement? }
   end
 
-  # With subsets, the main set comes first, then each related set in the
-  # binder order chosen for it, and each set stays together
+  # With subsets, the main set comes first, then every set under it in
+  # binder order, and each set stays together
   def sort_key(card)
     value = card.sort_value(sort_field)
     return value unless @include_subsets
@@ -132,7 +132,7 @@ class BinderLayout
   end
 
   def set_rank
-    @set_rank ||= [ @card_set.id, *@card_set.child_sets.in_binder_order.ids ].each_with_index.to_h
+    @set_rank ||= [ @card_set.id, *@card_set.related_sets.map(&:id) ].each_with_index.to_h
   end
 
   def numbered_pages

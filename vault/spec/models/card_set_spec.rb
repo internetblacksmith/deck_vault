@@ -240,6 +240,44 @@ RSpec.describe CardSet, type: :model do
     end
   end
 
+  describe 'sets under a related set' do
+    let!(:main) { create(:card_set, code: 'trk', include_subsets: true) }
+    let!(:tokens) { create(:card_set, code: 'ttrk', set_type: 'token', parent_set_code: 'trk') }
+    let!(:commander) { create(:card_set, code: 'trc', set_type: 'commander', parent_set_code: 'trk') }
+    let!(:commander_tokens) { create(:card_set, code: 'ttrc', set_type: 'token', parent_set_code: 'trc') }
+    let!(:commander_art) { create(:card_set, code: 'atrc', set_type: 'memorabilia', parent_set_code: 'trc') }
+
+    it 'lists every set under the main set, each followed by the sets under it' do
+      expect(main.related_sets.map(&:code)).to eq(%w[ttrk trc ttrc atrc])
+      expect(commander.related_sets.map(&:code)).to eq(%w[ttrc atrc])
+    end
+
+    it 'finds the main set from any depth' do
+      expect(commander_art.main_set).to eq(main)
+      expect(main.main_set).to eq(main)
+    end
+
+    it 'keeps them after their parent in the standard order' do
+      main.use_standard_binder_order
+
+      expect(main.related_sets.map(&:code)).to eq(%w[trc ttrc atrc ttrk])
+    end
+
+    it 'clears their placement markers with the main set' do
+      card = create(:card, card_set: commander_art)
+      create(:collection_card, card: card, quantity: 1, needs_placement_at: Time.current)
+
+      expect(main.clear_placement_markers).to eq(1)
+    end
+
+    it 'survives sets that name each other as parent' do
+      main.update_columns(parent_set_code: 'trc')
+
+      expect(main.related_sets.map(&:code)).to eq(%w[ttrk trc ttrc atrc])
+      expect(commander.main_set).to be_a(CardSet)
+    end
+  end
+
   describe '#move_in_binder' do
     let(:parent) { create(:card_set) }
     let!(:first) { create(:card_set, parent_set_code: parent.code) }

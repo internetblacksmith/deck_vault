@@ -42,10 +42,29 @@ class CardSet < ApplicationRecord
 
   enum :download_status, { pending: "pending", downloading: "downloading", completed: "completed", failed: "failed" }
 
+  # Every set under this one, in the order they follow it in its binder:
+  # each related set, then the sets under that one (Scryfall files a
+  # commander set's tokens under the commander set, not under the main set).
+  # A set is listed once, whatever the parent codes say.
+  def related_sets(seen = [ code ])
+    self.class.where(parent_set_code: code).where.not(code: seen).in_binder_order.flat_map do |set|
+      seen << set.code
+      [ set, *set.related_sets(seen) ]
+    end
+  end
+
+  # The set at the top of the sets this one is filed under: the one whose
+  # binder it is in. A set without a downloaded parent is its own main set.
+  def main_set(seen = [])
+    parent = self.class.find_by(code: parent_set_code) if parent_set_code.present? && seen.exclude?(parent_set_code)
+
+    parent ? parent.main_set(seen << code) : self
+  end
+
   # Marks every card of the set as placed in the binder, including the
-  # subsets shown with it. Returns how many markers were cleared.
+  # related sets shown with it. Returns how many markers were cleared.
   def clear_placement_markers
-    set_ids = include_subsets? ? [ id, *child_sets.ids ] : [ id ]
+    set_ids = include_subsets? ? [ id, *related_sets.map(&:id) ] : [ id ]
 
     CollectionCard.needs_placement
                   .where(card_id: Card.where(card_set_id: set_ids).select(:id))
@@ -71,12 +90,17 @@ class CardSet < ApplicationRecord
     true
   end
 
-  # Puts the related sets of this main set in the standard order: by type,
-  # then by code
-  def use_standard_binder_order
+  # Puts the related sets of this set in the standard order: by type, then
+  # by code. The sets under a related set are ordered the same way and stay
+  # right after it.
+  def use_standard_binder_order(seen = [ code ])
     transaction do
-      CardSet.where(parent_set_code: code).sort_by { |set| [ set.standard_binder_rank, set.code ] }.each_with_index do |set, index|
+      children = CardSet.where(parent_set_code: code).where.not(code: seen).to_a
+      seen.concat(children.map(&:code))
+
+      children.sort_by { |set| [ set.standard_binder_rank, set.code ] }.each_with_index do |set, index|
         set.update_columns(binder_position: index + 1)
+        set.use_standard_binder_order(seen)
       end
     end
   end

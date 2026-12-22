@@ -26,6 +26,9 @@
 
 .binder-order-item > * { vertical-align: middle; }
 
+/* A set filed under a related set: it moves with that set */
+.binder-order-item--nested { margin-left: 22px; }
+
 .binder-order-name { color: var(--color-umber-50); }
 
 .binder-order-code {
