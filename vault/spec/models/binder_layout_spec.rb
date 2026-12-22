@@ -107,6 +107,22 @@ RSpec.describe BinderLayout do
     expect(layout.needs_placement_count).to eq(1)
   end
 
+  it "puts related sets in their binder order after the main set" do
+    add_cards(1)
+    first_child = create(:card_set, parent_set_code: card_set.code)
+    second_child = create(:card_set, parent_set_code: card_set.code)
+    add_cards(1, set: first_child)
+    add_cards(1, set: second_child)
+    all_cards = Card.includes(:collection_card).where(card_set: [ card_set, first_child, second_child ]).to_a
+    order = -> { described_class.new(card_set, all_cards, include_subsets: true).sorted_cards.map(&:card_set_id) }
+
+    expect(order.call).to eq([ card_set.id, first_child.id, second_child.id ])
+
+    second_child.move_in_binder(:up)
+
+    expect(order.call).to eq([ card_set.id, second_child.id, first_child.id ])
+  end
+
   it "counts the cards waiting to be placed on each page" do
     add_cards(10)
     Card.includes(:card_set).where(card_set: card_set, collector_number: %w[1 2 10]).each do |card|

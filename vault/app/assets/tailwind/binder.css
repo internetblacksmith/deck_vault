@@ -1,5 +1,74 @@
 /* The binder view of a set: an open book of parchment pages */
 
+/* The order of the sets in a binder that includes related sets */
+.binder-order {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-umber-700);
+}
+
+.binder-order-title {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-umber-400);
+}
+
+.binder-order-list {
+  margin: 0;
+  padding: 0 0 0 22px;
+  max-width: 560px;
+  list-style: decimal;
+  color: var(--color-umber-300);
+}
+
+.binder-order-item { padding: 3px 0; }
+
+.binder-order-item > * { vertical-align: middle; }
+
+.binder-order-name { color: var(--color-umber-50); }
+
+.binder-order-code {
+  margin-left: 6px;
+  font-size: 12px;
+  color: var(--color-umber-500);
+}
+
+.binder-order-fixed {
+  margin-left: 10px;
+  font-size: 12px;
+  color: var(--color-umber-500);
+}
+
+.binder-order-moves {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: 10px;
+}
+
+.binder-order-move {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--color-umber-600);
+  border-radius: 4px;
+  color: var(--color-umber-50);
+  cursor: pointer;
+}
+
+.binder-order-move:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.binder-order-hint {
+  margin: 10px 0 0;
+  max-width: 560px;
+  font-size: 12px;
+  color: var(--color-umber-500);
+}
+
 /* Previous, where you are, next and help */
 .binder-nav {
   display: flex;
