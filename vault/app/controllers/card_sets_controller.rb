@@ -78,7 +78,7 @@ class CardSetsController < ApplicationController
     card_set = CardSet.import_from_scryfall(set_code)
 
     if card_set
-      card_set.update(download_status: :downloading)
+      card_set.mark_downloading
 
       message = "Set download started!"
       message += " Including #{child_codes.count} related sets." if child_codes.any?

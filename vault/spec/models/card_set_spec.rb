@@ -292,6 +292,23 @@ RSpec.describe CardSet, type: :model do
     end
   end
 
+  describe '#mark_downloading' do
+    it 'marks a set that still lacks images' do
+      card_set = create(:card_set, download_status: :completed)
+      create(:card, card_set: card_set, image_path: nil)
+
+      expect(card_set.mark_downloading).to be_downloading
+    end
+
+    it 'leaves a set alone when a job finished it first' do
+      card_set = create(:card_set, download_status: :pending)
+      create(:card, card_set: card_set, image_path: 'card_images/done.jpg')
+      CardSet.where(id: card_set.id).update_all(download_status: :completed)
+
+      expect(card_set.mark_downloading).to be_completed
+    end
+  end
+
   describe '#needs_placement_count' do
     let(:card_set) { create(:card_set) }
 

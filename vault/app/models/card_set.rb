@@ -91,6 +91,18 @@ class CardSet < ApplicationRecord
     STANDARD_BINDER_TYPES.size + (last ? last + 1 : 0)
   end
 
+  # Marks the set as downloading its images, unless every card has its image
+  # already. The image jobs are queued first and a small set can be finished
+  # before this runs, so the check and the change are one statement: a set
+  # that a job just completed is not put back to downloading.
+  def mark_downloading
+    own_cards = Card.where("cards.card_set_id = card_sets.id")
+    without_image = own_cards.where(image_path: nil).arel.exists
+
+    self.class.where(id: id).where(without_image.or(own_cards.arel.exists.not)).update_all(download_status: :downloading)
+    reload
+  end
+
   def download_progress_percentage
     return 0 if card_count.blank? || card_count.zero?
     (images_downloaded.to_f / card_count * 100).round(2)
