@@ -59,6 +59,15 @@ class CardSet < ApplicationRecord
     end
   end
 
+  # Cards that were imported and are not in the real binder yet
+  def needs_placement_count
+    if cards.loaded? && cards.all? { |c| c.association(:collection_card).loaded? }
+      cards.count { |card| card.collection_card&.needs_placement? }
+    else
+      CollectionCard.needs_placement.where(card_id: cards.select(:id)).count
+    end
+  end
+
   def owned_cards_count
     if cards.loaded? && cards.all? { |c| c.association(:collection_card).loaded? }
       # Use in-memory count when both cards and collection_cards are preloaded

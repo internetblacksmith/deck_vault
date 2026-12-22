@@ -18,6 +18,17 @@ RSpec.describe 'Card Sets', type: :request do
       end
     end
 
+    context 'with cards waiting to be placed' do
+      it 'says on the set how many' do
+        card = create(:card, card_set: create(:card_set))
+        create(:collection_card, card: card, quantity: 1, needs_placement_at: Time.current)
+
+        get card_sets_path
+
+        expect(response.body).to include('1 new to place')
+      end
+    end
+
     context 'with downloaded sets' do
       before do
         create(:card_set, name: 'Test Set 1', code: 'TST')
