@@ -185,6 +185,28 @@ RSpec.describe Scryfall::Catalog do
     end
   end
 
+  describe '#descendant_codes' do
+    def stub_sets(sets)
+      stub_request(:get, 'https://api.scryfall.com/sets')
+        .to_return(status: 200, body: { data: sets }.to_json, headers: { 'Content-Type' => 'application/json' })
+    end
+
+    it 'returns the sets under a set at any depth, each child before the sets under it' do
+      stub_sets([
+        { code: 'trk', parent_set_code: nil }, { code: 'ttrc', parent_set_code: 'trc' },
+        { code: 'trc', parent_set_code: 'trk' }, { code: 'sds', parent_set_code: 'trk' }, { code: 'tla', parent_set_code: nil }
+      ])
+
+      expect(described_class.new.descendant_codes('trk')).to eq(%w[trc ttrc sds])
+    end
+
+    it 'ends when sets name each other as parent' do
+      stub_sets([ { code: 'aaa', parent_set_code: 'bbb' }, { code: 'bbb', parent_set_code: 'aaa' } ])
+
+      expect(described_class.new.descendant_codes('aaa')).to eq(%w[bbb])
+    end
+  end
+
   it 'asks Scryfall once, however often it is read' do
     request = stub_request(:get, 'https://api.scryfall.com/sets')
       .to_return(status: 200, body: { data: [ { code: 'lea', name: 'Alpha' } ] }.to_json, headers: { 'Content-Type' => 'application/json' })

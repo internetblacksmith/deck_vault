@@ -28,6 +28,18 @@ module Scryfall
       sets.select { |set| set[:parent_set_code] == parent_code }.pluck(:code)
     end
 
+    # Codes of every set under this set, however deep: each child, then the
+    # sets under that child. A set is listed once, whatever the parent codes
+    # say.
+    def descendant_codes(code, seen = [ code ])
+      (child_codes(code) - seen).flat_map do |child_code|
+        next [] if seen.include?(child_code)
+
+        seen << child_code
+        [ child_code, *descendant_codes(child_code, seen) ]
+      end
+    end
+
     private
 
     attr_reader :client
