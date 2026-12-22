@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["spread", "pageIndicator", "prevBtn", "nextBtn", "pageIndicatorDot", "helpModal"]
+  static targets = ["spread", "pageIndicator", "prevBtn", "nextBtn", "pageIndicatorDot", "binderTab", "helpModal"]
   static values = { 
     currentSpread: { type: Number, default: 0 },
     totalSpreads: Number,
@@ -105,6 +105,30 @@ export default class extends Controller {
         }
       })
     }
+
+    this.showCurrentBinder()
+  }
+
+  // With several binders, only the page tabs of the binder that is open are
+  // shown, and its button is marked. A spread of two covers has no page, so
+  // the binder stays the one that was open.
+  showCurrentBinder() {
+    if (!this.hasBinderTabTarget) return
+
+    const openPage = this.pageIndicatorDotTargets.find(dot => dot.hasAttribute("aria-current") && dot.dataset.binderNum)
+    if (openPage) this.currentBinder = openPage.dataset.binderNum
+    this.currentBinder ||= "1"
+
+    this.pageIndicatorDotTargets.forEach(dot => {
+      if (dot.dataset.binderNum) dot.hidden = dot.dataset.binderNum !== this.currentBinder
+    })
+    this.binderTabTargets.forEach(tab => {
+      if (tab.dataset.binderNum === this.currentBinder) {
+        tab.setAttribute("aria-current", "true")
+      } else {
+        tab.removeAttribute("aria-current")
+      }
+    })
   }
 
   showHelp() {

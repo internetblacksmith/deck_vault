@@ -435,10 +435,18 @@ export default class extends Controller {
     }
   }
 
-  // The number on this page's tab: how many of its cards are still to be placed
+  // The numbers on this page's tab and on its binder's button: how many of
+  // their cards are still to be placed
   updatePageTabCount(delta) {
     const pageNum = this.element.closest(".binder-page")?.dataset.pageNum
-    const count = document.querySelector(`.binder-page-tab[data-page-num="${pageNum}"] [data-new-count]`)
+    const pageTab = document.querySelector(`.binder-page-tab[data-page-num="${pageNum}"]`)
+    if (!pageTab) return
+
+    this.changeNewCount(pageTab.querySelector("[data-new-count]"), delta)
+    this.changeNewCount(document.querySelector(`.binder-volume-tab[data-binder-num="${pageTab.dataset.binderNum}"] [data-new-count]`), delta)
+  }
+
+  changeNewCount(count, delta) {
     if (!count) return
 
     const left = Math.max(0, (parseInt(count.firstChild.textContent) || 0) + delta)
