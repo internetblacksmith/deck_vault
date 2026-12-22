@@ -724,6 +724,19 @@ RSpec.describe 'Card Sets', type: :request do
     end
   end
 
+  describe 'PATCH /card_sets/:card_set_id/binder_order' do
+    it 'puts the related sets in the standard order' do
+      parent = create(:card_set, include_subsets: true)
+      tokens = create(:card_set, set_type: 'token', parent_set_code: parent.code)
+      commander = create(:card_set, set_type: 'commander', parent_set_code: parent.code)
+
+      patch card_set_binder_order_path(parent)
+
+      expect(response).to redirect_to(card_set_path(parent, view_type: 'binder', binder_settings: 'open'))
+      expect(parent.child_sets.in_binder_order.to_a).to eq([ commander, tokens ])
+    end
+  end
+
   describe 'PATCH /card_sets/:card_set_id/binder_settings' do
     it 'refuses a grid size the binder cannot show' do
       card_set = create(:card_set, binder_rows: 3)

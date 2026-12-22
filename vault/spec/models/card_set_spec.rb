@@ -280,6 +280,18 @@ RSpec.describe CardSet, type: :model do
     end
   end
 
+  describe '#use_standard_binder_order' do
+    it 'orders related sets by type, then code, whatever order they were downloaded in' do
+      parent = create(:card_set)
+      codes = { 'ttrk' => 'token', 'atrk' => 'memorabilia', 'sds' => 'masterpiece', 'xtrk' => 'box', 'ptrk' => 'promo', 'trc' => 'commander' }
+      codes.each { |code, type| create(:card_set, code: code, set_type: type, parent_set_code: parent.code) }
+
+      parent.use_standard_binder_order
+
+      expect(parent.child_sets.in_binder_order.pluck(:code)).to eq(%w[trc sds xtrk ptrk ttrk atrk])
+    end
+  end
+
   describe '#needs_placement_count' do
     let(:card_set) { create(:card_set) }
 

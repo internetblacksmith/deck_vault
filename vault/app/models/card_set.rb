@@ -12,6 +12,12 @@ class CardSet < ApplicationRecord
   # Rows and columns a binder page can have
   BINDER_GRID_SIZES = (1..6)
 
+  # The standard order of related sets in a binder, by Scryfall's set type:
+  # cards you play with first, then promos, then tokens and inserts. Scryfall
+  # has no order of its own for the sets under a main set.
+  STANDARD_BINDER_TYPES = %w[commander eternal masterpiece].freeze
+  STANDARD_BINDER_TYPES_LAST = %w[promo token minigame memorabilia].freeze
+
   # A set code as Scryfall writes it: lower-case letters and digits
   CODE_FORMAT = /\A[a-z0-9]+\z/
 
@@ -63,6 +69,26 @@ class CardSet < ApplicationRecord
       siblings.each_with_index { |set, index| set.update_columns(binder_position: index + 1) }
     end
     true
+  end
+
+  # Puts the related sets of this main set in the standard order: by type,
+  # then by code
+  def use_standard_binder_order
+    transaction do
+      CardSet.where(parent_set_code: code).sort_by { |set| [ set.standard_binder_rank, set.code ] }.each_with_index do |set, index|
+        set.update_columns(binder_position: index + 1)
+      end
+    end
+  end
+
+  # Where this set's type comes in the standard order; a type the lists do
+  # not name comes between the two
+  def standard_binder_rank
+    first = STANDARD_BINDER_TYPES.index(set_type)
+    return first if first
+
+    last = STANDARD_BINDER_TYPES_LAST.index(set_type)
+    STANDARD_BINDER_TYPES.size + (last ? last + 1 : 0)
   end
 
   def download_progress_percentage

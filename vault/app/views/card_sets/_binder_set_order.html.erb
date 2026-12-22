@@ -12,7 +12,7 @@
     <% related.each_with_index do |set, index| %>
       <li class="binder-order-item">
         <span class="binder-order-name"><%= set.name %></span>
-        <span class="binder-order-code"><%= set.code.upcase %></span>
+        <span class="binder-order-code"><%= set.code.upcase %><%= ", #{set.set_type.humanize.downcase}" if set.set_type.present? %></span>
         <span class="binder-order-moves">
           <%= button_to "↑", card_set_binder_position_path(set), method: :patch, params: { direction: "up" },
                 class: "binder-order-move", disabled: index.zero?, title: "Move #{set.name} up", aria: { label: "Move #{set.name} up" } %>
@@ -22,7 +22,11 @@
       </li>
     <% end %>
   </ol>
+  <%= button_to "Use the standard order", card_set_binder_order_path(card_set), method: :patch,
+        class: "quiet-button binder-order-standard", form_class: "binder-order-standard-form",
+        data: { turbo_confirm: "Put the related sets in the standard order? Cards after the first set that moves will be on different pages." } %>
   <p class="binder-order-hint">
+    The standard order goes by the kind of set: commander, eternal and bonus cards, then promos, tokens, and art and insert cards last.
     Moving a set changes the page of every card after it. Set the order before you fill the binder; a set downloaded later goes last.
   </p>
 </div>
