@@ -728,6 +728,25 @@ RSpec.describe 'Card Sets', type: :request do
       expect(parent.child_sets.in_binder_order.to_a).to eq([ first, second ])
     end
 
+    it 'shows the cards of a set under a related set in the binder' do
+      nested = create(:card_set, parent_set_code: first.code)
+      create(:card, card_set: nested, name: 'Deeply Filed Card')
+
+      get card_set_path(parent, view_type: 'binder')
+
+      expect(response.body).to include('Deeply Filed Card')
+      expect(response.body).to include("stays after #{first.code.upcase}")
+    end
+
+    it 'returns to the main binder after moving a set under a related set' do
+      nested = create(:card_set, parent_set_code: first.code)
+      create(:card_set, parent_set_code: first.code)
+
+      patch card_set_binder_position_path(nested), params: { direction: 'down' }
+
+      expect(response).to redirect_to(card_set_path(parent, view_type: 'binder', binder_settings: 'open'))
+    end
+
     it 'lists the sets in order in the binder settings' do
       get card_set_path(parent, view_type: 'binder')
 

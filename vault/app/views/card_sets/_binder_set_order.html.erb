@@ -1,6 +1,9 @@
 <%# The order of the sets in a binder that includes related sets, with buttons
     to move a related set up or down. Locals: card_set (the main set) %>
-<% related = card_set.child_sets.in_binder_order.to_a %>
+<%
+  related = card_set.related_sets
+  siblings = related.group_by(&:parent_set_code)
+%>
 <div class="binder-order">
   <h5 class="binder-order-title">Order of the sets in this binder</h5>
   <ol class="binder-order-list">
@@ -9,15 +12,17 @@
       <span class="binder-order-code"><%= card_set.code.upcase %></span>
       <span class="binder-order-fixed">Always first</span>
     </li>
-    <% related.each_with_index do |set, index| %>
-      <li class="binder-order-item">
+    <% related.each do |set| %>
+      <% beside = siblings[set.parent_set_code] %>
+      <% nested = set.parent_set_code != card_set.code %>
+      <li class="binder-order-item <%= 'binder-order-item--nested' if nested %>">
         <span class="binder-order-name"><%= set.name %></span>
-        <span class="binder-order-code"><%= set.code.upcase %><%= ", #{set.set_type.humanize.downcase}" if set.set_type.present? %></span>
+        <span class="binder-order-code"><%= set.code.upcase %><%= ", #{set.set_type.humanize.downcase}" if set.set_type.present? %><%= ", stays after #{set.parent_set_code.upcase}" if nested %></span>
         <span class="binder-order-moves">
           <%= button_to "↑", card_set_binder_position_path(set), method: :patch, params: { direction: "up" },
-                class: "binder-order-move", disabled: index.zero?, title: "Move #{set.name} up", aria: { label: "Move #{set.name} up" } %>
+                class: "binder-order-move", disabled: beside.first == set, title: "Move #{set.name} up", aria: { label: "Move #{set.name} up" } %>
           <%= button_to "↓", card_set_binder_position_path(set), method: :patch, params: { direction: "down" },
-                class: "binder-order-move", disabled: index == related.size - 1, title: "Move #{set.name} down", aria: { label: "Move #{set.name} down" } %>
+                class: "binder-order-move", disabled: beside.last == set, title: "Move #{set.name} down", aria: { label: "Move #{set.name} down" } %>
         </span>
       </li>
     <% end %>
