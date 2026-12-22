@@ -697,6 +697,33 @@ RSpec.describe 'Card Sets', type: :request do
     end
   end
 
+  describe 'PATCH /card_sets/:card_set_id/binder_position' do
+    let(:parent) { create(:card_set, include_subsets: true) }
+    let!(:first) { create(:card_set, parent_set_code: parent.code) }
+    let!(:second) { create(:card_set, parent_set_code: parent.code) }
+
+    it 'moves a related set and returns to the binder with its settings open' do
+      patch card_set_binder_position_path(second), params: { direction: 'up' }
+
+      expect(response).to redirect_to(card_set_path(parent, view_type: 'binder', binder_settings: 'open'))
+      expect(parent.child_sets.in_binder_order.to_a).to eq([ second, first ])
+    end
+
+    it 'changes nothing for a direction it does not know' do
+      patch card_set_binder_position_path(second), params: { direction: 'sideways' }
+
+      expect(flash[:alert]).to include('cannot be moved')
+      expect(parent.child_sets.in_binder_order.to_a).to eq([ first, second ])
+    end
+
+    it 'lists the sets in order in the binder settings' do
+      get card_set_path(parent, view_type: 'binder')
+
+      expect(response.body).to include('Order of the sets in this binder')
+      expect(response.body.index(first.name)).to be < response.body.rindex(second.name)
+    end
+  end
+
   describe 'PATCH /card_sets/:card_set_id/binder_settings' do
     it 'refuses a grid size the binder cannot show' do
       card_set = create(:card_set, binder_rows: 3)

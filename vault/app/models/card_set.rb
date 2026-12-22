@@ -21,6 +21,7 @@ class CardSet < ApplicationRecord
   validates :code, :name, presence: true
   validates :code, uniqueness: true, format: { with: CODE_FORMAT, allow_blank: true }
   validates :binder_rows, :binder_columns, inclusion: { in: BINDER_GRID_SIZES }, allow_nil: true
+  validates :binder_position, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
   validates :binder_pages_per_binder, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
 
   # Enable Turbo Streams broadcasting for this model
@@ -28,6 +29,10 @@ class CardSet < ApplicationRecord
   broadcasts_to ->(card_set) { "card_set_#{card_set.id}_progress" },
                 target: ->(card_set) { "progress-#{card_set.id}" },
                 partial: "card_sets/images_stats_card"
+
+  # Related sets in the order they follow the main set in its binder: the
+  # ones given a place first, then the rest in the order they were downloaded
+  scope :in_binder_order, -> { order(Arel.sql("binder_position IS NULL"), :binder_position, :id) }
 
   enum :download_status, { pending: "pending", downloading: "downloading", completed: "completed", failed: "failed" }
 
@@ -39,6 +44,25 @@ class CardSet < ApplicationRecord
     CollectionCard.needs_placement
                   .where(card_id: Card.where(card_set_id: set_ids).select(:id))
                   .update_all(needs_placement_at: nil)
+  end
+
+  # Moves this related set one place :up or :down among the sets that share
+  # its parent's binder. Returns false when it has no parent or is already at
+  # that end.
+  def move_in_binder(direction)
+    return false if parent_set_code.blank?
+
+    siblings = CardSet.where(parent_set_code: parent_set_code).in_binder_order.to_a
+    from = siblings.index(self)
+    to = from + (direction.to_s == "up" ? -1 : 1)
+    return false unless to.between?(0, siblings.size - 1)
+
+    siblings.insert(to, siblings.delete_at(from))
+    transaction do
+      # Only the position is written, so the other sets are not validated again
+      siblings.each_with_index { |set, index| set.update_columns(binder_position: index + 1) }
+    end
+    true
   end
 
   def download_progress_percentage

@@ -240,6 +240,46 @@ RSpec.describe CardSet, type: :model do
     end
   end
 
+  describe '#move_in_binder' do
+    let(:parent) { create(:card_set) }
+    let!(:first) { create(:card_set, parent_set_code: parent.code) }
+    let!(:second) { create(:card_set, parent_set_code: parent.code) }
+    let!(:third) { create(:card_set, parent_set_code: parent.code) }
+
+    def order = parent.child_sets.in_binder_order.to_a
+
+    it 'starts in the order the sets were downloaded' do
+      expect(order).to eq([ first, second, third ])
+    end
+
+    it 'moves a set up and gives every related set a place' do
+      expect(third.move_in_binder(:up)).to be(true)
+
+      expect(order).to eq([ first, third, second ])
+      expect(order.map(&:binder_position)).to eq([ 1, 2, 3 ])
+    end
+
+    it 'moves a set down' do
+      first.move_in_binder(:down)
+
+      expect(order).to eq([ second, first, third ])
+    end
+
+    it 'puts a set downloaded later last' do
+      third.move_in_binder(:up)
+      late = create(:card_set, parent_set_code: parent.code)
+
+      expect(order.last).to eq(late)
+    end
+
+    it 'refuses to move past either end or without a parent' do
+      expect(first.move_in_binder(:up)).to be(false)
+      expect(third.move_in_binder(:down)).to be(false)
+      expect(parent.move_in_binder(:up)).to be(false)
+      expect(order.map(&:binder_position)).to all(be_nil)
+    end
+  end
+
   describe '#needs_placement_count' do
     let(:card_set) { create(:card_set) }
 

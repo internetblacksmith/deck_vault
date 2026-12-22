@@ -436,7 +436,7 @@
       
       <!-- Settings Panel (hidden by default) -->
       <div data-binder-settings-target="panel" 
-           class="bg-umber-900 rounded-md p-4 mt-4" style="display:none;">
+           class="bg-umber-900 rounded-md p-4 mt-4" style="display:<%= params[:binder_settings] == 'open' ? 'block' : 'none' %>;">
         <div class="flex justify-between items-center mb-4">
           <h4 class="text-umber-50 text-[14px] font-medium m-0">Binder Settings</h4>
           <button data-action="click->binder-settings#toggle" 
@@ -507,6 +507,10 @@
         <p class="text-umber-500 text-[12px] mt-3 mr-0 mb-0 ml-0">
           Changes are saved automatically and will reload the page.
         </p>
+
+        <% if @include_subsets && @child_sets.any? %>
+          <%= render "card_sets/binder_set_order", card_set: @card_set %>
+        <% end %>
       </div>
     </div>
     
