@@ -90,6 +90,13 @@ class CardSet < ApplicationRecord
     true
   end
 
+  # Makes the binder of a newly downloaded set ready to hold all of it: the
+  # related sets are included, in the standard order
+  def prepare_binder
+    update(include_subsets: true)
+    use_standard_binder_order
+  end
+
   # Puts the related sets of this set in the standard order: by type, then
   # by code. The sets under a related set are ordered the same way and stay
   # right after it.
