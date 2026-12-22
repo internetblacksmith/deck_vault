@@ -201,6 +201,18 @@ RSpec.describe CardSet::ScryfallImport do
         expect(CardSet.find_by(code: 'tptst')).to be_downloading
       end
 
+      it 'makes the binder of a new set include its related sets' do
+        expect(CardSet.import_from_scryfall('tst')).to be_include_subsets
+        expect(CardSet.find_by(code: 'ptst').binder_position).to eq(1)
+      end
+
+      it 'leaves the binder of a set that is already here as it is' do
+        create(:card_set, code: 'tst', include_subsets: false)
+
+        expect(CardSet.import_from_scryfall('tst')).not_to be_include_subsets
+        expect(CardSet.find_by(code: 'ptst').binder_position).to be_nil
+      end
+
       it 'leaves the child set out when told to' do
         CardSet.import_from_scryfall('tst', include_children: false)
 
