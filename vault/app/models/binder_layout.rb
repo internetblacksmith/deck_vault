@@ -35,7 +35,7 @@ class BinderLayout
     end
   end
 
-  PageTab = Struct.new(:page_num, :binder, :progress, :spread_index, :starts_binder, keyword_init: true)
+  PageTab = Struct.new(:page_num, :binder, :progress, :spread_index, :starts_binder, :needs_placement_count, keyword_init: true)
 
   def initialize(card_set, cards, include_subsets: false)
     @card_set = card_set
@@ -77,9 +77,7 @@ class BinderLayout
   # Spreads including the cover spread
   def total_spreads = spread_pages.size + 1
 
-  def needs_placement_count
-    sorted_cards.count { |card| card.collection_card&.needs_placement? }
-  end
+  def needs_placement_count = waiting_for_placement(sorted_cards)
 
   # How many binders the pages fill
   def total_binders
@@ -94,7 +92,8 @@ class BinderLayout
   def foil_copies = sorted_cards.sum { |card| card.collection_card&.foil_quantity.to_i }
 
   # One entry per page for the row of page buttons: its number, binder,
-  # ownership and the spread that shows it
+  # ownership, the spread that shows it and how many of its cards are still
+  # to be put in the real binder
   def page_tabs
     @page_tabs ||= numbered_pages.select { |page| page[:type] == :cards }.map do |page|
       PageTab.new(
@@ -102,7 +101,8 @@ class BinderLayout
         binder: page[:binder],
         progress: page[:progress],
         spread_index: spread_index_of(page[:page_num]),
-        starts_binder: limited? && page[:page_num] > 1 && ((page[:page_num] - 1) % pages_per_binder).zero?
+        starts_binder: limited? && page[:page_num] > 1 && ((page[:page_num] - 1) % pages_per_binder).zero?,
+        needs_placement_count: waiting_for_placement(page[:cards])
       )
     end
   end
@@ -117,6 +117,10 @@ class BinderLayout
   private
 
   def limited? = pages_per_binder.present? && pages_per_binder.positive?
+
+  def waiting_for_placement(cards)
+    cards.count { |card| card.collection_card&.needs_placement? }
+  end
 
   # With subsets, the main set comes first and each set stays together
   def sort_key(card)

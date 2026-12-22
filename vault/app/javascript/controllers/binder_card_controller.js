@@ -413,6 +413,8 @@ export default class extends Controller {
   }
 
   updatePlacementCounter(delta) {
+    this.updatePageTabCount(delta)
+
     // Find and update the "Clear All" button counter if it exists
     const clearAllBtn = document.querySelector("[data-placement-count]")
     if (clearAllBtn) {
@@ -430,6 +432,20 @@ export default class extends Controller {
       if (newCount === 0) {
         clearAllBtn.style.display = "none"
       }
+    }
+  }
+
+  // The number on this page's tab: how many of its cards are still to be placed
+  updatePageTabCount(delta) {
+    const pageNum = this.element.closest(".binder-page")?.dataset.pageNum
+    const count = document.querySelector(`.binder-page-tab[data-page-num="${pageNum}"] [data-new-count]`)
+    if (!count) return
+
+    const left = Math.max(0, (parseInt(count.firstChild.textContent) || 0) + delta)
+    if (left === 0) {
+      count.remove()
+    } else {
+      count.firstChild.textContent = left
     }
   }
 }

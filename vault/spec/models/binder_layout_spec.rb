@@ -107,6 +107,15 @@ RSpec.describe BinderLayout do
     expect(layout.needs_placement_count).to eq(1)
   end
 
+  it "counts the cards waiting to be placed on each page" do
+    add_cards(10)
+    Card.includes(:card_set).where(card_set: card_set, collector_number: %w[1 2 10]).each do |card|
+      create(:collection_card, card: card, quantity: 1, needs_placement_at: Time.current)
+    end
+
+    expect(layout.page_tabs.map(&:needs_placement_count)).to eq([ 2, 0, 0, 0, 1 ])
+  end
+
   describe "ownership" do
     before do
       add_cards(3)

@@ -558,8 +558,12 @@
                   data-spread-index="<%= tab.spread_index %>"
                   data-binder-target="pageIndicatorDot"
                   class="binder-page-tab binder-page-tab--<%= tab.progress.status %>"
+                  data-page-num="<%= tab.page_num %>"
                   title="Page <%= tab.page_num %>: <%= tab.progress.owned %>/<%= tab.progress.total %> owned<%= ' (Complete!)' if tab.progress.complete? %><%= " (Binder #{tab.binder})" if @binder_layout.total_binders > 1 %>">
             <%= tab.page_num %>
+            <% if tab.needs_placement_count > 0 %>
+              <span class="binder-page-tab-new" data-new-count title="New cards to place on this page"><%= tab.needs_placement_count %><span class="sr-only"> new to place</span></span>
+            <% end %>
           </button>
         <% end %>
       </div>
@@ -742,6 +746,7 @@
               <div class="text-[13px] text-umber-200 leading-[1.6]">
                 <ul class="m-0 pl-5 text-umber-350">
                   <li><strong>Bright cards</strong> - Cards you own</li>
+                  <li><strong>Small gilt number on a page tab</strong> - How many NEW cards are waiting to be placed on that page</li>
                   <li><strong>Faded cards marked Wanted</strong> - Cards you don't own (hover to see full image)</li>
                   <li><strong>Card number</strong> - Shown at bottom-left of each card</li>
                   <li><strong>Position number</strong> - Shown at bottom-right (#1, #2, etc. on the page)</li>
