@@ -1,7 +1,7 @@
 <%# One page of the binder: its cards, empty pockets and how much of it is owned.
     Locals: page (a BinderLayout page), layout, card_set, include_subsets, align (:left or :right) %>
 <% progress = page[:progress] %>
-<div class="binder-page binder-page--<%= align %>">
+<div class="binder-page binder-page--<%= align %>" data-page-num="<%= page[:page_num] %>">
   <div class="binder-page-head">
     <span class="binder-page-number font-display">Page <%= page[:page_num] %><%= " (Binder #{page[:binder]})" if layout.total_binders > 1 %></span>
     <span class="binder-page-owned binder-page-owned--<%= progress.status %>">
