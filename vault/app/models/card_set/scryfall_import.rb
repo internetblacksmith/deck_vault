@@ -21,7 +21,7 @@ module CardSet::ScryfallImport
 
       if include_children
         Scryfall::Catalog.new(client: client).child_codes(code).each do |child_code|
-          import_one_from_scryfall(child_code, client)&.update(download_status: :downloading)
+          import_one_from_scryfall(child_code, client)&.mark_downloading
         end
       end
 

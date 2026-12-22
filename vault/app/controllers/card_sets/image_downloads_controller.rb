@@ -11,7 +11,7 @@ class CardSets::ImageDownloadsController < CardSets::BaseController
     # job asks Scryfall for them, so this request does not wait on one
     # Scryfall call per card.
     cards.ids.each { |card_id| DownloadCardImagesJob.perform_later(card_id, refresh_addresses: true) }
-    @card_set.update(download_status: :downloading)
+    @card_set.mark_downloading
 
     respond_with_notice("Retrying download for #{count} images", html_suffix: "...")
   end
