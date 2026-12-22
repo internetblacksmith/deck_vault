@@ -75,6 +75,9 @@ end
 
 Given('Scryfall will provide set {string} with name {string}') do |set_code, set_name|
   # Stub the Scryfall API endpoints using WebMock
+  stub_request(:get, "https://api.scryfall.com/sets")
+    .to_return(status: 200, body: { data: [ { code: set_code, name: set_name } ] }.to_json, headers: { 'Content-Type' => 'application/json' })
+
   stub_request(:get, "https://api.scryfall.com/sets/#{set_code}")
     .to_return(
       status: 200,

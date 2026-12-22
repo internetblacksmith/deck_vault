@@ -115,18 +115,21 @@ class DelverCsvImportService
 
     Rails.logger.info("Delver import: downloading #{missing_codes.count} missing sets: #{missing_codes.join(', ')}")
 
-    # Download each missing set from Scryfall
+    # Download each missing set from Scryfall, with the main set it is filed
+    # under and that set's other related sets, so its binder is whole.
+    # Scryfall's list of sets is read once for all of them.
+    catalog = Scryfall::Catalog.new
     missing_codes.each do |set_code|
       begin
-        Rails.logger.info("Downloading set #{set_code} from Scryfall...")
-        card_set = CardSet.import_from_scryfall(set_code, include_children: false)
+        next if CardSet.exists?(code: set_code) # came with the family of an earlier code
 
-        if card_set
-          @downloaded_sets << { code: set_code, name: card_set.name, card_count: card_set.cards.count }
-          Rails.logger.info("Downloaded set #{set_code}: #{card_set.name} (#{card_set.cards.count} cards)")
-        else
-          @errors << "Failed to download set '#{set_code}' from Scryfall"
+        Rails.logger.info("Downloading set #{set_code} and its related sets from Scryfall...")
+        CardSet.import_family_from_scryfall(set_code, catalog: catalog).each do |card_set|
+          @downloaded_sets << { code: card_set.code, name: card_set.name, card_count: card_set.cards.count }
+          Rails.logger.info("Downloaded set #{card_set.code}: #{card_set.name} (#{card_set.cards.count} cards)")
         end
+
+        @errors << "Failed to download set '#{set_code}' from Scryfall" unless CardSet.exists?(code: set_code)
       rescue StandardError => e
         @errors << "Error downloading set '#{set_code}': #{e.message}"
         Rails.logger.error("Error downloading set #{set_code}: #{e.message}")

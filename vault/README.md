@@ -277,7 +277,7 @@ Import your collection from Delver Lens:
 4. Click "Preview Import" to check what will change
 5. Click "Confirm Import"
 
-The import will automatically download any missing sets from Scryfall.
+The import downloads any missing set from Scryfall, together with the main set it belongs to and that set's other related sets (tokens, promos, commander and so on). A new main set gets a binder that includes all of them, in the standard order.
 
 ## Future Enhancements
 

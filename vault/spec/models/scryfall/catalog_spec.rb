@@ -204,6 +204,14 @@ RSpec.describe Scryfall::Catalog do
       stub_sets([ { code: 'aaa', parent_set_code: 'bbb' }, { code: 'bbb', parent_set_code: 'aaa' } ])
 
       expect(described_class.new.descendant_codes('aaa')).to eq(%w[bbb])
+      expect(described_class.new.main_code('aaa')).to be_in(%w[aaa bbb])
+    end
+
+    it 'finds the main set a set is filed under, from any depth' do
+      stub_sets([ { code: 'trk', parent_set_code: nil }, { code: 'trc', parent_set_code: 'trk' }, { code: 'ttrc', parent_set_code: 'trc' } ])
+      catalog = described_class.new
+
+      expect(%w[ttrc trc trk nope].map { |code| catalog.main_code(code) }).to eq(%w[trk trk trk nope])
     end
   end
 
