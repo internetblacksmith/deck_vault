@@ -188,6 +188,19 @@ RSpec.describe CardSet::ScryfallImport do
         expect(CardSet.find_by(code: 'ptst')).to be_downloading
       end
 
+      it 'downloads a set filed under the child set too' do
+        stub_request(:get, 'https://api.scryfall.com/sets')
+          .to_return(status: 200, body: { data: [ { code: 'ptst', parent_set_code: 'tst' }, { code: 'tptst', parent_set_code: 'ptst' } ] }.to_json, headers: { 'Content-Type' => 'application/json' })
+        stub_request(:get, 'https://api.scryfall.com/sets/tptst')
+          .to_return(status: 200, body: { 'code' => 'tptst', 'name' => 'Test Promo Tokens', 'card_count' => 0, 'parent_set_code' => 'ptst' }.to_json, headers: { 'Content-Type' => 'application/json' })
+        stub_request(:get, 'https://api.scryfall.com/cards/search')
+          .with(query: { q: 'set:tptst unique:prints', page: 1 }).to_return(status: 404)
+
+        CardSet.import_from_scryfall('tst')
+
+        expect(CardSet.find_by(code: 'tptst')).to be_downloading
+      end
+
       it 'leaves the child set out when told to' do
         CardSet.import_from_scryfall('tst', include_children: false)
 
