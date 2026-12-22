@@ -87,7 +87,7 @@ group :development, :test do
 
      # VCR - Record and replay HTTP interactions
      gem "vcr", "6.4.1"
-     gem "webmock", "5.1.0"
+     gem "webmock", "5.1.1"
 
      # Cucumber - BDD acceptance testing
      gem "cucumber-rails", "4.2.0", require: false
