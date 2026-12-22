@@ -33,6 +33,13 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
   gap: 0 44px;
+  align-items: start;
+}
+
+/* A main set and the sets related to it */
+.shelf-group {
+  min-width: 0;
+  border-bottom: 1px solid var(--color-parchment-500);
 }
 
 /* A set, drawn as a book: spine, title, how much is owned */
@@ -41,7 +48,6 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-  border-bottom: 1px solid var(--color-parchment-500);
 }
 
 .volume-link {
@@ -150,6 +156,65 @@
 }
 
 .volume-delete:hover { text-decoration: underline; }
+
+/* The related sets of a main set, one line each, under its title */
+.related-volumes {
+  list-style: none;
+  margin: -8px 0 14px 82px;
+  padding: 0;
+}
+
+.related-volume {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px dotted var(--color-parchment-500);
+}
+
+.related-volume-link {
+  flex: 1;
+  min-width: 0;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.related-volume-link:hover { color: var(--color-ink); }
+.related-volume-link:hover .related-volume-name { text-decoration: underline; }
+
+.related-volume-code {
+  flex: none;
+  width: 46px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-ink-soft);
+}
+
+.related-volume-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.related-volume-count {
+  flex: none;
+  font-size: 14px;
+  color: var(--color-ink-soft);
+}
+
+.related-volume-percent {
+  flex: none;
+  width: 44px;
+  text-align: right;
+  font-weight: 700;
+}
+
+.related-volume-delete { min-height: 36px; }
 
 .shelf .empty-state { color: var(--color-ink-soft); }
 
@@ -610,6 +675,14 @@
   .volume {
     flex-wrap: wrap;
     gap: 0;
+  }
+
+  .related-volumes {
+    margin: 0 0 10px;
+  }
+
+  .related-volume-code {
+    width: 40px;
   }
 
   .volume-link {

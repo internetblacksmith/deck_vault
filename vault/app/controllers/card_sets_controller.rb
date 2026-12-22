@@ -12,6 +12,7 @@ class CardSetsController < ApplicationController
 
     # Create a map for O(1) lookups by code
     @downloaded_sets_map = @downloaded_sets.index_by(&:code)
+    @library = Library.new(@downloaded_sets)
 
     # Available sets are now loaded async via JavaScript
   end

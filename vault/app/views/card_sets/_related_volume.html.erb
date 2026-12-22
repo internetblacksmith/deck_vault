@@ -1,0 +1,24 @@
+<%# A related set on the shelf, as one line under its main set. Locals: set %>
+<%
+  owned = set.owned_cards_count
+  total = set.cards_count
+  to_place = set.needs_placement_count
+  downloading = set.downloading? || set.pending?
+%>
+<li class="related-volume">
+  <a href="<%= card_set_path(set) %>" class="related-volume-link">
+    <span class="related-volume-code"><%= set.code.upcase %></span>
+    <span class="related-volume-name"><%= set.name %></span>
+    <% if to_place > 0 %>
+      <span class="volume-new"><%= to_place %> new to place</span>
+    <% end %>
+    <span class="related-volume-count">
+      <%= downloading ? "Downloading, #{set.download_progress_percentage.round}%" : "#{owned} of #{total}" %>
+    </span>
+    <span class="related-volume-percent"><%= owned_percent(owned, total) %>%</span>
+  </a>
+  <% unless downloading %>
+    <%= button_to "Delete", card_set_path(set), method: :delete, class: "volume-delete related-volume-delete",
+          data: { turbo_confirm: "Delete #{set.name}? This will remove all cards and images." } %>
+  <% end %>
+</li>

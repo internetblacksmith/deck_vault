@@ -4,11 +4,20 @@
     <p class="library-summary font-display"><%= library_summary(@downloaded_sets) %></p>
   </header>
 
-  <!-- The shelf: every downloaded set and how much of it is owned -->
+  <!-- The shelf: every downloaded main set with its related sets, and how much of each is owned -->
   <section class="shelf" aria-label="Your sets">
     <% if @downloaded_sets.any? %>
       <div class="shelf-volumes">
-        <%= render partial: "card_sets/volume", collection: @downloaded_sets, as: :set %>
+        <% @library.volumes.each do |volume| %>
+          <div class="shelf-group">
+            <%= render "card_sets/volume", set: volume.main %>
+            <% if volume.related.any? %>
+              <ul class="related-volumes" aria-label="Sets related to <%= volume.main.name %>">
+                <%= render partial: "card_sets/related_volume", collection: volume.related, as: :set %>
+              </ul>
+            <% end %>
+          </div>
+        <% end %>
       </div>
     <% else %>
       <div class="empty-state">No sets downloaded yet</div>
