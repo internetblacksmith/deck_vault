@@ -30,7 +30,7 @@ gem "tzinfo-data", platforms: %i[ windows jruby ]
 gem "bootsnap", "1.27.0", require: false
 
 # Add HTTP asset caching/compression and X-Sendfile acceleration to Puma [https://github.com/basecamp/thruster/]
-gem "thruster", "0.1.28", require: false
+gem "thruster", "0.1.29", require: false
 
 # Scryfall API client
 gem "httparty", "0.25.1"
