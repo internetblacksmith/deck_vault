@@ -142,6 +142,8 @@ See [SIDEKIQ_SETUP.md](SIDEKIQ_SETUP.md) for detailed Sidekiq configuration and 
 - Cards organized by assigned page numbers
 - See at a glance what's on each page
 - Perfect for physical organization of your collection
+- Page tabs show how many cards on a page are new and still to be placed
+- With "Include Related Sets" on, the binder settings list the sets in the order they fill the binder: move a related set up or down, or use the standard order (by kind of set: commander, eternal and bonus cards, then promos, tokens, art and insert cards). A set downloaded later goes last
 
 ### Tracking Card Ownership
 
