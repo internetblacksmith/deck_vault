@@ -7,6 +7,15 @@ RSpec.describe 'Authentication', type: :request do
       expect(response).to be_successful
     end
 
+    it 'links the icon files, which exist' do
+      get login_path
+
+      icons = Nokogiri::HTML(response.body).css('link[rel="icon"], link[rel="apple-touch-icon"]').map { |link| link['href'] }
+
+      expect(icons).to eq(%w[/icon.svg /icon.png /icon.png])
+      expect(icons.uniq).to all(satisfy { |href| Rails.public_path.join(href.delete_prefix('/')).file? })
+    end
+
     it 'returns HTML' do
       get login_path
       expect(response.content_type).to include('text/html')
