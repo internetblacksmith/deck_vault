@@ -7,7 +7,7 @@ class CardSets::PlacementMarkersController < CardSets::BaseController
 
     respond_to do |format|
       format.json { render json: { success: true, cleared: count } }
-      format.html { redirect_to card_set_path(@card_set, view_type: "binder"), notice: "Cleared #{count} placement markers" }
+      format.html { redirect_to card_set_path(@card_set, view_type: "binder"), notice: "#{count} #{'card'.pluralize(count)} marked as placed" }
     end
   end
 end

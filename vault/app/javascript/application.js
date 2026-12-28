@@ -26,6 +26,7 @@ const controllerDefinitions = [
   ["delver-import", () => import("controllers/delver_import_controller")],
   ["grid-card-flip", () => import("controllers/grid_card_flip_controller")],
   ["image-fallback", () => import("controllers/image_fallback_controller")],
+  ["placement-markers", () => import("controllers/placement_markers_controller")],
   ["set-filter", () => import("controllers/set_filter_controller")],
   ["set-progress", () => import("controllers/set_progress_controller")],
   ["toast-notification", () => import("controllers/toast_notification_controller")]

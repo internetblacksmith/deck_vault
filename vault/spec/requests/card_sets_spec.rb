@@ -917,7 +917,7 @@ RSpec.describe 'Card Sets', type: :request do
 
         expect(response).to redirect_to(card_set_path(card_set, view_type: 'binder'))
         follow_redirect!
-        expect(response.body).to include('Cleared 2 placement markers')
+        expect(response.body).to include('2 cards marked as placed')
       end
     end
 

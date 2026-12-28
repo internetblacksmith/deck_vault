@@ -217,8 +217,16 @@ When('I click the NEW badge on {string}') do |card_name|
   sleep 0.5
 end
 
-Then('I should see the Clear All button showing {string}') do |count|
-  expect(page).to have_button("Clear All (#{count})")
+Then('I should see the button {string}') do |label|
+  expect(page).to have_button(label)
+end
+
+Then('I should not see a NEW badge or count anywhere') do
+  expect(page).to have_no_css('[data-binder-card-target="newBadge"], [data-new-count]', visible: :all)
+end
+
+Then('no card of the set should be marked for placement') do
+  expect(CollectionCard.needs_placement.count).to eq(0)
 end
 
 When('I confirm and click {string}') do |button_text|

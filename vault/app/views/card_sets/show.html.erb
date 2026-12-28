@@ -414,15 +414,17 @@
             <%= @binder_layout.rows %>&times;<%= @binder_layout.columns %> layout &middot; <%= @binder_layout.cards_per_page %> cards/page &middot; <%= @binder_layout.pages.count %> pages
           </div>
           <% if @binder_layout.needs_placement_count > 0 %>
-            <%= button_to card_set_placement_markers_path(@card_set),
-                method: :delete,
-                data: {
-                  placement_count: @binder_layout.needs_placement_count,
-                  turbo_confirm: "Clear all #{@binder_layout.needs_placement_count} placement markers? This marks all NEW cards as placed in your binder."
-                },
-                class: "bg-accent text-umber-950 border border-umber-600 py-1 px-2.5 rounded-sm cursor-pointer text-[12px] font-semibold flex items-center gap-1.5" do %>
-              Clear All (<span data-count><%= @binder_layout.needs_placement_count %></span>)
-            <% end %>
+            <div data-controller="placement-markers" class="flex flex-wrap items-center gap-3">
+              <%= button_to card_set_placement_markers_path(@card_set),
+                  method: :delete,
+                  form: { data: { placement_markers_target: "form", action: "submit->placement-markers#clear", turbo: false } },
+                  data: { placement_count: @binder_layout.needs_placement_count },
+                  title: "Removes the NEW badges in this binder. Your cards and their quantities are not changed.",
+                  class: "bg-accent text-umber-950 border border-umber-600 py-1 px-2.5 rounded-sm cursor-pointer text-[12px] font-semibold disabled:opacity-50" do %>
+                Mark all <span data-count><%= @binder_layout.needs_placement_count %></span> new as placed
+              <% end %>
+              <span data-placement-markers-target="status" role="status" class="text-umber-400 text-[13px]"></span>
+            </div>
           <% end %>
         </div>
         
