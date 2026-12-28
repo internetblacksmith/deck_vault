@@ -215,11 +215,13 @@
 .binder-page-tab--partial { background: var(--color-umber-800); color: var(--color-accent-bright); border: 1px solid var(--color-accent); }
 .binder-page-tab--empty { background: var(--color-umber-900); color: var(--color-umber-500); border: 1px solid var(--color-umber-700); }
 
-/* The tabs of the pages that are open are parchment, like the pages */
+/* The tabs of the pages that are open are parchment, like the pages. They
+   are made larger with a shadow, not with height: a taller tab makes its row
+   taller, and the book under the tabs would move as the pages turn. */
 .binder-page-tab[aria-current] {
-  min-height: 44px;
   background: var(--color-parchment-200);
   border-color: var(--color-parchment-200);
+  box-shadow: 0 0 0 3px var(--color-parchment-200);
   color: var(--color-ink);
 }
 

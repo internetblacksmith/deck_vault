@@ -89,6 +89,15 @@ Feature: Binder View
     Then I should see the page tabs "1, 2"
 
   @javascript
+  Scenario: The book stays in place as the pages turn
+    Given the binder is configured for 1 rows and 1 columns
+    When I visit the binder view for "Test Set"
+    Then the open page tab should be as tall as the other tabs
+    When I click "Next"
+    Then I should see page navigation showing "Spread 2"
+    And the open page tab should be as tall as the other tabs
+
+  @javascript
   Scenario: Binder stats reflect collection accurately
     Given I own 2 copies of "Fire Dragon"
     And I own 1 copies of "Water Serpent"
