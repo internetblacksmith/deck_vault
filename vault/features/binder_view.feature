@@ -143,11 +143,15 @@ Feature: Binder View
     And "Fire Dragon" should not need placement
 
   @javascript
-  Scenario: Clear All button clears all placement markers
+  Scenario: Marking all new cards as placed removes the badges and keeps the open page
     Given I own 2 copies of "Fire Dragon" marked for placement
     And I own 1 copies of "Water Serpent" marked for placement
+    And the binder is configured for 1 rows and 1 columns
     When I visit the binder view for "Test Set"
-    Then I should see the Clear All button showing "2"
-    When I confirm and click "Clear All (2)"
-    Then I should not see the NEW badge on "Fire Dragon"
-    And I should not see the NEW badge on "Water Serpent"
+    And I click "Next"
+    Then I should see the button "Mark all 2 new as placed"
+    When I confirm and click "Mark all 2 new as placed"
+    Then I should see "2 cards marked as placed"
+    And I should see page navigation showing "Spread 2"
+    And I should not see a NEW badge or count anywhere
+    And no card of the set should be marked for placement
