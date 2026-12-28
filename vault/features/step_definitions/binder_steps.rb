@@ -286,3 +286,15 @@ Then('I should see the page tabs {string}') do |numbers|
   expect(page).to have_css('[data-binder-target="pageIndicatorDot"][data-page-num]', count: numbers.split(', ').size)
   expect(all('[data-binder-target="pageIndicatorDot"][data-page-num]').map(&:text)).to eq(numbers.split(', '))
 end
+
+# A taller open tab makes its row of tabs taller and moves the book under it
+Then('the open page tab should be as tall as the other tabs') do
+  heights = page.evaluate_script(<<~JS)
+    Array.from(document.querySelectorAll('[data-binder-target="pageIndicatorDot"]'))
+      .map(tab => [tab.hasAttribute('aria-current'), tab.getBoundingClientRect().height])
+  JS
+  open, others = heights.partition(&:first).map { |tabs| tabs.map(&:last).uniq }
+
+  expect(open).not_to be_empty
+  expect(open).to eq(others)
+end
