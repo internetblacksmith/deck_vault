@@ -80,7 +80,7 @@ group :development, :test do
      gem "selenium-webdriver", "4.55.0"
 
      # RSpec - Unit and integration testing
-     gem "rspec-rails", "8.1.0"
+     gem "rspec-rails", "8.1.2"
      gem "factory_bot_rails", "6.5.1"
      gem "faker", "3.8.0"
      gem "shoulda-matchers", "8.0.1"
